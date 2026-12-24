@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "bank_id": "sample",
+  "module": "b2-first",
+  "made_by": "person",
+  "checked_by": ["claude", "gemini"],
+  "contexts": [
+    {
+      "id": "sample-text-1",
+      "title": "Release day",
+      "text": "Our team decided {{1}} the release, because nobody felt like {{2}} through the night."
+    }
+  ],
+  "exercises": [
+    {
+      "id": "sample-01",
+      "topic": "verb-patterns",
+      "type": "choice",
+      "prompt": "We can't afford ____ another car this year.",
+      "options": ["to buy", "buying", "buy", "to buying"],
+      "answer": "to buy",
+      "rule": "afford + to + infinitive",
+      "source": "murphy5:54A",
+      "origin": "generated"
+    },
+    {
+      "id": "sample-02",
+      "topic": "verb-patterns",
+      "type": "gap",
+      "prompt": "She admitted ____ (break) the window.",
+      "accepted": ["breaking", "having broken"],
+      "rule": "admit + -ing",
+      "source": "murphy5:53A",
+      "origin": "generated"
+    },
+    {
+      "id": "sample-03",
+      "topic": "wish-unreal",
+      "type": "gap",
+      "prompt": "I'd rather you [[don't]] tell anyone yet.",
+      "accepted": ["didn't"],
+      "rule": "would rather + another person + past simple",
+      "source": "murphy5:59D",
+      "origin": "generated"
+    },
+    {
+      "id": "sample-04",
+      "topic": "prep-ing",
+      "type": "kwt",
+      "prompt": "I am excited about seeing you soon.",
+      "keyword": "FORWARD",
+      "gap": "I am ____ you soon.",
+      "accepted": ["looking forward to seeing"],
+      "rule": "look forward to + -ing: тут to є прийменником",
+      "source": "murphy5:60C",
+      "origin": "generated"
+    },
+    {
+      "id": "sample-05",
+      "topic": "verb-patterns",
+      "type": "gap",
+      "context_id": "sample-text-1",
+      "gap_no": 1,
+      "prompt": "(postpone)",
+      "accepted": ["to postpone"],
+      "rule": "decide + to + infinitive",
+      "source": "murphy5:54A",
+      "origin": "generated"
+    },
+    {
+      "id": "sample-06",
+      "topic": "verb-patterns",
+      "type": "gap",
+      "context_id": "sample-text-1",
+      "gap_no": 2,
+      "prompt": "(work)",
+      "accepted": ["working"],
+      "rule": "feel like + -ing",
+      "source": "murphy5:62A",
+      "origin": "generated"
+    }
+  ]
+}

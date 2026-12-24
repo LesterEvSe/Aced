@@ -1,0 +1,134 @@
+# Architecture
+
+For somebody who sees this code for the first time and wants to change something. It says where things are, what must stay true, what is fragile, and which files a change touches.
+
+- What the app will do, and the reasons: [PLAN.md](../PLAN.md)
+- Formats of the files: [task-guide.md](task-guide.md), [theory-guide.md](theory-guide.md)
+
+**Find your task in [Where to change what](#where-to-change-what), then read [What must stay true](#what-must-stay-true) and [Traps](#traps).**
+
+## In short
+
+An offline Android app in Kotlin. It imports files with tasks and theory, checks them, and keeps them in a Room database. After step 1 of the plan it has one plain screen with the import. Practice, statistics and the other screens do not exist yet.
+
+```mermaid
+flowchart LR
+  FILE[File chosen by the user] --> CORE[core: read and check]
+  BANK[bank/: exams with topics] --> CORE
+  CORE -->|good tasks and pages| DB[(Database)]
+  CORE -->|rejected, with reasons| UI[Screen]
+  DB -->|number of tasks| UI
+```
+
+Two modules:
+
+- `core`: plain Kotlin without Android. All rules are here, so tests run on the computer in seconds.
+- `app`: the database, files and screens. It should have as few rules as possible.
+
+## Packages
+
+In `core/src/main/kotlin/app/aced/core`:
+
+| Package | Job | Start reading at |
+|---|---|---|
+| `content` | Reads the JSON files and checks them | [ContentReader](../core/src/main/kotlin/app/aced/core/content/ContentReader.kt) |
+| `format` | The formats of tasks (`choice`, `gap`, `kwt`) and the counting of words | [TaskFormat](../core/src/main/kotlin/app/aced/core/format/TaskFormat.kt) |
+
+In `app/src/main/kotlin/app/aced`:
+
+| Package | Job | Start reading at |
+|---|---|---|
+| (root) | Creates all objects and connects them, by hand | [AppParts](../app/src/main/kotlin/app/aced/AppParts.kt) |
+| `data` | Tables, import into the database, exams from the assets, files of other apps | [Importer](../app/src/main/kotlin/app/aced/data/Importer.kt), [Tables](../app/src/main/kotlin/app/aced/data/Tables.kt) |
+| `ui` | Compose screens. A screen has a view model with its state | [ImportScreen](../app/src/main/kotlin/app/aced/ui/ImportScreen.kt) |
+
+There is no library for dependency injection. A class gets what it needs in its constructor. New objects are created in `AppParts` and, for screens, in `ui/ViewModels.kt`.
+
+Outside the code: `bank/<module>/module.json` describes an exam, `app/schemas` has the structure of the database, `core/src/test/resources` has the sample files from the guides.
+
+## Main flows
+
+**Import.**
+
+1. `ImportScreen` opens the system file picker and gives the chosen file to `ImportViewModel`.
+2. `PickedFiles` reads it, up to 20 MB.
+3. `ContentReader` checks the outer object and sees by its fields if it has tasks (`exercises`) or theory (`theory`).
+4. `readTasks` or `readTheory` reads every item on its own (`readEach`). A bad one becomes `Rejected` with its id and the reason, the others go on. For a task, `TaskReader` checks the common fields, then its `TaskFormat` checks the rest.
+5. `Importer` saves everything in one transaction and counts new and updated tasks.
+
+If the whole file is unusable, `ContentReader` throws `BadContentException` and nothing is saved. `FileTooBigException` comes from `PickedFiles`.
+
+**Exams.** Gradle puts the folder `bank/` into the assets of the app. `AssetModules` looks for `<module>/module.json` with the name that stands in the imported file, and `readModule` reads it. So no exam or topic is named in the code. In tests of `core`, `bankModules` reads the same files from the disk.
+
+**Number of tasks.** `TaskDao.watchCount` is a Flow, so the screen changes by itself after an import.
+
+## Data
+
+| Table | One row is |
+|---|---|
+| `tasks` | A task. The key is its id |
+| `theory` | The theory page of one topic. The key is module and topic |
+| `attempts` | One answer of the user. Nothing writes here yet, only tests do |
+
+- `details` in `tasks` is JSON with the fields that only this format has, for example `accepted`. Read it with `JsonFields`. A new format needs no new column.
+- `sections` in `theory` is JSON as in the theory guide. `readSections` turns it into `TheorySection` objects. The import uses the same function as the check.
+- A task that belongs to a longer text has its own copy of this text. So another file with the same `context_id` cannot break it.
+- `bank_id`, `made_by` and `checked_by` are required in a file, but the app does not keep them.
+
+## What must stay true
+
+1. **Attempts are a log.** `AttemptDao` can only add and read. Do not add an update or a delete. Everything else about learning must be possible to calculate from this table.
+2. **An import never touches attempts.** Tasks are saved with `@Upsert`. `attempts` has no foreign key to `tasks`, so no change of a task can delete history.
+3. **An import is one transaction.** If the app is closed in the middle, nothing is saved.
+4. **A bad item never stops the good ones, and it always has a reason.** Only a mistake in the outer object stops the whole file.
+5. **A theory page is saved as a whole or not at all.** A rejected page does not replace the old one.
+6. **No topic id, exam or number of words in the code.** They come from `module.json`. Only tests name them.
+7. **`core` has no Android.** The clock and the random generator will be passed in from outside.
+8. **No `INTERNET` permission.** `scripts/check.sh` reads the permissions of the finished release app, because a library can add one.
+9. **No text from books in this repository.** `BankTest` rejects a task with `"origin": "book"` and any theory in `bank/`. It cannot recognise copied text, so read what you add.
+10. **The app ID is `app.aced`** and never changes. Android would see a different app, without the history.
+
+## Traps
+
+- **JSON without quotes.** `kotlinx.serialization` reads a single word without quotes as valid JSON. So an HTML file is refused with "not a JSON object" and not with "not valid JSON".
+- **Repeated ids.** If an id repeats inside a file, all tasks with it are rejected, because nobody can know which one is meant. If it is in the database, the task is updated.
+- **`null` is missing.** `JsonFields` treats a field with `null` like a missing one, and a text with only spaces like an empty one.
+- **`source` is checked only by its form.** `murphy5:999Z` is accepted. The sample theory names a book that does not exist, so the import must not look for the book. Only the sources in `module.json` must name a known book.
+- **Words are counted as in the exam**, see `countWords`: `didn't` is two words, `can't` is one. `'s` is a second word only after a pronoun and a few other words. `hasWord` treats `haven't` as one word, so it does not contain `have`.
+- **Reasons are English text in `core`**, not in `strings.xml`. They name fields of the file and are also shown by the tests of `bank/`.
+- **Gradle and `bank/`.** The tests of `core` name this folder as their input. Without that, Gradle would not run them again after a change there.
+- **Samples are used by both modules.** `app` takes the test resources of `core`. They must stay equal to the examples in the guides.
+- **The database has version 1 and no migrations.** Until the first release (step 10) the tables may change without one: then uninstall the app from the emulator. After the release every change needs a migration.
+- **Several emulators.** `scripts/install.sh` uses only the virtual device `aced` and never a phone.
+- **Build and emulator together need much memory.** Gradle runs without a daemon for this reason.
+
+## Where to change what
+
+| Task | Files |
+|---|---|
+| A new topic, or a changed name or starting value | `bank/<module>/module.json`, and the table in section 9 of the plan |
+| A new exam | A new folder in `bank/` with `module.json`. A screen for choosing it is planned for later |
+| A new format of tasks | A new class next to `GapFormat`, one entry in `TaskFormat.kt`, `types` in `module.json`, the task guide |
+| A new rule for all tasks | `TaskReader.kt`, `TaskFileTest.kt`, the task guide |
+| A new kind of theory block | `Theory.kt`, `readBlock` in `TheoryReader.kt`, the theory guide |
+| How words are counted | `Words.kt`, `WordsTest.kt`, section 5.2 of the plan |
+| A new table or column | `Tables.kt`, `Daos.kt`, `AcedDatabase.kt`, commit the new file in `app/schemas` |
+| Answers written to the log | `AttemptRow` in `Tables.kt`, section 6 of the plan |
+| Text on the screen | `app/src/main/res/values/strings.xml` |
+| Colours | `AppTheme.kt`, `colors.xml` for the icon and the start, [design.md](design.md) |
+| Icon | [logo.svg](logo.svg), then `ic_launcher_foreground.xml` and `ic_launcher_one_color.xml` |
+| Versions of libraries | `gradle/libs.versions.toml` |
+| Versions of the SDK and tools | `scripts/env.sh`, `scripts/setup.sh`, `app/build.gradle.kts` |
+
+## Tests
+
+| Test | Checks |
+|---|---|
+| `TaskFileTest`, `TheoryFileTest` | Every rule of the guides, starting from the sample files with one thing broken |
+| `BrokenFileTest` | Files that are not JSON, are cut off or have another shape |
+| `BankTest`, `ModuleReaderTest` | The real files in `bank/` |
+| `WordsTest` | Counting of words, the key word |
+| `ImporterTest` | The database: no duplicates, attempts stay, a rejected page changes nothing. It runs with Robolectric, without an emulator |
+| `PickedFilesTest` | The size limit |
+
+The screen has no automatic test. Check it in the emulator.

@@ -1,3 +1,17 @@
 .vscode
+.idea/
+*.iml
 
 /content
+
+.gradle/
+.kotlin/
+build/
+*.apk
+*.aab
+
+local.properties
+
+*.jks
+*.keystore
+*.p12

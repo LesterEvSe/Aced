@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "module": "b2-first",
+  "name": "B2 First",
+  "books": [
+    { "id": "murphy5", "title": "English Grammar in Use, 5th edition", "author": "Raymond Murphy" },
+    { "id": "destination-b2", "title": "Destination B2: Grammar & Vocabulary", "author": "Malcolm Mann, Steve Taylore-Knowles" },
+    { "id": "evans-fce2", "title": "FCE Use of English 2", "author": "Virginia Evans" }
+  ],
+  "types": ["choice", "gap", "kwt"],
+  "kwt_words": { "min": 2, "max": 5 },
+  "open_at_start": ["verb-patterns", "prep-ing"],
+  "topics": [
+    {
+      "id": "verb-patterns",
+      "name": "Verb + -ing / to",
+      "block": 1,
+      "start": 0,
+      "sources": ["murphy5:53", "murphy5:54", "murphy5:55", "murphy5:56", "murphy5:57", "murphy5:58", "destination-b2:17"]
+    },
+    {
+      "id": "prep-ing",
+      "name": "Preposition + -ing",
+      "block": 1,
+      "start": 1.5,
+      "sources": ["murphy5:60", "murphy5:61", "murphy5:62", "murphy5:66", "destination-b2:17"]
+    },
+    {
+      "id": "used-to",
+      "name": "used to / would / be used to",
+      "block": 2,
+      "start": 0,
+      "sources": ["murphy5:18", "murphy5:36", "murphy5:61", "destination-b2:3"]
+    },
+    {
+      "id": "causative",
+      "name": "have something done",
+      "block": 2,
+      "start": 0,
+      "sources": ["murphy5:46", "destination-b2:15"]
+    },
+    {
+      "id": "passive",
+      "name": "Passive",
+      "block": 2,
+      "start": 1,
+      "sources": ["murphy5:42", "murphy5:43", "murphy5:44", "murphy5:45", "destination-b2:15"]
+    },
+    {
+      "id": "wish-unreal",
+      "name": "wish, it's time, would rather",
+      "block": 3,
+      "start": 0.5,
+      "sources": ["murphy5:35", "murphy5:39", "murphy5:40", "murphy5:41", "murphy5:59", "destination-b2:25", "destination-b2:17"]
+    },
+    {
+      "id": "conditionals",
+      "name": "Conditionals",
+      "block": 3,
+      "start": 1.5,
+      "sources": ["murphy5:38", "murphy5:39", "murphy5:40", "murphy5:115", "destination-b2:9"]
+    },
+    {
+      "id": "modal-perfect",
+      "name": "must / can't / needn't have",
+      "block": 4,
+      "start": 1,
+      "sources": ["murphy5:27", "murphy5:28", "murphy5:29", "murphy5:30", "murphy5:32", "destination-b2:13"]
+    },
+    {
+      "id": "reported",
+      "name": "Reported speech and questions",
+      "block": 4,
+      "start": 1,
+      "sources": ["murphy5:47", "murphy5:48", "murphy5:50", "destination-b2:21"]
+    },
+    {
+      "id": "future",
+      "name": "Future perfect, future in the past",
+      "block": 4,
+      "start": 1,
+      "sources": ["murphy5:24", "murphy5:25", "murphy5:36", "destination-b2:5"]
+    },
+    {
+      "id": "articles",
+      "name": "Articles",
+      "block": 5,
+      "start": 1,
+      "sources": ["murphy5:72", "murphy5:73", "murphy5:74", "murphy5:75", "murphy5:76", "murphy5:77", "murphy5:78", "destination-b2:7"]
+    },
+    {
+      "id": "countability",
+      "name": "Countable and uncountable nouns",
+      "block": 5,
+      "start": 1.5,
+      "sources": ["murphy5:69", "murphy5:70", "murphy5:71", "murphy5:79", "destination-b2:7"]
+    },
+    {
+      "id": "sv-agreement",
+      "name": "Subject and verb agreement",
+      "block": 5,
+      "start": 1,
+      "sources": ["murphy5:79", "murphy5:88", "murphy5:90", "murphy5:91"]
+    },
+    {
+      "id": "aux-tags-indirect",
+      "name": "Auxiliaries, tags, indirect questions",
+      "block": 6,
+      "start": 1,
+      "sources": ["murphy5:49", "murphy5:50", "murphy5:51", "murphy5:52", "destination-b2:19"]
+    },
+    {
+      "id": "negatives-inversion",
+      "name": "hardly, not only, inversion",
+      "block": 6,
+      "start": 1,
+      "sources": ["murphy5:101", "destination-b2:27", "evans-fce2:12"]
+    },
+    {
+      "id": "linkers",
+      "name": "despite, in case, in order to",
+      "block": 7,
+      "start": 0,
+      "sources": ["murphy5:64", "murphy5:113", "murphy5:114", "murphy5:115", "destination-b2:25", "destination-b2:9", "destination-b2:17"]
+    },
+    {
+      "id": "so-such-comparatives",
+      "name": "so / such, comparison",
+      "block": 7,
+      "start": 1,
+      "sources": ["murphy5:102", "murphy5:103", "murphy5:105", "murphy5:106", "murphy5:107", "destination-b2:11"]
+    },
+    {
+      "id": "quantifiers",
+      "name": "few, little, neither, either",
+      "block": 7,
+      "start": 1,
+      "sources": ["murphy5:85", "murphy5:86", "murphy5:87", "murphy5:88", "murphy5:89", "murphy5:90", "murphy5:91", "destination-b2:7"]
+    },
+    {
+      "id": "tenses",
+      "name": "Present perfect, past simple, past perfect",
+      "block": 8,
+      "start": 2,
+      "sources": ["murphy5:7", "murphy5:8", "murphy5:9", "murphy5:10", "murphy5:11", "murphy5:12", "murphy5:13", "murphy5:14", "murphy5:15", "murphy5:16", "destination-b2:1", "destination-b2:3"]
+    },
+    {
+      "id": "relative",
+      "name": "Relative clauses",
+      "block": 8,
+      "start": 2,
+      "sources": ["murphy5:92", "murphy5:93", "murphy5:94", "murphy5:95", "murphy5:96", "murphy5:97", "destination-b2:23"]
+    },
+    {
+      "id": "dep-prepositions",
+      "name": "Dependent prepositions",
+      "block": 8,
+      "start": 2,
+      "sources": ["murphy5:129", "murphy5:130", "murphy5:131", "murphy5:132", "murphy5:133", "murphy5:134", "murphy5:135", "murphy5:136", "destination-b2:p208"]
+    },
+    {
+      "id": "word-formation",
+      "name": "Word formation",
+      "block": 9,
+      "start": 1.5,
+      "sources": ["destination-b2:p210"]
+    },
+    {
+      "id": "phrasal-verbs",
+      "name": "Phrasal verbs",
+      "block": 10,
+      "start": 1.5,
+      "sources": ["murphy5:137", "murphy5:138", "murphy5:139", "murphy5:140", "murphy5:141", "murphy5:142", "murphy5:143", "murphy5:144", "murphy5:145", "destination-b2:p198"]
+    },
+    {
+      "id": "collocations",
+      "name": "Collocations",
+      "block": 10,
+      "start": 1.5,
+      "sources": ["destination-b2:p203"]
+    }
+  ]
+}

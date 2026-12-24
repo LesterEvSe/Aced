@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "module": "b2-first",
+  "theory": [
+    {
+      "topic": "verb-patterns",
+      "sections": [
+        {
+          "title": "Verb + -ing",
+          "source": "example-book:12A",
+          "page": 34,
+          "blocks": [
+            { "kind": "text", "text": "Some verbs take the -ing form." },
+            { "kind": "words", "items": ["enjoy", "finish", "avoid"] },
+            { "kind": "examples", "items": ["My sister enjoys **painting** old chairs.", "Have you finished **packing**?"] },
+            { "kind": "wrong", "items": ["not enjoys to paint"] },
+            { "kind": "table", "columns": ["-ing", "to"], "rows": [["stop talking", "stop to talk"]] }
+          ],
+          "simple": "Learn these verbs together with -ing, as one phrase.",
+          "simple_uk": "stop talking: припинити говорити. stop to talk: зупинитися, щоб поговорити."
+        }
+      ]
+    }
+  ]
+}

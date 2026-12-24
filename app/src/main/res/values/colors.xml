@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The colours of the icon and of the window before Compose draws. The others are in ui/AppTheme.kt. -->
+    <color name="ground">#0A1411</color>
+    <color name="lagoon">#0A3F34</color>
+</resources>

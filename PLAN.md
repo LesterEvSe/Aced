@@ -8,10 +8,10 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 
 ## Progress
 
-**Next:** step 1.
+**Next:** step 2. Step 4 has started: theory and tasks from Murphy for block 1 are made, their check is not finished.
 
 - [x] Step 0. Plan, design, guides, work rules
-- [ ] Step 1. Project skeleton, scripts, data, import
+- [x] Step 1. Project skeleton, scripts, data, import
 - [ ] Step 2. Answer checking
 - [ ] Step 3. Topic strength, grades, repetition, choice of tasks
 - [ ] Step 4. Books: theory and tasks for block 1

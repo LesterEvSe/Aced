@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Aced</string>
+
+    <plurals name="tasks_in_app">
+        <item quantity="one">%d task in the app</item>
+        <item quantity="other">%d tasks in the app</item>
+    </plurals>
+
+    <string name="import_file">Import a file</string>
+    <string name="importing">Importing…</string>
+
+    <string name="new_tasks">New tasks: %d</string>
+    <string name="updated_tasks">Updated tasks: %d</string>
+    <string name="theory_pages">Theory pages: %d</string>
+    <string name="rejected_items">Not imported: %d</string>
+    <string name="nothing_imported">Nothing was imported</string>
+    <string name="file_not_read">The file could not be read.</string>
+    <string name="file_too_big">The file is too big.</string>
+    <string name="import_failed">The file could not be saved in the app.</string>
+</resources>

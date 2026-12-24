@@ -1,0 +1,35 @@
+package app.aced.core.format
+
+import app.aced.core.content.BadContentException
+import app.aced.core.content.ExamModule
+import app.aced.core.content.JsonFields
+import app.aced.core.content.Task
+
+/** Choose one of 2 to 5 options. */
+internal object ChoiceFormat : TaskFormat {
+    override val id = "choice"
+    override val fields = setOf("options", "answer")
+
+    private val optionCount = 2..5
+
+    override fun check(task: Task, module: ExamModule) {
+        if (task.textGap == null) checkOneGap(task.prompt, "prompt") else checkNoMarks(task.prompt, "prompt")
+
+        val details = JsonFields(task.details)
+        val options = details.texts("options")
+        val answer = details.text("answer")
+        val different = options.map { it.trim() }.toSet()
+
+        if (options.size !in optionCount) {
+            throw BadContentException("\"options\" must have 2 to 5 options")
+        }
+
+        if (different.size != options.size) {
+            throw BadContentException("An option repeats")
+        }
+
+        if (answer !in options) {
+            throw BadContentException("\"answer\" is not one of the options")
+        }
+    }
+}
