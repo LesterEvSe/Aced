@@ -1,4 +1,4 @@
-# EnglishLearn: instructions for agents
+# Aced: instructions for agents
 
 An offline Android app for practising English exams: exact theory from books, then tasks. Everything is decided in [PLAN.md](PLAN.md).
 

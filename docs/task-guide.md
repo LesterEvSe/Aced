@@ -1,6 +1,6 @@
 # How to make tasks
 
-This guide is for people and for language models. It describes the task files of EnglishLearn and how to make tasks that are really correct. The app grows by loading such files, so a good file is worth more than a big one.
+This guide is for people and for language models. It describes the task files of Aced and how to make tasks that are really correct. The app grows by loading such files, so a good file is worth more than a big one.
 
 - The books are the only source of truth. How their text gets into the app: [theory-guide.md](theory-guide.md)
 - Why things are done this way: [PLAN.md](../PLAN.md)

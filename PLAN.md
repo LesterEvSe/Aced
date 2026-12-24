@@ -1,8 +1,8 @@
-# EnglishLearn: plan
+# Aced: plan
 
 An offline Android app for people who prepare for English exams. First you read the rule exactly as it is in the book, then you practise it. The app checks the answers, shows how strong each topic is, and decides what to practise next. It grows by loading files with new tasks.
 
-`EnglishLearn` is the working name of the project and the code. The name that people see on the phone is not chosen yet.
+The name means "got a top mark". *Ace* is also the Ukrainian word «ас», an expert, so the first two letters of the logo are green. The name is always written in English letters, because people search for it, and GitHub and Android accept nothing else in their names.
 
 This file is the full plan: decisions, rules and steps. If something here is wrong, change the plan first and the code second.
 
@@ -66,7 +66,7 @@ The user pushes. Commits are signed, never turn that off.
 ## 3. Technical limits
 
 - Kotlin, Jetpack Compose, Room, WorkManager, kotlinx.serialization. The versions and the scripts come from the user's project MusicApp: JDK 21, Gradle 9.9.4, Android Gradle Plugin 9.5.3, Kotlin 2.5.0.
-- App ID `app.englishlearn`. Never change it: Android would see a different app without your history.
+- App ID `app.aced`. Never change it: Android would see a different app without your history.
 - `minSdk 26`. Phone layout, portrait.
 - Two modules:
   - `:core`: plain Kotlin without Android. Reading and checking of files, task formats, answer checking, strength, repetition, choice of tasks, prompts. The clock and the random generator are passed in, so tests always give the same result.
