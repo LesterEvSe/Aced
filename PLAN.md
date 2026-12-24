@@ -13,7 +13,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 - [x] Step 0. Plan, design, guides, work rules
 - [ ] Step 1. Project skeleton, scripts, data, import
 - [ ] Step 2. Answer checking
-- [ ] Step 3. Topic strength, repetition, choice of tasks
+- [ ] Step 3. Topic strength, grades, repetition, choice of tasks
 - [ ] Step 4. Books: theory and tasks for block 1
 - [ ] Step 5. Screens for learning
 - [ ] Step 6. New tasks with a language model
@@ -38,6 +38,7 @@ Update this section at the end of every step.
 | Look | Only a dark theme, see [docs/design.md](docs/design.md) |
 | Language | English. Ukrainian only where a difference is easy to miss |
 | Statistics | From correctly solved tasks. A topic gets weaker if it is not practised |
+| Grades | ECTS letters for every topic, from the last 50 answers. Mastered from A, which is 90%. Percentages are rounded down |
 | Licence | MIT for the code and our own tasks |
 
 ## 2. How the work goes
@@ -185,12 +186,12 @@ Counting words: split on spaces. A contraction counts as two words, but `can't` 
 
 After the result the user can press:
 
-- **My answer is also correct** (only after a wrong `gap` or `kwt` answer). The attempt becomes *disputed* and is left out of strength, mastery and repetition until it is decided. A list of disputed answers offers *accept* (counts as correct, and the answer is added to `accepted`) and *reject* (counts as wrong).
+- **My answer is also correct** (only after a wrong `gap` or `kwt` answer). The attempt becomes *disputed* and is left out of strength, grade and repetition until it is decided. A list of disputed answers offers *accept* (counts as correct, and the answer is added to `accepted`) and *reject* (counts as wrong).
 - **This exercise is broken**. The task is never shown again and all its attempts are left out. A list in the settings can undo this.
 
 ## 6. Data
 
-Attempts are a log that only grows. Never edit or delete them. Strength, mastery, repetition dates and statistics are calculated from the log, the disputes and the hidden tasks. Calculated values may be stored for speed, but it must be possible to build them again.
+Attempts are a log that only grows. Never edit or delete them. Strength, grades, repetition dates and statistics are calculated from the log, the disputes and the hidden tasks. Calculated values may be stored for speed, but it must be possible to build them again.
 
 An attempt stores: id, time, local date, task id, module, topic, format, mode (`daily` or `series`), the text of the answer, whether it was correct, and the time spent in seconds. Time counts only while the app is on the screen, up to 300 seconds.
 
@@ -217,9 +218,29 @@ What must always be true: a correct answer never lowers the strength, a wrong an
 
 A topic is *fading* when `memory` is below 0.9, which is from day 17 without a correct answer.
 
-### 7.3 Mastery
+### 7.3 Grade and mastery
 
-A topic is *mastered* when there are two different days on which the user made at least 10 first attempts in it and at least 80% of them were correct. This stays true, but while the topic is fading the app shows "fading" and not "mastered".
+The *grade* of a topic is the share of correct answers in its last 50 rated attempts. The letters are the ECTS grades with the borders that many Ukrainian universities use. A+ is not an ECTS grade: it marks the user's goal at the university.
+
+| Grade | From | Correct answers of 50 | Meaning |
+|---|---|---|---|
+| A+ | 96% | 48 | Mastered, the goal |
+| A | 90% | 45 | Mastered |
+| B | 82% | 41 | Very good, not mastered yet |
+| C | 74% | 37 | Good |
+| D | 64% | 32 | Satisfactory, about a pass in B2 First |
+| E | 60% | 30 | Just enough |
+| FX | 35% | 18 | Not enough, more practice is needed |
+| F | below 35% | 17 or fewer | Read the theory again |
+
+- A topic is *mastered* while its grade is A or A+.
+- The app always shows the letter with the percentage, for example `A 92`.
+- With fewer than 50 rated attempts there is no grade. The app shows how many there are, for example "31 of 50 answers".
+- The grade can go down. A correct answer never lowers it, and a wrong answer never raises it.
+- While a topic is fading, the app shows "fading" instead of the grade. One correct answer in the topic brings the grade back.
+- The grade says how well the user knows a topic. The strength decides what to practise next. They stay separate, because the strength stops at about 92% even if every answer is correct.
+
+**Rounding.** Every percentage in the app is rounded down: 31.9% is shown as 31%. A border counts only when it is fully reached. Calculate shares from whole numbers (`100 * correct / all`), so that a rounding error of the computer cannot take a point away.
 
 A topic *needs new tasks* when it has fewer than 10 unseen tasks.
 
@@ -261,7 +282,7 @@ Here the user decides. They pick any topic, open or not, and a format: "Any" (de
 The look, sizes and colours are in [docs/design.md](docs/design.md). The bottom bar has Today, Topics, Statistics and Settings.
 
 1. **Today.** Answers today out of the daily goal (default 10), the streak, buttons for a daily session (10, 30, no limit), the weakest open topic with its theory and a series, solved tasks of this week.
-2. **Topics.** By block: name, strength, unseen tasks, the marks "mastered", "fading" and "needs new tasks", a switch for open or closed. A tap opens the theory. A card opens **New tasks**.
+2. **Topics.** By block: name, grade or the number of answers so far, unseen tasks, the marks "fading" and "needs new tasks", a switch for open or closed. A tap opens the theory. A card opens **New tasks**.
 3. **Theory.** For each section: the exact text with the name of the book, unit and page, and below it, clearly different, "In simple words". Links to the sections at the top, a button for a series at the end. If a topic has no theory yet, show where to read it in the books.
 4. **Exercise.** See 5.3. Shows the progress within the set.
 5. **Set result.** Score, the wrong answers with their rules, and "Next set" or "Finish".
@@ -275,7 +296,7 @@ Statistics are essential. They show solved tasks, so they grow by learning and n
 
 - *Solved* is a correct answer. The same task counts once a day.
 - An activity calendar like on GitHub for the last 20 weeks. Colour by solved tasks per day: 0, 1–9, 10–29, 30 or more. A tap on a day shows solved tasks and all answers.
-- Each started topic: strength now and 30 days ago. It can go up and down, and both are shown honestly. Fading topics come first.
+- Each started topic: its grade, and its strength now and 30 days ago. It can go up and down, and both are shown honestly. Fading topics come first.
 - Each format: the share of correct first attempts in the last 30 days.
 - The streak, the longest streak, and the number of different tasks ever solved.
 
@@ -372,13 +393,31 @@ This table is the source for `bank/b2-first/module.json`. `s` is the starting va
 
 For 1,000 random histories: one more correct answer never lowers the strength, one more wrong answer never raises it, and a day without practice never raises it.
 
+**Grades** (rated attempts of one topic, practised today)
+
+| Attempts | Grade |
+|---|---|
+| 49, all correct | none, "49 of 50 answers" |
+| 50, of them 50, 48 correct | A+ 100, A+ 96 |
+| 50, of them 47, 45 correct | A 94, A 90 |
+| 50, of them 44, 41 correct | B 88, B 82 |
+| 50, of them 40, 37 correct | C 80, C 74 |
+| 50, of them 36, 32 correct | D 72, D 64 |
+| 50, of them 31, 30 correct | E 62, E 60 |
+| 50, of them 29, 18 correct | FX 58, FX 36 |
+| 50, of them 17, 0 correct | F 34, F 0 |
+| 60, the first 10 wrong, then 50 correct | A+ 100 |
+
+- After 17 days without a correct answer a topic with an A is shown as fading. After one correct answer the grade is back.
+- For 1,000 random histories: one more correct answer never lowers the grade, one more wrong answer never raises it.
+- 319 correct answers of 1,000 are shown as 31%, 29 of 100 as 29%, and 2 of 3 as 66%.
+
 **Learning rules**
 
 - A second attempt on the next day is not rated. A second attempt 14 days later is rated.
-- A disputed attempt changes neither the strength nor the repetition. After *accept* it counts as correct.
+- A disputed attempt changes neither the strength, the grade nor the repetition. After *accept* it counts as correct.
 - A task answered wrongly on 1 March, then correctly on every due date, is due on 2, 5, 12 and 26 March and then leaves repetition.
 - With 80 tasks due, at most 30 are given in one day.
-- 9 of 10 correct first attempts on one day do not make a topic mastered. The same result on a second day does. After 17 days without a correct answer it is shown as fading.
 - A daily set of 10 with enough material has 2 repetitions, 2 new and 6 weak tasks, without duplicates. With nothing due it still has 10.
 - A series with the format `kwt` has only `kwt` tasks.
 - The same task solved three times in one day counts as one solved task and as three answers for the daily goal.
@@ -389,7 +428,7 @@ For 1,000 random histories: one more correct answer never lowers the strength, o
 - Importing the same file twice creates no duplicates and keeps the attempts.
 - The sample theory from the theory guide is imported. With an unknown kind of block the page is rejected.
 - Every file in `bank/` is valid, has only topics and formats of its module, no repeated `id`, and no task with `"origin": "book"`.
-- Backup and restore into an empty database gives the same strength, repetition dates and statistics.
+- Backup and restore into an empty database gives the same strength, grades, repetition dates and statistics.
 
 **Prompts**
 
@@ -416,8 +455,8 @@ For 1,000 random histories: one more correct answer never lowers the strength, o
 **Step 2. Answer checking.** The interface for formats, the three formats, all rules of section 5.
 *Done when:* all tests for answer checking pass.
 
-**Step 3. Topic strength, repetition, choice of tasks.** Section 7 in `:core`.
-*Done when:* all tests for strength and learning rules pass.
+**Step 3. Topic strength, grades, repetition, choice of tasks.** Section 7 in `:core`.
+*Done when:* all tests for strength, grades and learning rules pass.
 
 **Step 4. Books: theory and tasks for block 1.** The tools: copy a page exactly, compare the finished file with the book, hide the answers for blind solving, ask Gemini. Then the theory and all suitable tasks of Murphy and Destination for `verb-patterns` and `prep-ing`, in `content/`. Left out: exercises that need a picture or an own idea.
 *Done when:* every string is found in the book, all tasks passed the steps in the task guide, and the user has read both pages.

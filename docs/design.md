@@ -24,7 +24,7 @@ The pages show an earlier state. These points of [PLAN.md](../PLAN.md) are newer
 
 - **Theory page:** the text of the book stands first, word for word, on the normal background, with the book, unit and page above it. Below it "In simple words" is a card in the Surface colour, with the Ukrainian note inside it. The page in the picture has only our own words, so it is a model for the look and not for the content.
 - **Statistics:** the calendar and the numbers count solved tasks, not all answers. A topic can also go down: then the lost part of its bar uses the Attention colour.
-- **Topics:** the mark "fading" uses the Attention colour, like "needs exercises".
+- **Topics:** the mark "fading" uses the Attention colour, like "needs tasks", and stands in the place of the grade.
 - **New tasks** is a new screen without a picture. It has a switch between "Auto" and "My choice", chips for topics and formats like the ones on the theory page, and the buttons "Copy prompt" and "Paste reply".
 - Texts in the app say "tasks" and "theory".
 
@@ -45,7 +45,7 @@ The crossbar of the A is a tick: the top grade and a correct answer. [logo.svg](
 - The interface and the grammar text are in English. Ukrainian is used only where a difference is easy to miss, for example *stop doing* and *stop to do*.
 - English sentences use the serif font, everything else uses the sans-serif font. This way an example is never mixed up with an explanation.
 - The grammar form that matters is highlighted in every example, always in the same colour.
-- Colour is never the only sign: "Wrong", "Correct" and "needs exercises" are also written as words.
+- Colour is never the only sign: "Wrong", "Correct" and "needs tasks" are also written as words, and a grade is a letter with its percentage, `A 92`.
 - Before the answer, the exercise screen does not show the name of the topic, because it is a hint.
 - Text has a contrast of at least 4.5 to its background. Everything that can be pressed is at least 44 dp high, except the days in the calendar, which also have arrow buttons.
 
@@ -68,12 +68,31 @@ The crossbar of the A is a tick: the top grade and a correct answer. [logo.svg](
 | Key form | `#CDE8CB` on `#114C3C` | The highlighted grammar form in an example |
 | Ukrainian note | `#8FBD9C` | Explanations in Ukrainian |
 | Wrong | `#E39A8E` on `#33191A` | Wrong answer, typical mistake |
-| Correct | `#B4C96F` on `#262E14` | Correct answer, "mastered". Yellow-green, so it differs from the main colour |
-| Attention | `#D6BC84` on `#322A16` | "needs exercises" |
+| Correct | `#B4C96F` on `#262E14` | Correct answer. Yellow-green, so it differs from the main colour |
+| Attention | `#D6BC84` on `#322A16` | "needs tasks", "fading" |
 
-The calendar has four levels by answers per day:
+### Grades
 
-| Answers | 0 | 1–9 | 10–29 | 30 or more |
+From green to red, but quiet enough for a dark screen. The letter and the percentage are always written, so the colour is never the only sign.
+
+| Grade | Text | Background | |
+|---|---|---|---|
+| A+ | `#0A1411` | `#7FD48A` | The only solid mark, because it is the goal |
+| A | `#7FD48A` | `#14361F` | The green of the logo |
+| B | `#B9CF74` | `#29321A` | Yellow-green |
+| C | `#DCC872` | `#343017` | Yellow |
+| D | `#E0AE70` | `#382913` | Orange |
+| E | `#E09A78` | `#392116` | Orange-red |
+| FX | `#E39A8E` | `#33191A` | Red, the same as Wrong |
+| F | `#F2BDB4` | `#5C2529` | Light red on a stronger red |
+
+The green `#7FD48A` is used only for the logo and the grades A+ and A.
+
+### Calendar and small parts
+
+The calendar has four levels by solved tasks per day:
+
+| Solved | 0 | 1–9 | 10–29 | 30 or more |
 |---|---|---|---|---|
 | Colour | `#1A2C26` | `#114C3C` | `#1F8E6E` | `#62C09B` |
 
@@ -101,7 +120,7 @@ The number of answers today is the largest thing in the app: 76.
 ## Screens
 
 1. **Today.** Answers out of the daily goal, the streak, buttons for a session, the weakest open topic, the answers of this week.
-2. **Topics.** A card for topics that need new exercises, then all topics by block. A tap opens the grammar page, the switch adds the topic to daily sessions.
+2. **Topics.** A card for topics that need new tasks, then all topics by block with their grade, or with the number of answers until there are 50. A tap opens the grammar page, the switch adds the topic to daily sessions.
 3. **Grammar page.** The main patterns, links to the sections, then for each section: the rule, the words, examples, a typical mistake. At the end the sources and a button for a series.
 4. **Exercise.** The task, the answer field, then the result with the reason, all accepted answers, the rule and a link to the grammar page.
 5. **Statistics.** The streak, the calendar for 20 weeks, details of the chosen day, the change of each topic in 30 days.

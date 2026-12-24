@@ -19,7 +19,7 @@ a{color:#4DB592}a:hover{color:#7FD9C0}
 <main style="flex: 1; min-height: 0; overflow-y: auto; padding: 28px 20px 0">
 <h1 style="margin: 0; font-size: 26px; line-height: 1.15; font-weight: 700">Topics</h1>
 <section style="margin-top: 16px; padding: 14px 16px 16px; border-radius: 14px; background: #13231E; display: flex; flex-direction: column; gap: 10px">
-<div><strong>2 topics need new exercises</strong><div style="font-size: 15px">Paste the request into an LLM chat, then open the file it gives you in this app.</div></div>
+<div><strong>2 topics need new tasks</strong><div style="font-size: 15px">Paste the request into an LLM chat, then open the file it gives you in this app.</div></div>
 <button type="button" onClick="{{ copy }}" style="height: 46px; border: 0; border-radius: 10px; background: #0C5E4C; color: #E8E9DC; font: 600 16px Onest, 'Segoe UI', sans-serif; cursor: pointer">{{ copyLabel }}</button>
 </section>
 <sc-for list="{{ blocks }}" as="block" hint-placeholder-count="3">
@@ -29,9 +29,10 @@ a{color:#4DB592}a:hover{color:#7FD9C0}
 <div style="display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #213B33">
 <a href="../../content/design/Theory.html" style="flex: 1; min-width: 0; padding: 10px 0; color: #D3D6C8; text-decoration: none">
 <span style="display: block; font-size: 17px; font-weight: 600">{{ topic.name }}</span>
-<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #97A698">{{ topic.details }}
-<sc-if value="{{ topic.mastered }}" hint-placeholder-val="{{ false }}"><span style="padding: 1px 8px; border-radius: 10px; font-size: 13px; font-weight: 600; white-space: nowrap; background: #262E14; color: #B4C96F">mastered</span></sc-if>
-<sc-if value="{{ topic.few }}" hint-placeholder-val="{{ false }}"><span style="padding: 1px 8px; border-radius: 10px; font-size: 13px; font-weight: 600; white-space: nowrap; background: #322A16; color: #D6BC84">needs exercises</span></sc-if>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #97A698">
+<sc-if value="{{ topic.graded }}" hint-placeholder-val="{{ false }}"><span style="padding: 1px 8px; border-radius: 10px; font-size: 13px; font-weight: 600; white-space: nowrap; background: {{ topic.grade.back }}; color: {{ topic.grade.text }}">{{ topic.grade.label }}</span></sc-if>
+<span style="white-space: nowrap">{{ topic.details }}</span>
+<sc-if value="{{ topic.few }}" hint-placeholder-val="{{ false }}"><span style="padding: 1px 8px; border-radius: 10px; font-size: 13px; font-weight: 600; white-space: nowrap; background: #322A16; color: #D6BC84">needs tasks</span></sc-if>
 </span></a>
 <button type="button" role="switch" aria-checked="{{ topic.isOpen }}" aria-label="{{ topic.switchLabel }}" onClick="{{ topic.toggle }}" style="flex: none; width: 52px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer"><span style="display: block; box-sizing: border-box; width: 48px; height: 28px; padding: 4px; border-radius: 14px; background: {{ topic.track }}"><span style="display: block; width: 20px; height: 20px; margin-left: {{ topic.knob }}; border-radius: 10px; background: #E8E9DC"></span></span></button>
 </div>
@@ -53,29 +54,53 @@ class Component extends DCLogic {
 
   renderVals() {
 const TOPICS = [
-  { id: 'verb-patterns', block: 1, name: 'Verb + -ing / to', score: 43, rated: 412, unseen: 18, open: true },
-  { id: 'prep-ing', block: 1, name: 'Preposition + -ing', score: 82, rated: 356, unseen: 24, open: true, mastered: true },
-  { id: 'used-to', block: 2, name: 'used to / would / be used to', score: 35, rated: 148, unseen: 3, open: true },
+  { id: 'verb-patterns', block: 1, name: 'Verb + -ing / to', correct: 23, rated: 412, unseen: 18, open: true },
+  { id: 'prep-ing', block: 1, name: 'Preposition + -ing', correct: 46, rated: 356, unseen: 24, open: true },
+  { id: 'used-to', block: 2, name: 'used to / would / be used to', rated: 31, unseen: 3, open: true },
   { id: 'causative', block: 2, name: 'have something done', rated: 0, unseen: 30, open: false },
   { id: 'passive', block: 2, name: 'Passive', rated: 0, unseen: 28, open: false },
   { id: 'wish-unreal', block: 3, name: 'wish, it’s time, would rather', rated: 0, unseen: 6, open: false },
-  { id: 'conditionals', block: 3, name: 'Conditionals', score: 62, rated: 121, unseen: 14, open: false },
+  { id: 'conditionals', block: 3, name: 'Conditionals', correct: 38, rated: 121, unseen: 14, open: false },
 ];
+
+const WINDOW = 50;
+const GRADES = [
+  { letter: 'A+', from: 96, text: '#0A1411', back: '#7FD48A' },
+  { letter: 'A', from: 90, text: '#7FD48A', back: '#14361F' },
+  { letter: 'B', from: 82, text: '#B9CF74', back: '#29321A' },
+  { letter: 'C', from: 74, text: '#DCC872', back: '#343017' },
+  { letter: 'D', from: 64, text: '#E0AE70', back: '#382913' },
+  { letter: 'E', from: 60, text: '#E09A78', back: '#392116' },
+  { letter: 'FX', from: 35, text: '#E39A8E', back: '#33191A' },
+  { letter: 'F', from: 0, text: '#F2BDB4', back: '#5C2529' },
+];
+
+const gradeOf = (topic) => {
+  if (topic.rated < WINDOW) return null;
+
+  const points = Math.floor((100 * topic.correct) / WINDOW);
+  const grade = GRADES.find(({ from }) => points >= from);
+  return { label: `${grade.letter} ${points}`, text: grade.text, back: grade.back };
+};
 
 const detailsOf = (topic) => {
   const unseen = `${topic.unseen} new`;
-  return topic.rated === 0 ? `Not started · ${unseen}` : `${topic.score}% · ${unseen}`;
+  if (topic.rated === 0) return `Not started · ${unseen}`;
+  if (topic.rated < WINDOW) return `${topic.rated} of ${WINDOW} answers · ${unseen}`;
+  return unseen;
 };
 
 
     const rows = TOPICS.map((topic) => {
       const isOpen = this.state.open.includes(topic.id);
+      const grade = gradeOf(topic);
 
       return {
         ...topic,
         details: detailsOf(topic),
         few: topic.unseen < 10,
-        mastered: topic.mastered === true,
+        graded: grade !== null,
+        grade: grade || { label: '', text: 'inherit', back: 'transparent' },
         isOpen,
         switchLabel: `Use in daily sessions: ${topic.name}`,
         track: isOpen ? '#1F8E6E' : '#2F4A42',
