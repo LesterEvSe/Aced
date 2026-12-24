@@ -10,6 +10,7 @@ The app is used every day, often for a long time. So it is dark and calm: few br
 |---|---|
 | `docs/design/*.html` | The screens with exact sizes and working buttons. Open them in a browser, start with `Main.html` |
 | `docs/design/preview.js` | Makes these pages work in a browser. It is not part of the app |
+| `docs/logo.svg`, `docs/logo-name.svg` | The phone icon and the whole name |
 | `docs/screens.png` | A picture of the screens |
 | `content/design/Theory.html` | The full theory page. It uses sentences from the books, so it is in the private repository |
 
@@ -26,6 +27,17 @@ The pages show an earlier state. These points of [PLAN.md](../PLAN.md) are newer
 - **Topics:** the mark "fading" uses the Attention colour, like "needs exercises".
 - **New tasks** is a new screen without a picture. It has a switch between "Auto" and "My choice", chips for topics and formats like the ones on the theory page, and the buttons "Copy prompt" and "Paste reply".
 - Texts in the app say "tasks" and "theory".
+
+## Logo
+
+<img src="logo-name.svg" width="285" alt="The word Aced, the crossbar of the A is a tick">
+
+The crossbar of the A is a tick: the top grade and a correct answer. [logo.svg](logo.svg) is the phone icon with the letters "Ac", [logo-name.svg](logo-name.svg) is the whole name.
+
+- "Ac" is in the green of grade A, `#7FD48A`. The first two letters are the Ukrainian word «ас». The tick and "ed" are Strong text, the background is Lagoon.
+- The right leg of the A is cut where the tick passes, so the logo also works in one colour, for the themed icons of Android 13.
+- The icon is 108 by 108 units, of which the file shows the middle 72. The letters are inside the circle of 66 units in the middle, which no phone cuts off.
+- The letters are drawn lines, not a font.
 
 ## Rules
 
