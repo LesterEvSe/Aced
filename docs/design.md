@@ -1,0 +1,95 @@
+# Design
+
+![Today, Topics, grammar page, exercise and Statistics](screens.png)
+
+The app is used every day, often for a long time. So it is dark and calm: few bright areas, and warm, slightly cream text instead of white. The background is a very dark green and not black, because light text on black can seem to glow, and cards on black are hard to see. The main colour is the green water of a lagoon, kept deep. Bright green appears only in small places, where it carries information.
+
+## Files
+
+| File | Contains |
+|---|---|
+| `docs/design/*.html` | The screens with exact sizes and working buttons. Open them in a browser, start with `Main.html` |
+| `docs/design/preview.js` | Makes these pages work in a browser. It is not part of the app |
+| `docs/screens.png` | A picture of the screens |
+| `content/design/Theory.html` | The full theory page. It uses sentences from the books, so it is in the private repository |
+
+`Exercise.html?preset=regret to tell` shows the exercise after a wrong answer. All numbers in the screens are sample data. The Settings screen is not drawn yet: use the same cards, rows and switches.
+
+If the app and these files differ, the app is right. Update this document when a colour or a rule changes.
+
+## Decided after the pictures
+
+The pages show an earlier state. These points of [PLAN.md](../PLAN.md) are newer:
+
+- **Theory page:** the text of the book stands first, word for word, on the normal background, with the book, unit and page above it. Below it "In simple words" is a card in the Surface colour, with the Ukrainian note inside it. The page in the picture has only our own words, so it is a model for the look and not for the content.
+- **Statistics:** the calendar and the numbers count solved tasks, not all answers. A topic can also go down: then the lost part of its bar uses the Attention colour.
+- **Topics:** the mark "fading" uses the Attention colour, like "needs exercises".
+- **New tasks** is a new screen without a picture. It has a switch between "Auto" and "My choice", chips for topics and formats like the ones on the theory page, and the buttons "Copy prompt" and "Paste reply".
+- Texts in the app say "tasks" and "theory".
+
+## Rules
+
+- There is only a dark theme.
+- The interface and the grammar text are in English. Ukrainian is used only where a difference is easy to miss, for example *stop doing* and *stop to do*.
+- English sentences use the serif font, everything else uses the sans-serif font. This way an example is never mixed up with an explanation.
+- The grammar form that matters is highlighted in every example, always in the same colour.
+- Colour is never the only sign: "Wrong", "Correct" and "needs exercises" are also written as words.
+- Before the answer, the exercise screen does not show the name of the topic, because it is a hint.
+- Text has a contrast of at least 4.5 to its background. Everything that can be pressed is at least 44 dp high, except the days in the calendar, which also have arrow buttons.
+
+## Colours
+
+| Name | Value | Used for |
+|---|---|---|
+| Ground | `#0A1411` | Background of every screen |
+| Bar | `#0E1B17` | Bottom bar |
+| Surface | `#13231E` | Cards, quiet buttons, word lists, the text field |
+| Line | `#213B33` | Thin lines between rows, borders, small buttons on a card |
+| Lagoon | `#0A3F34` | Header of Today and of a grammar page |
+| Main | `#0C5E4C` | The main button of a screen |
+| Accent | `#4DB592` | Links, the active tab, text on quiet buttons, progress |
+| Bright | `#62C09B` | Filled goal cells, key forms on a Lagoon header |
+| Text | `#D3D6C8` | Normal text |
+| Strong text | `#E8E9DC` | Text on Lagoon and Main |
+| Quiet text | `#97A698` | Notes and labels |
+| Quiet text on Lagoon | `#A6C2AF` | Date, "of 10", names of the patterns |
+| Key form | `#CDE8CB` on `#114C3C` | The highlighted grammar form in an example |
+| Ukrainian note | `#8FBD9C` | Explanations in Ukrainian |
+| Wrong | `#E39A8E` on `#33191A` | Wrong answer, typical mistake |
+| Correct | `#B4C96F` on `#262E14` | Correct answer, "mastered". Yellow-green, so it differs from the main colour |
+| Attention | `#D6BC84` on `#322A16` | "needs exercises" |
+
+The calendar has four levels by answers per day:
+
+| Answers | 0 | 1–9 | 10–29 | 30 or more |
+|---|---|---|---|---|
+| Colour | `#1A2C26` | `#114C3C` | `#1F8E6E` | `#62C09B` |
+
+Outlines of quiet buttons use `#196655`, empty goal cells on Lagoon `#2C7564`, days that have not come yet `#2A4A41`, lines on Lagoon `#155346`. The introduction of a grammar page uses `#CFDCCB`.
+
+A switch that is on uses `#1F8E6E`, a switch that is off uses `#2F4A42`.
+
+## Type
+
+Both fonts have Cyrillic letters and the SIL Open Font License. The app works without internet, so the font files are part of it.
+
+| Font | Used for | Sizes |
+|---|---|---|
+| Onest | Interface and explanations | Screen title 26, grammar page title 32, section 21, card title 17–18, text 16 (17 on a grammar page), notes 14–15, labels 12–13 |
+| Literata | English sentences and word lists | Exercise 20, example 18, word list 16, table 15 |
+
+The number of answers today is the largest thing in the app: 76.
+
+## Sizes
+
+- Screen margin 20, space between sections 24–28 (36 on a grammar page), space inside a card 16.
+- Main button 56 high, other buttons 44–48, corners 12. Cards have corners of 14.
+- Highlight: corners 3, and it never breaks across two lines.
+
+## Screens
+
+1. **Today.** Answers out of the daily goal, the streak, buttons for a session, the weakest open topic, the answers of this week.
+2. **Topics.** A card for topics that need new exercises, then all topics by block. A tap opens the grammar page, the switch adds the topic to daily sessions.
+3. **Grammar page.** The main patterns, links to the sections, then for each section: the rule, the words, examples, a typical mistake. At the end the sources and a button for a series.
+4. **Exercise.** The task, the answer field, then the result with the reason, all accepted answers, the rule and a link to the grammar page.
+5. **Statistics.** The streak, the calendar for 20 weeks, details of the chosen day, the change of each topic in 30 days.
