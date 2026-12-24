@@ -1,6 +1,7 @@
 package app.aced.core.format
 
 private val SPACES = Regex("[\\s\\u00A0]+")
+private val CURLY_APOSTROPHES = Regex("[’‘ʼ]")
 private val CONTRACTED_ENDINGS = listOf("n't", "'re", "'ve", "'ll", "'d", "'m")
 
 // After any other word, 's is a possessive: "Jim's room".
@@ -17,11 +18,15 @@ internal fun hasWord(text: String, word: String): Boolean = splitWords(word).sin
 
 /** Words in lower case, without punctuation around them and with straight apostrophes. */
 internal fun splitWords(text: String): List<String> {
-    val parts = text.replace('’', '\'').lowercase().split(SPACES)
+    val parts = straightenApostrophes(text).lowercase().split(SPACES)
     val words = parts.map { part -> part.trim { !it.isLetterOrDigit() } }
 
     return words.filter { it.isNotEmpty() }
 }
+
+internal fun straightenApostrophes(text: String): String = text.replace(CURLY_APOSTROPHES, "'")
+
+internal fun joinSpaces(text: String): String = text.replace(SPACES, " ").trim()
 
 private fun countParts(word: String): Int {
     val isContraction = CONTRACTED_ENDINGS.any { word.endsWith(it) }

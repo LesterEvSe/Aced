@@ -9,7 +9,7 @@ For somebody who sees this code for the first time and wants to change something
 
 ## In short
 
-An offline Android app in Kotlin. It imports files with tasks and theory, checks them, and keeps them in a Room database. After step 1 of the plan it has one plain screen with the import. Practice, statistics and the other screens do not exist yet.
+An offline Android app in Kotlin. It imports files with tasks and theory, checks them, and keeps them in a Room database. After step 2 of the plan it has one plain screen with the import. Practice, statistics and the other screens do not exist yet.
 
 ```mermaid
 flowchart LR
@@ -32,7 +32,7 @@ In `core/src/main/kotlin/app/aced/core`:
 | Package | Job | Start reading at |
 |---|---|---|
 | `content` | Reads the JSON files and checks them | [ContentReader](../core/src/main/kotlin/app/aced/core/content/ContentReader.kt) |
-| `format` | The formats of tasks (`choice`, `gap`, `kwt`) and the counting of words | [TaskFormat](../core/src/main/kotlin/app/aced/core/format/TaskFormat.kt) |
+| `format` | The formats of tasks (`choice`, `gap`, `kwt`) the comparison of answers and the counting of words | [TaskFormat](../core/src/main/kotlin/app/aced/core/format/TaskFormat.kt) |
 
 In `app/src/main/kotlin/app/aced`:
 
@@ -59,6 +59,8 @@ Outside the code: `bank/<module>/module.json` describes an exam, `app/schemas` h
 If the whole file is unusable, `ContentReader` throws `BadContentException` and nothing is saved. `FileTooBigException` comes from `PickedFiles`.
 
 **Exams.** Gradle puts the folder `bank/` into the assets of the app. `AssetModules` looks for `<module>/module.json` with the name that stands in the imported file, and `readModule` reads it. So no exam or topic is named in the code. In tests of `core`, `bankModules` reads the same files from the disk.
+
+**Checking an answer.** `findFormat(task.type)` gives the format. `isCorrect` compares the answer with `correctAnswers`: `choice` exactly, `gap` and `kwt` after `normalise`. For a wrong answer `explainWrong` gives a `WrongReason`. No screen uses this yet.
 
 **Number of tasks.** `TaskDao.watchCount` is a Flow, so the screen changes by itself after an import.
 
@@ -95,6 +97,7 @@ If the whole file is unusable, `ContentReader` throws `BadContentException` and 
 - **`null` is missing.** `JsonFields` treats a field with `null` like a missing one, and a text with only spaces like an empty one.
 - **`source` is checked only by its form.** `murphy5:999Z` is accepted. The sample theory names a book that does not exist, so the import must not look for the book. Only the sources in `module.json` must name a known book.
 - **Words are counted as in the exam**, see `countWords`: `didn't` is two words, `can't` is one. `'s` is a second word only after a pronoun and a few other words. `hasWord` treats `haven't` as one word, so it does not contain `have`.
+- **`'d` and `'s` are never expanded** by `normalise`, because they have two meanings. A task must list both forms in `accepted`.
 - **Reasons are English text in `core`**, not in `strings.xml`. They name fields of the file and are also shown by the tests of `bank/`.
 - **Gradle and `bank/`.** The tests of `core` name this folder as their input. Without that, Gradle would not run them again after a change there.
 - **Samples are used by both modules.** `app` takes the test resources of `core`. They must stay equal to the examples in the guides.
@@ -111,6 +114,7 @@ If the whole file is unusable, `ContentReader` throws `BadContentException` and 
 | A new format of tasks | A new class next to `GapFormat`, one entry in `TaskFormat.kt`, `types` in `module.json`, the task guide |
 | A new rule for all tasks | `TaskReader.kt`, `TaskFileTest.kt`, the task guide |
 | A new kind of theory block | `Theory.kt`, `readBlock` in `TheoryReader.kt`, the theory guide |
+| How answers are compared | `Normalise.kt`, `AnswerTest.kt`, section 5.1 of the plan, and the same rules in `tools/compare_answers.py` |
 | How words are counted | `Words.kt`, `WordsTest.kt`, section 5.2 of the plan |
 | A new table or column | `Tables.kt`, `Daos.kt`, `AcedDatabase.kt`, commit the new file in `app/schemas` |
 | Answers written to the log | `AttemptRow` in `Tables.kt`, section 6 of the plan |
@@ -127,6 +131,7 @@ If the whole file is unusable, `ContentReader` throws `BadContentException` and 
 | `TaskFileTest`, `TheoryFileTest` | Every rule of the guides, starting from the sample files with one thing broken |
 | `BrokenFileTest` | Files that are not JSON, are cut off or have another shape |
 | `BankTest`, `ModuleReaderTest` | The real files in `bank/` |
+| `AnswerTest` | Correct and wrong answers, the reason for a wrong one |
 | `WordsTest` | Counting of words, the key word |
 | `ImporterTest` | The database: no duplicates, attempts stay, a rejected page changes nothing. It runs with Robolectric, without an emulator |
 | `PickedFilesTest` | The size limit |

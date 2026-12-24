@@ -16,6 +16,8 @@ internal object GapFormat : TaskFormat {
             checkNoMarks(task.prompt, "prompt")
         }
 
-        JsonFields(task.details).texts("accepted")
+        correctAnswers(task)
     }
+
+    override fun correctAnswers(task: Task): List<String> = JsonFields(task.details).texts("accepted")
 }

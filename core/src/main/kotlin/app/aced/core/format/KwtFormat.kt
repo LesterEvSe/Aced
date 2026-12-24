@@ -24,8 +24,20 @@ internal object KwtFormat : TaskFormat {
             throw BadContentException("\"keyword\" must be one word")
         }
 
-        for (answer in details.texts("accepted")) {
+        for (answer in correctAnswers(task)) {
             checkAnswer(answer, keyword, module.kwtWords)
+        }
+    }
+
+    override fun correctAnswers(task: Task): List<String> = JsonFields(task.details).texts("accepted")
+
+    override fun explainWrong(task: Task, answer: String, module: ExamModule): WrongReason {
+        val keyword = JsonFields(task.details).text("keyword")
+
+        return when {
+            !hasWord(answer, keyword) -> WrongReason.KEY_WORD_MISSING
+            countWords(answer) !in module.kwtWords -> WrongReason.WRONG_LENGTH
+            else -> WrongReason.NO_MATCH
         }
     }
 

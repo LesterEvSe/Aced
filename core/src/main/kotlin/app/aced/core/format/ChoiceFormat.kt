@@ -32,4 +32,8 @@ internal object ChoiceFormat : TaskFormat {
             throw BadContentException("\"answer\" is not one of the options")
         }
     }
+
+    override fun correctAnswers(task: Task): List<String> = listOf(JsonFields(task.details).text("answer"))
+
+    override fun isCorrect(task: Task, answer: String): Boolean = answer == correctAnswers(task).single()
 }
