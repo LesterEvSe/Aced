@@ -33,6 +33,7 @@ In `core/src/main/kotlin/app/aced/core`:
 |---|---|---|
 | `content` | Reads the JSON files and checks them | [ContentReader](../core/src/main/kotlin/app/aced/core/content/ContentReader.kt) |
 | `format` | The formats of tasks (`choice`, `gap`, `kwt`) the comparison of answers and the counting of words | [TaskFormat](../core/src/main/kotlin/app/aced/core/format/TaskFormat.kt) |
+| `learning` | Calculates the strength and the grade of a topic from the log | [TopicHistory](../core/src/main/kotlin/app/aced/core/learning/TopicHistory.kt) |
 
 In `app/src/main/kotlin/app/aced`:
 
@@ -61,6 +62,8 @@ If the whole file is unusable, `ContentReader` throws `BadContentException` and 
 **Exams.** Gradle puts the folder `bank/` into the assets of the app. `AssetModules` looks for `<module>/module.json` with the name that stands in the imported file, and `readModule` reads it. So no exam or topic is named in the code. In tests of `core`, `bankModules` reads the same files from the disk.
 
 **Checking an answer.** `findFormat(task.type)` gives the format. `isCorrect` compares the answer with `correctAnswers`: `choice` exactly, `gap` and `kwt` after `normalise`. For a wrong answer `explainWrong` gives a `WrongReason`. No screen uses this yet.
+
+**Strength and grade.** `judgeAttempts` leaves out hidden tasks and applies the disputes. `readTopicHistory` takes the whole log and finds the rated attempts of one topic. `strength` and `gradeTopic` calculate from this history. Attempts must be in the order of the log. Repetition and the choice of tasks are not written yet, and no screen uses this.
 
 **Number of tasks.** `TaskDao.watchCount` is a Flow, so the screen changes by itself after an import.
 
@@ -131,6 +134,7 @@ If the whole file is unusable, `ContentReader` throws `BadContentException` and 
 | `TaskFileTest`, `TheoryFileTest` | Every rule of the guides, starting from the sample files with one thing broken |
 | `BrokenFileTest` | Files that are not JSON, are cut off or have another shape |
 | `BankTest`, `ModuleReaderTest` | The real files in `bank/` |
+| `RatedAttemptsTest`, `StrengthTest`, `GradeTest` | The numbers of section 10.1 of the plan, and 1,000 random histories |
 | `AnswerTest` | Correct and wrong answers, the reason for a wrong one |
 | `WordsTest` | Counting of words, the key word |
 | `ImporterTest` | The database: no duplicates, attempts stay, a rejected page changes nothing. It runs with Robolectric, without an emulator |

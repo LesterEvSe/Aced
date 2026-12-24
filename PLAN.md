@@ -8,7 +8,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 
 ## Progress
 
-**Next:** step 3. Step 4 has started: theory and tasks from Murphy for block 1 are made, their check is not finished.
+**Next:** the second half of step 3: repetition and the choice of tasks (7.4 to 7.7). Strength and grades are done. Step 4 has started: theory and tasks from Murphy for block 1 are made, their check is not finished.
 
 - [x] Step 0. Plan, design, guides, work rules
 - [x] Step 1. Project skeleton, scripts, data, import
@@ -385,9 +385,9 @@ This table is the source for `bank/b2-first/module.json`. `s` is the starting va
 |---|---|
 | none | 0.20 |
 | none, `s = 1.5` | 0.50 |
-| 10 today, all correct | 0.72 |
+| 10 today, all correct | 0.71 |
 | 10 today, correct and wrong in turn, the first one correct | 0.39 |
-| 10 correct, the last one 7 days ago | 0.72 |
+| 10 correct, the last one 7 days ago | 0.71 |
 | 10 correct, the last one 37 days ago | 0.51 |
 | 10 correct, the last one 67 days ago | 0.36 |
 
