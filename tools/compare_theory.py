@@ -7,6 +7,7 @@ PAGES_FOLDER is made by book_pages.py. The exit code is 1 if a string is missing
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -47,7 +48,12 @@ def is_on_page(string, versions):
     if not wanted:
         return False
 
-    return any(wanted in version for version in versions)
+    # Without this a string with a cut last word would still be found.
+    start = r"(?<!\w)" if wanted[0].isalnum() else ""
+    end = r"(?!\w)" if wanted[-1].isalnum() else ""
+    pattern = re.compile(start + re.escape(wanted) + end)
+
+    return any(pattern.search(version) for version in versions)
 
 
 def check_section(section, folder):
