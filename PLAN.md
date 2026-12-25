@@ -23,6 +23,10 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 - [ ] Step 9b. Small parts and automatic learning. *Wished by the user after the first test on the phone, before the release*
 - [ ] Step 10. Phone and first release. *A test version is on the phone, all files import there*
 - [ ] Step 11. Books: all other topics. *All 25 topics have theory and tasks, 4,103 tasks, all solved by a second model without the answers. Done: everything from Murphy, and from Destination B2 units 2, 3, 4, 6, 8, 10, 12, 15 and 17 with reviews 1 to 6. The user wants all of it, also after the first release. In work: the other units of Destination B2. Then Evans and the check with Gemini*
+- [ ] Step 12. Close the gaps of B2: 48 more units of Murphy
+- [ ] Step 13. Reading and whole exam parts
+- [ ] Step 14. The exam C1 Advanced
+- [ ] Step 15. Show that it is C1
 
 Update this section at the end of every step.
 
@@ -30,6 +34,7 @@ Update this section at the end of every step.
 
 | Question | Decision |
 |---|---|
+| Goal | The paper *Reading and Use of English*, up to a confident C1. The way there is in steps 11 to 15. Writing and listening are not planned |
 | Theory | Only from books, word for word. A simpler explanation stands below it and looks different |
 | Tasks | Made only from what the books say. Every task names the place in the book that proves its answer |
 | First tasks | Copied from the books, because they have answer keys. Generated ones come later |
@@ -522,10 +527,52 @@ For 1,000 random histories: one more correct answer never lowers the strength, o
 
 **Step 11. Books: all other topics.** Block by block, in the order of section 9, the same way as step 4. The user can already learn while this goes on.
 
+**Steps 12 to 15. The way to a confident C1.** Set by the user on 25 December 2026. Before each step the details, new topics and books are agreed with the user.
+
+What the paper has, from the official pages of Cambridge ([B2 First](https://www.cambridgeenglish.org/exams-and-tests/qualifications/first/format/), [C1 Advanced](https://www.cambridgeenglish.org/exams-and-tests/advanced/exam-format/)). Read them again before step 13:
+
+| Kind of task | B2 First, 75 minutes | C1 Advanced, 90 minutes | In Aced |
+|---|---|---|---|
+| Text with gaps and four options | Part 1 | Part 1 | single gaps and short texts |
+| Text with gaps, no options | Part 2 | Part 2 | single gaps and short texts |
+| Word formation in a text | Part 3 | Part 3 | single sentences |
+| Key word transformation | Part 4 | Part 4, 3 to 6 words | yes |
+| Long text with questions | Part 5 | Part 5 | no |
+| Four short texts, compared | – | Part 6 | no |
+| Text with missing sentences or paragraphs | Part 6, sentences | Part 7, paragraphs | no |
+| Find who or where | Part 7 | Part 8 | no |
+
+**Step 12. Close the gaps of B2.** The 48 units of Murphy that are not used yet. They come before the rest of Destination B2, because they close bigger gaps and have real text. Proposed topics:
+
+| Topic | Murphy units |
+|---|---|
+| Present tenses | 1–4, 17 |
+| `tenses`, more parts | 5–6 |
+| will, going to, present for the future | 19–23 |
+| can, should, have to, requests | 26, 31, 33–34, 37 |
+| `verb-patterns` and `prep-ing`, more parts | 63, 65, 67–68 |
+| Possessives, myself, there and it | 80–84 |
+| Adjectives and adverbs | 98–100, 104, 108 |
+| Word order, still, yet, even | 109–112 |
+| as, like, as if | 116–118 |
+| Prepositions of time and place | 119–128 |
+
+*Done when:* every unit of Murphy is in a topic or has a written reason why not, and the tasks are checked like in step 4.
+
+**Step 13. Reading and whole exam parts.** New formats: a long text with questions, missing sentences or paragraphs, matching. The present formats inside one whole text, as in the exam. A full paper with a timer and a result for each part. The texts come from practice tests with answer keys. A generated text is allowed only for more practice: another model solves it without the answers, and the app shows that it is generated.
+*Done when:* a complete B2 paper can be solved in the app, and its result is the same as one counted by hand with the key.
+
+**Step 14. The exam C1 Advanced.** A second exam in `bank/` with its own topics and rules, and a choice of the exam in the app. The progress of B2 stays separate. Theory from books for C1, for example *Advanced Grammar in Use* and *Destination C1 & C2*. The user gets the books, best with real text and with answers.
+*Done when:* every topic of the C1 list has theory, parts and checked tasks.
+
+**Step 15. Show that it is C1.** Practice tests that are kept apart and never used for learning.
+*Done when:* three C1 papers in a row, never seen before and solved in 90 minutes, have at least 80% correct. This is our own border and stricter than a pass.
+
+The app alone does not make a confident C1. It trains the paper, and real reading of articles and books has to go on next to it.
+
 ## 12. Later
 
 - **Other exams**, for example the Ukrainian ЄВІ: a new folder in `bank/` with its topics, a screen for choosing the module, and new formats if the exam needs them. Read the current official programme before planning it. Its theory also comes only from books.
-- **More formats**: open cloze, word formation with a given word, a text with several choices.
 - **Tasks without one fixed answer**: exercises of the books that need a picture or your own ideas. They need a new format, because the app cannot compare the answer with a list. Until then they are left out and counted.
 - **Checking of own texts with AI**: a model reads a sentence or a longer text and explains the mistakes. The app has no internet, so the first way to try is the same as in 4.4: copy a prompt, paste the reply.
 - **Report for a model**: export recent mistakes and disputed answers, import advice.

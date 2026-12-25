@@ -19,6 +19,8 @@ The name means "got a top mark", and *ace* is also the Ukrainian word «ас», 
 - **Honest grades** from F to A+, a calendar and reminders.
 - **New tasks** with any language model: copy a prompt, paste the reply, and the app checks it.
 
+The goal is the paper *Reading and Use of English* up to a confident C1. Now Aced has the topics of B2. Long texts and C1 are the next steps in the [plan](PLAN.md).
+
 **[How to use Aced](docs/how-to-use.md)** explains every screen.
 
 All of this works, but there is no release yet, because the tests on a real phone are not finished. The state of the work is in [PLAN.md](PLAN.md).

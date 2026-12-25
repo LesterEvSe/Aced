@@ -8,6 +8,26 @@ Aced helps you prepare for an English exam: you read a rule, practise it, and se
 2. Open **Topics**. The switch next to a topic means "use it in daily sessions". At the start only *Verb + -ing / to* and *Preposition + -ing* are on. A new topic that comes with an update is off until you switch it on.
 3. Open **Today** and start.
 
+## What Aced trains
+
+Aced is for one paper of the exam: **Reading and Use of English**.
+
+| Part of English | In Aced |
+|---|---|
+| Grammar | 21 topics of B2. More basic topics come next |
+| Vocabulary | Word formation, phrasal verbs, collocations, prepositions, words in contrast |
+| Texts | Short texts with gaps. Long texts with questions are planned |
+| Writing, listening, speaking | Not in Aced. Practise them in another way |
+
+The goal is a confident C1:
+
+1. Learn the B2 topics until they have the grade A.
+2. Practise whole parts of the exam with long texts. *Planned*
+3. Go on with the topics of C1. *Planned*
+4. Solve complete C1 papers that you have never seen. *Planned*
+
+Read real English next to the app, for example an article every day. No app can replace that.
+
 ## Load files
 
 Aced reads theory and tasks from JSON files. One file can have only tasks, only theory, or both.
