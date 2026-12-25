@@ -22,7 +22,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 - [x] Step 9. Reminders
 - [ ] Step 9b. Small parts and automatic learning. *Wished by the user after the first test on the phone, before the release*
 - [ ] Step 10. Phone and first release. *A test version is on the phone, all files import there*
-- [ ] Step 11. Books: all other topics. *All 25 topics have theory and tasks, 4,103 tasks, all solved by a second model without the answers. Done: everything from Murphy, and from Destination B2 units 2, 3, 4, 6, 8, 10, 12, 15 and 17 with reviews 1 to 6. The user stopped the books here on 25 December. Left for later: the other units of Destination B2, Evans, the check with Gemini*
+- [ ] Step 11. Books: all other topics. *All 25 topics have theory and tasks, 4,103 tasks, all solved by a second model without the answers. Done: everything from Murphy, and from Destination B2 units 2, 3, 4, 6, 8, 10, 12, 15 and 17 with reviews 1 to 6. The user wants all of it, also after the first release. In work: the other units of Destination B2. Then Evans and the check with Gemini*
 
 Update this section at the end of every step.
 
@@ -126,7 +126,7 @@ Each format is one class in `:core` with one interface: check the fields, check 
 ### 4.3 Import
 
 - Three ways: the system file picker, "Share" or "Open with" from another app, and **Paste** for the reply of a language model. Other apps may send JSON as `text/plain` or `application/octet-stream`, so look at the content, not at the MIME type. In pasted text, ignore everything around the JSON, such as a code fence.
-- The app recognises tasks and theory by the content of the file.
+- The app recognises tasks and theory by the content of the file. One file may have both, with one `schema` and one `module`. Then a mistake on one side does not stop the other. The reply of a language model with theory in it is refused.
 - Check each task separately. Import the good ones, and list every rejected one with its `id` and the reason.
 - Reject a task if a required field is missing, the topic, the format or the text is unknown, the prompt breaks the guide, `source` is not written as in the guide, or its `id` repeats inside the file.
 - For `kwt` also reject it if an accepted answer does not have the key word as a whole word, or has the wrong number of words (counting rules in 5.2).
@@ -517,7 +517,7 @@ For 1,000 random histories: one more correct answer never lowers the strength, o
 **Step 9b. Small parts and automatic learning.** Sections 7.8 and 7.9, the changed screens of section 8, the parts of all 25 topics in `content/`. The database gets a migration, so the answers from the test version stay.
 *Done when:* the tests pass, an old database and an old backup open without a loss, and a first session, a second one and the mixed set at the end of a topic work in the emulator with the real files.
 
-**Step 10. Phone and first release.** Signing key, release file, the checks of 10.2 on the user's phone. A check on GitHub that runs the tests for every pull request.
+**Step 10. Phone and first release.** The checks of 10.2 on the user's phone, then version 0.1.0. GitHub runs all tests for every pull request and for main. `scripts/release.sh 0.1.0` makes a release: a signed tag, the tests on GitHub, the finished app tried on Android 16, 15 and 14 in the emulator (`scripts/try-app.sh`), the signature, a draft. The user runs the script and publishes the draft. The signing key stays on the user's computer and is never given to GitHub. One APK is for all phones, and it has no text of the books.
 *Done when:* the user has used the app for one day.
 
 **Step 11. Books: all other topics.** Block by block, in the order of section 9, the same way as step 4. The user can already learn while this goes on.

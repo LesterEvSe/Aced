@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Prepares a Linux computer: JDK 21, Android SDK and a virtual device, all in the home folder.
 # Safe to run again: what is already there is not downloaded or changed.
+# With --build-only it leaves out the emulator. ANDROID_API chooses the Android version of the emulator.
 
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
@@ -11,12 +12,14 @@ JDK_URL="https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21
 SDK_TOOLS_URL="https://dl.google.com/android/repository/commandlinetools-linux-14742923_latest.zip"
 SDK_TOOLS_SHA1="48833c34b761c10cb20bcd16582129395d121b27"
 
-SYSTEM_IMAGE="system-images;android-36;google_apis;x86_64"
-SDK_PACKAGES=(
-    "platform-tools"
-    "emulator"
+SYSTEM_IMAGE="system-images;android-${ANDROID_API:-36};google_apis;x86_64"
+BUILD_PACKAGES=(
     "platforms;android-37.2"
     "build-tools;$BUILD_TOOLS_VERSION"
+)
+EMULATOR_PACKAGES=(
+    "platform-tools"
+    "emulator"
     "$SYSTEM_IMAGE"
 )
 
@@ -78,7 +81,7 @@ is_installed() {
 install_sdk_packages() {
     local missing=()
 
-    for package in "${SDK_PACKAGES[@]}"; do
+    for package in "$@"; do
         if ! is_installed "$package"; then
             missing+=("$package")
         fi
@@ -90,8 +93,15 @@ install_sdk_packages() {
     fi
 
     echo "Android SDK packages: installing ${missing[*]}"
-    echo "Read the Android SDK licences and accept them when asked."
-    "$SDK_TOOLS_DIR/bin/sdkmanager" --sdk_root="$ANDROID_HOME" "${missing[@]}"
+    local sdkmanager=("$SDK_TOOLS_DIR/bin/sdkmanager" "--sdk_root=$ANDROID_HOME" "${missing[@]}")
+
+    if [ "${CI:-}" = "true" ]; then
+        # Nobody can answer on GitHub. A finite number of answers, so that no program is stopped by force.
+        printf 'y\n%.0s' {1..50} | "${sdkmanager[@]}" > /dev/null
+    else
+        echo "Read the Android SDK licences and accept them when asked."
+        "${sdkmanager[@]}"
+    fi
 
     for package in "${missing[@]}"; do
         is_installed "$package" || fail "$package was not installed"
@@ -126,6 +136,9 @@ check_kvm() {
     echo "Turn on virtualisation in the BIOS and add your user to the 'kvm' group."
 }
 
+MODE="${1:-}"
+[[ "$MODE" == "" || "$MODE" == "--build-only" ]] || fail "Unknown option: $MODE"
+
 check_computer
 
 WORK_DIR="$(mktemp -d)"
@@ -133,8 +146,12 @@ trap 'rm -rf "$WORK_DIR"' EXIT
 
 install_jdk
 install_sdk_tools
-install_sdk_packages
-create_virtual_device
-check_kvm
+install_sdk_packages "${BUILD_PACKAGES[@]}"
+
+if [ "$MODE" != "--build-only" ]; then
+    install_sdk_packages "${EMULATOR_PACKAGES[@]}"
+    create_virtual_device
+    check_kvm
+fi
 
 echo "Setup is complete."

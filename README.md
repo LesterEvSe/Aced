@@ -57,6 +57,20 @@ scripts/check.sh
 
 It runs the unit tests and Android lint, checks the files in `bank/`, and makes sure that the app has no internet permission. It does not need the emulator.
 
+## Release
+
+Set `versionName` and a bigger `versionCode` in `app/build.gradle.kts`, commit, and run:
+
+```sh
+scripts/release.sh 0.1.0
+```
+
+It makes a signed tag and pushes it after a question. GitHub runs all tests and tries the finished app on Android 16, 15 and 14. Then the script signs this file on your computer and makes a draft release. Read the draft and press **Publish** on GitHub.
+
+The first run creates the signing key in `~/.config/aced`. **Back up this folder.** Without the key the app cannot be updated. It never goes to GitHub.
+
+To try a finished app in the emulator without a release, use `scripts/try-app.sh APP.apk`. It removes an older Aced from the emulator.
+
 ## Folders
 
 | Folder | Contains |
