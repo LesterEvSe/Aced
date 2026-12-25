@@ -13,12 +13,21 @@ data class Repetition(
     val dueDates: Map<String, LocalDate>,
     val doneToday: Int,
 ) {
-    /** The tasks for the rest of today, the oldest due date first. The others stay due. */
-    fun tasksForToday(): List<String> {
-        val due = dueDates.entries.filter { it.value <= today }.sortedBy { it.value }
-        val placesLeft = (MOST_PER_DAY - doneToday).coerceAtLeast(0)
+    private val placesLeft: Int get() = (MOST_PER_DAY - doneToday).coerceAtLeast(0)
 
-        return due.take(placesLeft).map { it.key }
+    /**
+     * The tasks for the rest of today, the oldest due date first. The others stay due.
+     * [available] are the tasks that may be shown, so a deleted task takes no place.
+     */
+    fun tasksForToday(available: Set<String>): List<String> = findDue(available).take(placesLeft)
+
+    /** The tasks that are due, but must wait for another day. */
+    fun tasksOverLimit(available: Set<String>): Set<String> = findDue(available).drop(placesLeft).toSet()
+
+    private fun findDue(available: Set<String>): List<String> {
+        val due = dueDates.entries.filter { it.key in available && it.value <= today }
+
+        return due.sortedBy { it.value }.map { it.key }
     }
 }
 

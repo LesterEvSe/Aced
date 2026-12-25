@@ -80,6 +80,18 @@ class StrengthTest {
     }
 
     @Test
+    fun `an accepted dispute counts as a correct answer`() {
+        val before = firstAttempts(tenCorrect)
+        val correct = attempt(11, correct = true)
+        val disputed = attempt(11, correct = false)
+
+        val expected = strength(historyOf(before + correct), 0.0, TODAY)
+        val actual = strength(historyOf(before + disputed, mapOf(11L to Dispute.ACCEPTED)), 0.0, TODAY)
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a correct answer never lowers the strength and a wrong one never raises it`() {
         val random = Random(SEED)
 

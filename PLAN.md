@@ -8,12 +8,12 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 
 ## Progress
 
-**Next:** the last part of step 3: the daily session and the series (7.6 and 7.7). Strength, grades and repetition are done. Step 4 has started: theory and tasks from Murphy for block 1 are made, their check is not finished.
+**Next:** step 5. Step 4 has started: theory and tasks from Murphy for block 1 are made, their check is not finished.
 
 - [x] Step 0. Plan, design, guides, work rules
 - [x] Step 1. Project skeleton, scripts, data, import
 - [x] Step 2. Answer checking
-- [ ] Step 3. Topic strength, grades, repetition, choice of tasks
+- [x] Step 3. Topic strength, grades, repetition, choice of tasks
 - [ ] Step 4. Books: theory and tasks for block 1
 - [ ] Step 5. Screens for learning
 - [ ] Step 6. New tasks with a language model

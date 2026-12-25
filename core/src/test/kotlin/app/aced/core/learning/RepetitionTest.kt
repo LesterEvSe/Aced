@@ -59,20 +59,33 @@ class RepetitionTest {
         val older = (1L..20L).map { attempt(it, correct = false, date = march(3)) }
         val oldest = (21L..80L).map { attempt(it, correct = false, date = march(1)) }
         val log = older + oldest
+        val all = log.map { it.taskId }.toSet()
 
-        val given = read(log, march(5)).tasksForToday()
+        val given = read(log, march(5)).tasksForToday(all)
         assertEquals((21..50).map { "task-$it" }, given)
 
         val tenDone = given.take(10).mapIndexed { index, taskId ->
             attempt(100L + index, correct = index % 2 == 0, date = march(5), taskId = taskId)
         }
-        assertEquals(given.drop(10), read(log + tenDone, march(5)).tasksForToday())
+        assertEquals(given.drop(10), read(log + tenDone, march(5)).tasksForToday(all))
 
         val allDone = given.mapIndexed { index, taskId ->
             attempt(100L + index, correct = true, date = march(5), taskId = taskId)
         }
-        assertEquals(emptyList(), read(log + allDone, march(5)).tasksForToday())
-        assertEquals(30, read(log + allDone, march(6)).tasksForToday().size)
+        assertEquals(emptyList(), read(log + allDone, march(5)).tasksForToday(all))
+        assertEquals(30, read(log + allDone, march(6)).tasksForToday(all).size)
+    }
+
+    @Test
+    fun `a task that is not available takes no place in the limit`() {
+        val gone = (1L..40L).map { attempt(it, correct = false, date = march(1)) }
+        val existing = (41L..75L).map { attempt(it, correct = false, date = march(2)) }
+        val available = existing.map { it.taskId }.toSet()
+
+        val repetition = read(gone + existing, march(5))
+
+        assertEquals((41..70).map { "task-$it" }, repetition.tasksForToday(available))
+        assertEquals((71..75).map { "task-$it" }.toSet(), repetition.tasksOverLimit(available))
     }
 
     private fun march(day: Int): LocalDate = LocalDate.of(2027, 3, day)

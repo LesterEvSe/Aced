@@ -9,7 +9,7 @@ For somebody who sees this code for the first time and wants to change something
 
 ## In short
 
-An offline Android app in Kotlin. It imports files with tasks and theory, checks them, and keeps them in a Room database. After step 2 of the plan it has one plain screen with the import. Practice, statistics and the other screens do not exist yet.
+An offline Android app in Kotlin. It imports files with tasks and theory, checks them, and keeps them in a Room database. After step 3 of the plan it has one plain screen with the import. The rules of learning are ready in `core`, but practice, statistics and the other screens do not exist yet.
 
 ```mermaid
 flowchart LR
@@ -32,8 +32,8 @@ In `core/src/main/kotlin/app/aced/core`:
 | Package | Job | Start reading at |
 |---|---|---|
 | `content` | Reads the JSON files and checks them | [ContentReader](../core/src/main/kotlin/app/aced/core/content/ContentReader.kt) |
-| `format` | The formats of tasks (`choice`, `gap`, `kwt`) the comparison of answers and the counting of words | [TaskFormat](../core/src/main/kotlin/app/aced/core/format/TaskFormat.kt) |
-| `learning` | Calculates the strength and the grade of a topic, and the tasks to repeat, from the log | [TopicHistory](../core/src/main/kotlin/app/aced/core/learning/TopicHistory.kt) |
+| `format` | The formats of tasks (`choice`, `gap`, `kwt`), the comparison of answers and the counting of words | [TaskFormat](../core/src/main/kotlin/app/aced/core/format/TaskFormat.kt) |
+| `learning` | Calculates the strength and the grade of a topic from the log, and chooses the tasks to practise | [TaskPool](../core/src/main/kotlin/app/aced/core/learning/TaskPool.kt), [TopicHistory](../core/src/main/kotlin/app/aced/core/learning/TopicHistory.kt) |
 
 In `app/src/main/kotlin/app/aced`:
 
@@ -63,7 +63,15 @@ If the whole file is unusable, `ContentReader` throws `BadContentException` and 
 
 **Checking an answer.** `findFormat(task.type)` gives the format. `isCorrect` compares the answer with `correctAnswers`: `choice` exactly, `gap` and `kwt` after `normalise`. For a wrong answer `explainWrong` gives a `WrongReason`. No screen uses this yet.
 
-**Strength and grade.** `judgeAttempts` leaves out hidden tasks and applies the disputes. `readTopicHistory` takes the whole log and finds the rated attempts of one topic. `strength` and `gradeTopic` calculate from this history. Attempts must be in the order of the log. `readRepetition` goes through the same log and gives the due dates and the tasks for today. The choice of tasks for a set is not written yet, and no screen uses this.
+**Strength and grade.** `judgeAttempts` leaves out hidden tasks and applies the disputes. `readTopicHistory` takes the whole log and finds the rated attempts of one topic. `strength` and `gradeTopic` calculate from this history. Attempts must be in the order of the log. `readRepetition` goes through the same log and gives the due dates and the tasks for today.
+
+**Choosing tasks.** `TaskPool` has the tasks of one exam that may be shown and the judged log. Make a new one after every set, because it does not change.
+
+- `chooseDailySet` gives the tasks of a daily session: repetitions, new ones from the highest block, and the others from topics drawn by `chooseWeak`. "No limit" is only one set of 10 after another.
+- `Series` is one series 10/10. `chooseSet` gives the next tasks. `afterSet` gives the series with its mistakes and failed sets, or marks it as complete.
+- `countSolved` and `countAnswers` count one day.
+
+No screen uses this yet, and nothing saves a `Series`: the log does not know where a set begins.
 
 **Number of tasks.** `TaskDao.watchCount` is a Flow, so the screen changes by itself after an import.
 
@@ -104,6 +112,9 @@ If the whole file is unusable, `ContentReader` throws `BadContentException` and 
 - **Reasons are English text in `core`**, not in `strings.xml`. They name fields of the file and are also shown by the tests of `bank/`.
 - **Gradle and `bank/`.** The tests of `core` name this folder as their input. Without that, Gradle would not run them again after a change there.
 - **Samples are used by both modules.** `app` takes the test resources of `core`. They must stay equal to the examples in the guides.
+- **A hidden task looks unseen**, because its attempts are left out. So take the tasks from `TaskPool`, which leaves out the task too, and never from the full list.
+- **A daily set can be shorter than asked, or empty.** This happens if the open topics have few tasks, or if all others are over the limit of 30 repetitions per day.
+- **The order of the log decides which task was seen longest ago**, not the dates. So a wrong clock on the phone changes nothing there.
 - **The database has version 1 and no migrations.** Until the first release (step 10) the tables may change without one: then uninstall the app from the emulator. After the release every change needs a migration.
 - **Several emulators.** `scripts/install.sh` uses only the virtual device `aced` and never a phone.
 - **Build and emulator together need much memory.** Gradle runs without a daemon for this reason.
@@ -119,6 +130,10 @@ If the whole file is unusable, `ContentReader` throws `BadContentException` and 
 | A new kind of theory block | `Theory.kt`, `readBlock` in `TheoryReader.kt`, the theory guide |
 | How answers are compared | `Normalise.kt`, `AnswerTest.kt`, section 5.1 of the plan, and the same rules in `tools/compare_answers.py` |
 | How words are counted | `Words.kt`, `WordsTest.kt`, section 5.2 of the plan |
+| How tasks for a daily session are chosen | `DailySet.kt`, `WeakTopics.kt`, `DailySetTest.kt`, section 7.6 of the plan |
+| How a series works | `Series.kt`, `SeriesTest.kt`, section 7.7 of the plan |
+| Repetition | `Repetition.kt`, `RepetitionTest.kt`, section 7.4 of the plan |
+| Strength or grades | `Strength.kt`, `Grade.kt` and their tests, sections 7.2 and 7.3 of the plan |
 | A new table or column | `Tables.kt`, `Daos.kt`, `AcedDatabase.kt`, commit the new file in `app/schemas` |
 | Answers written to the log | `AttemptRow` in `Tables.kt`, section 6 of the plan |
 | Text on the screen | `app/src/main/res/values/strings.xml` |
@@ -135,6 +150,8 @@ If the whole file is unusable, `ContentReader` throws `BadContentException` and 
 | `BrokenFileTest` | Files that are not JSON, are cut off or have another shape |
 | `BankTest`, `ModuleReaderTest` | The real files in `bank/` |
 | `RatedAttemptsTest`, `StrengthTest`, `GradeTest`, `RepetitionTest` | The numbers of section 10.1 of the plan, and 1,000 random histories |
+| `DailySetTest`, `WeakTopicsTest`, `SeriesTest`, `TaskPoolTest` | Which tasks are chosen, with many fixed seeds, and what happens with too few tasks |
+| `DailyCountTest` | Solved tasks and answers of one day |
 | `AnswerTest` | Correct and wrong answers, the reason for a wrong one |
 | `WordsTest` | Counting of words, the key word |
 | `ImporterTest` | The database: no duplicates, attempts stay, a rejected page changes nothing. It runs with Robolectric, without an emulator |

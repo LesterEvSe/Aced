@@ -69,6 +69,19 @@ class GradeTest {
     }
 
     @Test
+    fun `a disputed answer changes the grade only after it is accepted`() {
+        val answers = firstAttempts(List(50) { it >= 6 }, today)
+        val disputed = attempt(51, correct = false, date = today)
+
+        val open = historyOf(answers + disputed, mapOf(51L to Dispute.OPEN))
+        val accepted = historyOf(answers + disputed, mapOf(51L to Dispute.ACCEPTED))
+
+        assertEquals("B 88", show(gradeTopic(historyOf(answers), today)))
+        assertEquals("B 88", show(gradeTopic(open, today)))
+        assertEquals("A 90", show(gradeTopic(accepted, today)))
+    }
+
+    @Test
     fun `percentages are rounded down`() {
         assertEquals(31, percent(319, 1_000))
         assertEquals(29, percent(29, 100))
