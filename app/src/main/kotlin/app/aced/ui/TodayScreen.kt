@@ -1,5 +1,6 @@
 package app.aced.ui
 
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -31,11 +32,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import app.aced.AppParts
 import app.aced.R
-import app.aced.core.content.TheoryBlock
 import app.aced.core.learning.Overview
 import app.aced.core.learning.TopicStatus
 import app.aced.core.practice.PracticeRequest
-import app.aced.data.LearningStore
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -49,27 +48,21 @@ private const val BIG_SET = 30
 /** With a larger goal the cells would be too thin, so one bar is shown. */
 private const val MOST_CELLS = 20
 
+/** So many names of open topics are shown, then only a number. */
+private const val MOST_NAMES = 3
+
 private val dateFormat = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH)
 
 private data class TodayData(
     val overview: Overview,
     val hasTasks: Boolean,
-    /** An example from the theory of the weakest topic, if it has theory. */
-    val example: String?,
-)
-
-private suspend fun readToday(learning: LearningStore, hasTasks: Boolean): TodayData {
-    val overview = learning.readOverview()
-    val sections = overview.weakestOpen?.let { learning.readTheory(it.topic.id).sections }.orEmpty()
-    val blocks = sections.flatMap { it.blocks }
-    val examples = blocks.filterIsInstance<TheoryBlock.Examples>()
-
-    return TodayData(overview, hasTasks, examples.firstOrNull()?.items?.firstOrNull())
+) {
+    val hasTheory: Boolean get() = overview.topics.any { it.hasTheory }
 }
 
 @Composable
-fun TodayScreen(parts: AppParts, navigator: Navigator) {
-    val reading = readWhenShown { readToday(parts.learning, parts.taskCount.first() > 0) }
+fun TodayScreen(parts: AppParts, navigator: Navigator, onImport: (Uri) -> Unit) {
+    val reading = readWhenShown { TodayData(parts.learning.readOverview(), parts.taskCount.first() > 0) }
     val data = reading.value
 
     val scroll = rememberScrollState()
@@ -100,8 +93,12 @@ fun TodayScreen(parts: AppParts, navigator: Navigator) {
             }
 
             if (data != null) {
-                DailySession(data.hasTasks, navigator)
-                WeakestTopic(data.overview.weakestOpen, data.example, navigator)
+                Session(data, navigator, onImport)
+
+                if (data.hasTasks) {
+                    OnlyTasks(data.overview.topics, navigator)
+                }
+
                 Week(data.overview.solvedThisWeek)
             }
         }
@@ -207,78 +204,71 @@ private fun GoalCells(answers: Int, goal: Int) {
     }
 }
 
+/** The main button: the learning session, or why there is none. */
 @Composable
-private fun DailySession(hasTasks: Boolean, navigator: Navigator) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Heading(stringResource(R.string.daily_session))
+private fun Session(data: TodayData, navigator: Navigator, onImport: (Uri) -> Unit) {
+    val session = data.overview.nextSession
 
-        if (!hasTasks) {
-            Message(
-                text = stringResource(R.string.no_tasks_in_app),
-                button = stringResource(R.string.open_settings),
-                onClick = { navigator.openTab(Screen.Settings) },
-            )
+    when {
+        !data.hasTasks && !data.hasTheory -> MissingContent(R.string.empty_app, onImport)
 
-            return@Column
-        }
+        // The theory can be read in Topics, but there is nothing to practise.
+        !data.hasTasks -> MissingContent(R.string.no_tasks_yet, onImport)
 
-        MainButton(
-            text = stringResource(R.string.start_tasks, SMALL_SET),
-            onClick = { navigator.startPractice(PracticeRequest.Daily(SMALL_SET)) },
+        session.steps.isEmpty() -> Message(
+            text = stringResource(R.string.no_open_topic),
+            button = stringResource(R.string.open_topics),
+            onClick = { navigator.openTab(Screen.Topics) },
         )
 
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            QuietButton(
-                text = stringResource(R.string.big_set, BIG_SET),
-                onClick = { navigator.startPractice(PracticeRequest.Daily(BIG_SET)) },
-                modifier = Modifier.weight(1f),
+        else -> SessionCard(session, onStart = { navigator.startPractice(PracticeRequest.Learning) })
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OnlyTasks(topics: List<TopicStatus>, navigator: Navigator) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column {
+            Heading(stringResource(R.string.only_tasks))
+            Note(openTopicsText(topics.filter { it.isOpen }.map { it.topic.name }))
+
+            LinkButton(
+                text = stringResource(R.string.choose_topics),
+                color = Colors.accent,
+                onClick = { navigator.openTab(Screen.Topics) },
             )
+        }
+
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            for (size in listOf(SMALL_SET, BIG_SET)) {
+                QuietButton(
+                    text = stringResource(R.string.big_set, size),
+                    onClick = { navigator.startPractice(PracticeRequest.Daily(size)) },
+                )
+            }
+
             QuietButton(
                 text = stringResource(R.string.no_limit),
                 onClick = { navigator.startPractice(PracticeRequest.Daily(SMALL_SET, isEndless = true)) },
-                modifier = Modifier.weight(1f),
             )
         }
     }
 }
 
+/** Which topics the sets of only tasks use. A long list is cut, because this is one short note. */
 @Composable
-private fun WeakestTopic(status: TopicStatus?, example: String?, navigator: Navigator) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Heading(stringResource(R.string.weakest_topic))
+fun openTopicsText(names: List<String>): String {
+    if (names.isEmpty()) return stringResource(R.string.no_open_topic)
 
-        if (status == null) {
-            Message(
-                text = stringResource(R.string.no_open_topic),
-                button = stringResource(R.string.open_topics),
-                onClick = { navigator.openTab(Screen.Topics) },
-            )
+    val shown = names.take(MOST_NAMES).joinToString(" · ")
+    val more = names.size - MOST_NAMES
+    val list = if (more > 0) stringResource(R.string.and_more, shown, more) else shown
 
-            return@Column
-        }
-
-        Card {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(status.topic.name, style = Type.cardTitle, modifier = Modifier.weight(1f))
-                Text(stringResource(R.string.percent, status.strengthPercent), style = Type.heading)
-            }
-
-            example?.let { BookText(it, Type.wordList) }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlineButton(
-                    text = stringResource(R.string.read_rule),
-                    onClick = { navigator.open(Screen.Theory(status.topic.id)) },
-                    modifier = Modifier.weight(1f),
-                )
-                OutlineButton(
-                    text = stringResource(R.string.series),
-                    onClick = { navigator.startPractice(PracticeRequest.OneTopic(status.topic.id)) },
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-    }
+    return pluralStringResource(R.plurals.from_topics, names.size, names.size, list)
 }
 
 /** [solved] has the days from Monday to today. */

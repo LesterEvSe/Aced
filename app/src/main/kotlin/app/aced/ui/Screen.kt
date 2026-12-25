@@ -19,11 +19,19 @@ sealed interface Screen {
     data object NewTasks : Screen
     data object Backup : Screen
 
+    /** The list of the parts of a topic. */
+    data class Parts(val topic: String) : Screen
+
     /**
-     * [source] is the section to scroll to.
+     * [source] is the section to scroll to. With a [part], only its sections are shown.
      * A page opened from a running practice has no button for a new series.
      */
-    data class Theory(val topic: String, val source: String? = null, val isFromPractice: Boolean = false) : Screen
+    data class Theory(
+        val topic: String,
+        val source: String? = null,
+        val isFromPractice: Boolean = false,
+        val part: String? = null,
+    ) : Screen
 
     /** [session] is different for every start, so an old practice is never shown again. */
     data class Exercise(val session: Long, val request: PracticeRequest) : Screen
@@ -38,7 +46,8 @@ sealed interface Screen {
         Import -> "import"
         NewTasks -> "newtasks"
         Backup -> "backup"
-        is Theory -> join("theory", topic, source.orEmpty(), isFromPractice.toString())
+        is Parts -> join("parts", topic)
+        is Theory -> join("theory", topic, source.orEmpty(), isFromPractice.toString(), part.orEmpty())
         is Exercise -> join("exercise", session.toString(), request.toText())
     }
 }
@@ -57,7 +66,14 @@ fun readScreen(text: String): Screen? {
         "import" -> Screen.Import
         "newtasks" -> Screen.NewTasks
         "backup" -> Screen.Backup
-        "theory" -> Screen.Theory(parts[1], parts[2].ifEmpty { null }, parts[3].toBoolean())
+        "parts" -> Screen.Parts(parts[1])
+        "theory" -> Screen.Theory(
+            topic = parts[1],
+            source = parts[2].ifEmpty { null },
+            isFromPractice = parts[3].toBoolean(),
+            // The text of an older app has no part.
+            part = parts.getOrNull(4)?.ifEmpty { null },
+        )
         "exercise" -> Screen.Exercise(parts[1].toLong(), readRequest(parts.drop(2)))
         else -> null
     }

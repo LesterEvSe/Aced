@@ -58,6 +58,8 @@ private suspend fun findReason(request: PracticeRequest, parts: AppParts): Empty
 
     return when {
         !hasTasks -> EmptyReason.NO_TASKS_AT_ALL
+        // A learning session opens a closed topic by itself.
+        request == PracticeRequest.Learning -> EmptyReason.NO_TASKS_TODAY
         request is PracticeRequest.OneTopic -> EmptyReason.NO_TASKS_IN_SERIES
         parts.learning.readOpenTopics().isEmpty() -> EmptyReason.NO_OPEN_TOPIC
         else -> EmptyReason.NO_TASKS_TODAY

@@ -33,8 +33,6 @@ import app.aced.AppParts
 import app.aced.R
 import java.time.LocalDate
 
-// Other apps give JSON files different types, so the content decides and not the type.
-private const val ANY_FILE = "*/*"
 private const val BACKUP_TYPE = "application/json"
 
 private const val GOAL_STEP = 5
@@ -95,14 +93,10 @@ fun SettingsScreen(
 /** [taskCount] is null until the database is open. */
 @Composable
 private fun Files(taskCount: Int?, onImport: (Uri) -> Unit) {
-    val chooseFile = rememberLauncherForActivityResult(OpenDocument()) { file ->
-        file?.let(onImport)
-    }
-
     Card {
         Text(taskCount?.let { pluralStringResource(R.plurals.tasks_in_app, it, it) }.orEmpty())
         Note(stringResource(R.string.import_note))
-        MainButton(stringResource(R.string.import_file), onClick = { chooseFile.launch(arrayOf(ANY_FILE)) })
+        ImportButton(onImport)
     }
 }
 

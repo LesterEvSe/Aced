@@ -1,5 +1,6 @@
 package app.aced.ui
 
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,21 +40,23 @@ fun AcedScreens(
         shownBefore.value = keys
     }
 
+    val importFile: (Uri) -> Unit = { file ->
+        importModel.import(file)
+        navigator.open(Screen.Import)
+    }
+
     Surface(Modifier.fillMaxSize(), color = Colors.ground, contentColor = Colors.text) {
         Column {
             Box(Modifier.weight(1f)) {
                 kept.SaveableStateProvider(keys.last()) {
                     when (screen) {
-                        Screen.Today -> TodayScreen(parts, navigator)
-                        Screen.Topics -> TopicsScreen(parts, navigator)
+                        Screen.Today -> TodayScreen(parts, navigator, importFile)
+                        Screen.Topics -> TopicsScreen(parts, navigator, importFile)
                         Screen.Statistics -> StatisticsScreen(parts, navigator)
                         Screen.Settings -> SettingsScreen(
                             parts = parts,
                             navigator = navigator,
-                            onImport = { file ->
-                                importModel.import(file)
-                                navigator.open(Screen.Import)
-                            },
+                            onImport = importFile,
                             onSaveBackup = { file ->
                                 backupModel.save(file)
                                 navigator.open(Screen.Backup)
@@ -68,7 +71,8 @@ fun AcedScreens(
                         Screen.Import -> ImportScreen(importModel, navigator)
                         Screen.Backup -> BackupScreen(backupModel, navigator)
                         Screen.NewTasks -> NewTasksScreen(parts, newTasksModel, navigator)
-                        is Screen.Theory -> TheoryScreen(screen, parts, navigator)
+                        is Screen.Parts -> PartsScreen(screen, parts, navigator, importFile)
+                        is Screen.Theory -> TheoryScreen(screen, parts, navigator, importFile)
                         is Screen.Exercise -> ExerciseScreen(screen, practiceModel, navigator, parts)
                     }
                 }

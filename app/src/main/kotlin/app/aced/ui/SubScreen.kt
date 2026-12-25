@@ -26,19 +26,7 @@ fun SubScreen(title: String, navigator: Navigator, hasBack: Boolean = true, cont
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier
-                .heightIn(min = Sizes.button + 8.dp)
-                .padding(start = if (hasBack) 8.dp else Sizes.margin, end = Sizes.margin, top = 8.dp),
-        ) {
-            if (hasBack) {
-                IconAction(R.drawable.ic_back, R.string.back, navigator::back)
-            }
-
-            Heading(title, style = Type.sectionTitle)
-        }
+        TopBar(title, navigator, hasBack)
 
         LazyColumn(
             contentPadding = PaddingValues(Sizes.margin),
@@ -46,5 +34,22 @@ fun SubScreen(title: String, navigator: Navigator, hasBack: Boolean = true, cont
             modifier = Modifier.fillMaxSize(),
             content = content,
         )
+    }
+}
+
+@Composable
+fun TopBar(title: String, navigator: Navigator, hasBack: Boolean = true) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier
+            .heightIn(min = Sizes.button + 8.dp)
+            .padding(start = if (hasBack) 8.dp else Sizes.margin, end = Sizes.margin, top = 8.dp),
+    ) {
+        if (hasBack) {
+            IconAction(R.drawable.ic_back, R.string.back, navigator::back)
+        }
+
+        Heading(title, style = Type.sectionTitle)
     }
 }

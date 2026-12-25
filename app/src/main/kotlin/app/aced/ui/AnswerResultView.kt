@@ -4,15 +4,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -46,20 +43,12 @@ fun ColumnScope.Answered(
 
         Verdict(result)
 
-        LabelledValue(stringResource(R.string.accepted)) {
-            for (answer in result.correctAnswers) {
-                Text(answer, style = Type.wordList)
-            }
-        }
+        AcceptedAnswers(result)
 
-        LabelledValue(stringResource(R.string.rule)) {
-            BookText(result.rule, Type.note)
-            LinkButton(
-                text = stringResource(R.string.open_in_theory),
-                color = Colors.accent,
-                onClick = { navigator.open(Screen.Theory(result.topic, result.source, isFromPractice = true)) },
-            )
-        }
+        RuleWithTheory(
+            result = result,
+            onOpenTheory = { navigator.open(Screen.Theory(result.topic, result.source, isFromPractice = true)) },
+        )
 
         Decisions(result, model)
 
@@ -101,7 +90,7 @@ private fun Verdict(result: AnswerResult) {
 
 /** A wrong option or a wrong gap needs no explanation: the correct answer is shown. */
 @Composable
-private fun reasonText(result: AnswerResult): String? {
+fun reasonText(result: AnswerResult): String? {
     val question = result.question
 
     if (question !is Question.KeyWord) return null
@@ -114,35 +103,11 @@ private fun reasonText(result: AnswerResult): String? {
     }
 }
 
-/** A label beside the value, or above it if the text of the system is large. */
-@Composable
-private fun LabelledValue(label: String, value: @Composable ColumnScope.() -> Unit) {
-    if (LocalDensity.current.fontScale > LARGE_FONT) {
-        Column {
-            Note(label)
-            Column(content = value)
-        }
-
-        return
-    }
-
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Note(label, Modifier.width(92.dp))
-        Column(Modifier.weight(1f), content = value)
-    }
-}
-
 /** "My answer is also correct" and "This task is broken". */
 @Composable
 private fun Decisions(result: AnswerResult, model: PracticeViewModel) {
     Column {
-        if (result.canDispute) {
-            LinkButton(stringResource(R.string.also_correct), onClick = model::dispute)
-        }
-
-        if (result.isDisputed && !result.isHidden) {
-            Note(stringResource(R.string.disputed_saved))
-        }
+        DisputeOption(result, onDispute = model::dispute)
 
         if (result.isHidden) {
             Note(stringResource(R.string.hidden_saved))

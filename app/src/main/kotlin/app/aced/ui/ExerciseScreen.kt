@@ -1,5 +1,6 @@
 package app.aced.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -27,10 +28,14 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -64,6 +69,8 @@ fun ExerciseScreen(
 
     LaunchedEffect(screen.session) { model.open(screen.session, screen.request) }
 
+    val explained = readWhenShown(screen.session) { parts.learning.readExplainedTypes() }
+
     // The time of a task counts only while it is on the screen.
     LifecycleStartEffect(model) {
         model.show()
@@ -81,10 +88,12 @@ fun ExerciseScreen(
         when (val state = ui.state) {
             PracticeState.Starting -> Starting(ui.isFailed, model, navigator)
             PracticeState.NoTasks -> NoTasks(screen.request, parts, navigator, onRetry = model::startSet)
-            is PracticeState.Reading -> ReadPart(state, model, navigator)
+            is PracticeState.Reading -> SessionReading(state, parts, model, navigator)
             is PracticeState.Asking -> {
                 // A new task starts at the top and with a new field.
-                key(state.progress) { Asking(state, screen.request, ui.isFailed, model, navigator) }
+                key(state.progress) {
+                    Task(state, screen.request, ui.isFailed, explained, model, navigator, parts)
+                }
             }
             is PracticeState.Answered -> key(state.progress) { Answered(state, ui.isFailed, model, navigator) }
             is PracticeState.SetDone -> SetResult(state, screen.request, ui.isFailed, model, navigator)
@@ -101,26 +110,62 @@ private fun ColumnScope.Starting(isFailed: Boolean, model: PracticeViewModel, na
     }
 }
 
-/** Only the name of the part. The theory itself comes with the screens of step 9b, part C. */
+/** The task, or before the first task of its format and after "?" the explanation. */
 @Composable
-private fun ColumnScope.ReadPart(state: PracticeState.Reading, model: PracticeViewModel, navigator: Navigator) {
-    CloseBar(navigator)
+private fun ColumnScope.Task(
+    state: PracticeState.Asking,
+    request: PracticeRequest,
+    isFailed: Boolean,
+    explained: Reading<Set<String>>,
+    model: PracticeViewModel,
+    navigator: Navigator,
+    parts: AppParts,
+) {
+    val type = state.question.formatId
+    var isHelpOpen by rememberSaveable { mutableStateOf(false) }
+    var isStarted by rememberSaveable { mutableStateOf(false) }
+    val types = explained.value
 
-    ScrollingPart {
-        Heading(state.part.title, style = Type.screenTitle)
+    // Not the task for a moment and then the explanation.
+    if (types == null && !explained.isFailed) {
+        CloseBar(navigator, state.progress)
+        return
     }
 
-    Footer {
-        if (state.nextStep == null) {
-            MainButton(stringResource(R.string.finish), onClick = navigator::back)
-        } else {
-            MainButton(stringResource(R.string.next_set), onClick = model::startSet)
-        }
+    val isFirst = types != null && type !in types && !isStarted
+
+    if (!isFirst && !isHelpOpen) {
+        Asking(state, request, isFailed, model, navigator, onHelp = { isHelpOpen = true })
+        return
     }
+
+    DisposableEffect(model) {
+        model.cover()
+        onDispose { model.uncover() }
+    }
+
+    BackHandler(enabled = !isFirst) { isHelpOpen = false }
+
+    CloseBar(navigator, state.progress)
+
+    TaskGuide(
+        type = type,
+        kwtWords = parts.learning.module.kwtWords,
+        buttonText = stringResource(if (isFirst) R.string.guide_start else R.string.guide_back),
+        onDone = {
+            isHelpOpen = false
+
+            if (isFirst) {
+                isStarted = true
+                explained.change { parts.learning.saveExplainedType(type) }
+            }
+        },
+        modifier = Modifier.weight(1f),
+    )
 }
 
 @Composable
-fun CloseBar(navigator: Navigator, progress: Progress? = null) {
+fun CloseBar(navigator: Navigator, progress: Progress? = null, onHelp: (() -> Unit)? = null) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -131,6 +176,10 @@ fun CloseBar(navigator: Navigator, progress: Progress? = null) {
         if (progress != null) {
             ProgressLine(progress, Modifier.weight(1f))
             Text(stringResource(R.string.progress, progress.number, progress.all), style = Type.smallMark)
+        }
+
+        if (onHelp != null) {
+            HelpAction(onHelp)
         }
     }
 }
@@ -183,11 +232,12 @@ private fun ColumnScope.Asking(
     isFailed: Boolean,
     model: PracticeViewModel,
     navigator: Navigator,
+    onHelp: () -> Unit,
 ) {
     val question = state.question
     val canSubmit = model.draft.text.isNotBlank()
 
-    CloseBar(navigator, state.progress)
+    CloseBar(navigator, state.progress, onHelp)
 
     val text = question.text
 

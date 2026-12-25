@@ -1,7 +1,9 @@
 package app.aced.ui
 
+import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -31,9 +33,13 @@ import app.aced.core.learning.TopicGrade
 import app.aced.core.learning.TopicStatus
 
 @Composable
-fun TopicsScreen(parts: AppParts, navigator: Navigator) {
+fun TopicsScreen(parts: AppParts, navigator: Navigator, onImport: (Uri) -> Unit) {
     val reading = readWhenShown { parts.learning.readOverview().topics }
-    val blocks = reading.value.orEmpty().groupBy { it.topic.block }.toSortedMap()
+    val topics = reading.value.orEmpty()
+    val blocks = topics.groupBy { it.topic.block }.toSortedMap()
+
+    // While nothing is loaded, one message says it, and no topic is marked.
+    val isEmpty = topics.none { it.hasTheory || it.hasTasks }
 
     // An empty list would forget the position that was saved before the screen was created again.
     if (reading.value == null && !reading.isFailed) return
@@ -52,9 +58,15 @@ fun TopicsScreen(parts: AppParts, navigator: Navigator) {
 
         if (reading.value != null) {
             item {
-                val needing = reading.value.orEmpty().count { it.needsNewTasks }
+                if (isEmpty) {
+                    Box(Modifier.padding(top = 16.dp)) {
+                        MissingContent(R.string.empty_app, onImport)
+                    }
+                } else {
+                    val needing = topics.count { it.needsNewTasks }
 
-                NewTasksCard(needing, onOpen = { navigator.open(Screen.NewTasks) })
+                    NewTasksCard(needing, onOpen = { navigator.open(Screen.NewTasks) })
+                }
             }
         }
 
@@ -70,7 +82,8 @@ fun TopicsScreen(parts: AppParts, navigator: Navigator) {
             items(topics, key = { it.topic.id }) { status ->
                 TopicRow(
                     status = status,
-                    onOpen = { navigator.open(Screen.Theory(status.topic.id)) },
+                    hasMarks = !isEmpty,
+                    onOpen = { navigator.open(Screen.Parts(status.topic.id)) },
                     onSwitch = { isOpen ->
                         reading.change { parts.learning.setTopicOpen(status.topic.id, isOpen) }
                     },
@@ -82,7 +95,12 @@ fun TopicsScreen(parts: AppParts, navigator: Navigator) {
 }
 
 @Composable
-private fun TopicRow(status: TopicStatus, onOpen: () -> Unit, onSwitch: (Boolean) -> Unit) {
+private fun TopicRow(
+    status: TopicStatus,
+    hasMarks: Boolean,
+    onOpen: () -> Unit,
+    onSwitch: (Boolean) -> Unit,
+) {
     val switchLabel = stringResource(R.string.use_in_daily, status.topic.name)
 
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -90,12 +108,12 @@ private fun TopicRow(status: TopicStatus, onOpen: () -> Unit, onSwitch: (Boolean
             verticalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier
                 .weight(1f)
-                .clickable(onClickLabel = stringResource(R.string.open_theory), onClick = onOpen)
+                .clickable(onClickLabel = stringResource(R.string.open_parts), onClick = onOpen)
                 .heightIn(min = Sizes.touch)
                 .padding(vertical = 10.dp),
         ) {
             Text(status.topic.name, style = Type.cardTitle)
-            Details(status)
+            Details(status, hasMarks)
         }
 
         Switch(
@@ -125,7 +143,7 @@ private fun NewTasksCard(topicsNeedingTasks: Int, onOpen: () -> Unit) {
 /** The grade or the way to it, the new tasks and the marks. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Details(status: TopicStatus) {
+private fun Details(status: TopicStatus, hasMarks: Boolean) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -157,8 +175,12 @@ private fun Details(status: TopicStatus) {
             Note(unseen)
         }
 
-        if (status.needsNewTasks) {
-            Mark(stringResource(R.string.needs_tasks), Colors.attention, Colors.attentionBack)
+        if (status.parts.size > 1) {
+            Note(stringResource(R.string.parts_learned, status.learnedParts, status.parts.size))
+        }
+
+        if (hasMarks) {
+            MissingMarks(status)
         }
     }
 }

@@ -17,25 +17,31 @@ fun ImportScreen(model: ImportViewModel, navigator: Navigator) {
     val state by model.state.collectAsState()
 
     SubScreen(stringResource(R.string.import_title), navigator) {
-        showState(state)
+        showState(state, onToday = { navigator.openTab(Screen.Today) })
     }
 }
 
-private fun LazyListScope.showState(state: ImportState) {
+private fun LazyListScope.showState(state: ImportState, onToday: () -> Unit) {
     when (state) {
         // For example, the system closed the app while the file was read.
         ImportState.Ready -> item { Text(stringResource(R.string.no_import)) }
         ImportState.Working -> item { Text(stringResource(R.string.importing)) }
-        is ImportState.Done -> showResult(state.result)
+        is ImportState.Done -> showResult(state.result, onToday)
         is ImportState.BadFile -> item { NothingImported(state.reason) }
         is ImportState.Failed -> item { NothingImported(stringResource(state.message)) }
     }
 }
 
-private fun LazyListScope.showResult(result: ImportResult) {
+private fun LazyListScope.showResult(result: ImportResult, onToday: () -> Unit) {
     item { Text(stringResource(R.string.new_tasks, result.newTasks)) }
     item { Text(stringResource(R.string.updated_tasks, result.updatedTasks)) }
     item { Text(stringResource(R.string.theory_pages, result.theoryPages)) }
+
+    val isImported = result.newTasks + result.updatedTasks + result.theoryPages > 0
+
+    if (isImported) {
+        item { MainButton(stringResource(R.string.go_to_today), onClick = onToday) }
+    }
 
     if (result.rejected.isEmpty()) {
         return

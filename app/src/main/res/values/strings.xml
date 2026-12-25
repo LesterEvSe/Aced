@@ -24,13 +24,8 @@
         <item quantity="other">%d days</item>
     </plurals>
     <string name="in_a_row">in a row</string>
-    <string name="daily_session">Daily session</string>
-    <string name="start_tasks">Start %d tasks</string>
     <string name="big_set">%d tasks</string>
     <string name="no_limit">No limit</string>
-    <string name="weakest_topic">Your weakest open topic</string>
-    <string name="read_rule">Read the rule</string>
-    <string name="series">Series 10/10</string>
     <string name="solved_this_week">Solved this week</string>
     <plurals name="day_solved">
         <item quantity="one">%1$s: %2$d task solved</item>
@@ -41,7 +36,6 @@
     <!-- Topics -->
     <string name="block">Block %d</string>
     <string name="use_in_daily">Use in daily sessions: %s</string>
-    <string name="open_theory">Open the theory</string>
     <string name="grade">%1$s %2$d</string>
     <string name="not_started">Not started</string>
     <string name="answers_for_grade">%1$d of %2$d answers</string>
@@ -61,7 +55,7 @@
     <string name="page">page %s</string>
     <string name="typical_mistake">Typical mistake</string>
     <string name="in_simple_words">In simple words</string>
-    <string name="no_theory">The theory of this topic is not imported yet. Read it in the books.</string>
+    <string name="no_theory">This topic has no theory yet.</string>
     <string name="in_the_books">In the books</string>
     <string name="series_title">Series of 10 tasks</string>
     <string name="type_any">Any format</string>
@@ -118,7 +112,6 @@
     <string name="mistakes">Mistakes</string>
     <string name="you_wrote">You wrote: %s</string>
     <string name="next_set">Next set</string>
-    <string name="next_set_failed">The next set could not be opened. Please press again.</string>
     <string name="finish">Finish</string>
 
     <!-- New tasks -->
@@ -276,4 +269,101 @@
     <string name="first_try_note">Tasks that you answered for the first time in the last %1$d days</string>
     <string name="first_try_value">%1$d%% (%2$d of %3$d)</string>
     <string name="no_first_tries">no new tasks answered</string>
+    <!-- How a task works -->
+    <string name="guide_title">How this task works</string>
+    <string name="guide_open">How this task works</string>
+    <string name="guide_start">Start</string>
+    <string name="guide_back">Back to the task</string>
+    <string name="guide_choice">Tap the one correct answer, then press Check.</string>
+    <string name="guide_choice_example">We usually ____ at home on Sundays.</string>
+    <string name="guide_choice_options">stay · stays · staying</string>
+    <string name="guide_choice_answer">Tap: stay</string>
+    <string name="guide_gap">Type only the words for the gap, not the whole sentence. Spelling counts, but capital letters and a full stop at the end do not. don\'t and do not are the same.</string>
+    <string name="guide_gap_example">My aunt is interested ____ old maps.</string>
+    <string name="guide_gap_answer">Type: in</string>
+    <string name="guide_brackets_title">A verb in brackets</string>
+    <string name="guide_brackets">Put the verb into the right form. Type only that form, without the brackets and without a subject.</string>
+    <string name="guide_brackets_example">My brother ____ (wash) the car yesterday.</string>
+    <string name="guide_brackets_answer">Type: washed</string>
+    <string name="guide_marked">Some words are marked and there is no gap. Type only the words that must stand in their place.</string>
+    <string name="guide_marked_example">She **go** to work by bike every day.</string>
+    <string name="guide_marked_answer">Type: goes</string>
+    <string name="guide_text_title">A longer text</string>
+    <string name="guide_text_choice">Choose only for the gap with the box. A gap with a number, such as (2) ____, is a different task.</string>
+    <string name="guide_text_choice_example">Max got up late. He ____ to the bus stop, but the bus (2) ____ already left.</string>
+    <string name="guide_text_choice_options">ran · run · running</string>
+    <string name="guide_text_choice_answer">Tap: ran</string>
+    <string name="guide_text_gap">Answer only the gap with the box. A gap with a number, such as (2) ____, is a different task. A hint can stand below the text.</string>
+    <string name="guide_text_gap_example">Max got up late. He ____ to the bus stop, but the bus (2) ____ already left.</string>
+    <string name="guide_text_gap_hint">Hint: (run)</string>
+    <string name="guide_text_gap_answer">Type: ran</string>
+    <string name="guide_kwt">Complete the second sentence so that it means the same as the first one. Type only the words for the gap, %1$d to %2$d words. Use the key word and do not change it, also not into a short form. A short form such as didn\'t or it\'s counts as two words, but can\'t counts as one.</string>
+    <string name="guide_kwt_first">It isn\'t necessary for you to wait. (key word: NEED)</string>
+    <string name="guide_kwt_example">You ____ wait.</string>
+    <string name="guide_kwt_answer">Type: don\'t need to (4 words: do, not, need, to)</string>
+
+    <!-- Parts and the learning session -->
+    <string name="read_percent">%d%% read</string>
+    <plurals name="minutes_to_read">
+        <item quantity="one">%d minute to read</item>
+        <item quantity="other">%d minutes to read</item>
+    </plurals>
+    <string name="part_answers">%1$d of %2$d answers</string>
+    <string name="part_result">Result %d%%</string>
+    <string name="learned">learned</string>
+    <plurals name="part_tasks">
+        <item quantity="one">%d task</item>
+        <item quantity="other">%d tasks</item>
+    </plurals>
+    <string name="select_part">Select %s</string>
+    <string name="read_part">Read</string>
+    <string name="read_part_spoken">Read %s</string>
+    <string name="practise_part">Practise</string>
+    <string name="practise_part_spoken">Practise %s</string>
+    <string name="part_without_tasks">No tasks yet</string>
+    <string name="learning_session">Learning session</string>
+    <string name="session_time">About 15 minutes. You can stop after any step.</string>
+    <plurals name="step_repeat">
+        <item quantity="one">Repeat %d task</item>
+        <item quantity="other">Repeat %d tasks</item>
+    </plurals>
+    <string name="step_read">Read: %s</string>
+    <plurals name="step_practise">
+        <item quantity="one">Practise %d task</item>
+        <item quantity="other">Practise %d tasks</item>
+    </plurals>
+    <string name="step_mixed">Mixed set: %s</string>
+    <plurals name="mixed_tasks">
+        <item quantity="one">%d task from all its parts</item>
+        <item quantity="other">%d tasks from all its parts</item>
+    </plurals>
+    <string name="start_session">Start</string>
+    <string name="open_parts">Open the parts</string>
+    <string name="parts_learned">%1$d of %2$d parts learned</string>
+    <string name="only_tasks">Only tasks</string>
+    <plurals name="from_topics">
+        <item quantity="one">From %1$d topic: %2$s</item>
+        <item quantity="other">From %1$d topics: %2$s</item>
+    </plurals>
+    <string name="and_more">%1$s and %2$d more</string>
+    <string name="choose_topics">Choose topics</string>
+    <string name="session_topic">Topic: %s</string>
+    <string name="session_new_topic">A new topic: %s</string>
+    <plurals name="step_weak">
+        <item quantity="one">%d task from your weakest parts</item>
+        <item quantity="other">%d tasks from your weakest parts</item>
+    </plurals>
+    <string name="step_done">Step done</string>
+    <string name="next_step">Next: %s</string>
+    <string name="go_on">Go on</string>
+    <string name="go_on_to_tasks">Go on to the tasks</string>
+    <string name="format_of_tasks">Format of the tasks</string>
+    <string name="read_whole_topic">Read the whole topic</string>
+    <plurals name="practise_chosen">
+        <item quantity="one">Practise %d chosen part</item>
+        <item quantity="other">Practise %d chosen parts</item>
+    </plurals>
+    <string name="empty_app">No theory and tasks yet. Load your file to start.</string>
+    <string name="no_tasks_yet">There are no tasks yet. Load a file with tasks to practise.</string>
+    <string name="needs_theory">needs theory</string>
 </resources>

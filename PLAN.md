@@ -8,7 +8,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 
 ## Progress
 
-**Next:** step 9b, small parts and automatic learning. After it the tests on the phone and the release.
+**Next:** step 10: tests on the phone, then release 0.1.0 with `scripts/release.sh`. Steps 11 to 15 come after the release.
 
 - [x] Step 0. Plan, design, guides, work rules
 - [x] Step 1. Project skeleton, scripts, data, import
@@ -20,7 +20,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 - [x] Step 7. Backup and restore
 - [x] Step 8. Statistics
 - [x] Step 9. Reminders
-- [ ] Step 9b. Small parts and automatic learning. *Wished by the user after the first test on the phone, before the release*
+- [x] Step 9b. Small parts and automatic learning.
 - [ ] Step 10. Phone and first release. *A test version is on the phone, all files import there*
 - [ ] Step 11. Books: all other topics. *All 25 topics have theory and tasks, 4,103 tasks, all solved by a second model without the answers. Done: everything from Murphy, and from Destination B2 units 2, 3, 4, 6, 8, 10, 12, 15 and 17 with reviews 1 to 6. The user wants all of it, also after the first release. In work: the other units of Destination B2. Then Evans and the check with Gemini*
 - [ ] Step 12. Close the gaps of B2: 48 more units of Murphy
@@ -318,7 +318,7 @@ The user can stop after any step, and every answer counts. The next session star
 
 The look, sizes and colours are in [docs/design.md](docs/design.md). The bottom bar has Today, Topics, Statistics and Settings.
 
-1. **Today.** Answers today out of the daily goal (default 10), the streak, the main button for a learning session (7.9) with its three steps and the name of the part, smaller buttons for only tasks (10, 30, no limit), solved tasks of this week.
+1. **Today.** Answers today out of the daily goal (default 10), the streak, the main button for a learning session (7.9) with its three steps and the name of the part, smaller buttons for only tasks (10, 30, no limit) with the names of the open topics and a link to choose them, solved tasks of this week.
 2. **Topics.** By block: name, grade or the number of answers so far, unseen tasks, the marks "fading" and "needs new tasks", a switch for open or closed. the number of learned parts. A tap opens the **parts** of the topic: name, minutes to read, how much is read, result, tasks. There the user reads or practises one part, chooses several, or takes the whole topic. A card opens **New tasks**.
 3. **Theory.** One part, or the whole topic. A line at the top shows how much is read, and the page opens where the user stopped. For each section: the exact text with the name of the book, unit and page, and below it, clearly different, "In simple words". Links to the sections at the top, a button for a series at the end. If a topic has no theory, the page says so and has a button for the import. While the app has no theory and no tasks at all, Today and Topics show one message with this button, and no topic is marked. Otherwise every topic shows what it is missing: "needs theory", "needs tasks" or both.
 4. **Exercise.** See 5.3. Shows the progress within the set. Before the first task of a format the app explains once how it works, with an invented example. A **?** on every task shows this again.

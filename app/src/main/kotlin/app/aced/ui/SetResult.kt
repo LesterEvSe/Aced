@@ -22,7 +22,9 @@ fun ColumnScope.SetResult(
     CloseBar(navigator)
 
     ScrollingPart {
-        Heading(stringResource(R.string.set_result), style = Type.screenTitle)
+        val title = if (state.step != null) R.string.step_done else R.string.set_result
+
+        Heading(stringResource(title), style = Type.screenTitle)
         Score(state)
 
         if (state.offersTheory && request is PracticeRequest.OneTopic) {
@@ -38,17 +40,31 @@ fun ColumnScope.SetResult(
         }
 
         for (mistake in state.mistakes) {
-            Mistake(mistake)
+            MistakeCard(
+                result = mistake,
+                onOpenTheory = {
+                    navigator.open(Screen.Theory(mistake.topic, mistake.source, isFromPractice = true))
+                },
+                onDispute = { model.dispute(mistake.attemptId) },
+            )
         }
     }
 
     Footer {
         if (isFailed) {
-            Text(stringResource(R.string.next_set_failed), color = Colors.wrong, style = Type.note)
+            Text(stringResource(R.string.not_saved), color = Colors.wrong, style = Type.note)
+        }
+
+        val next = state.nextStep
+
+        if (next != null) {
+            Note(stringResource(R.string.next_step, stepTitle(next)))
         }
 
         if (state.hasNextSet) {
-            MainButton(stringResource(R.string.next_set), onClick = model::startSet)
+            val label = if (next != null) R.string.go_on else R.string.next_set
+
+            MainButton(stringResource(label), onClick = model::startSet)
             QuietButton(stringResource(R.string.finish), navigator::back, Modifier.fillMaxWidth())
         } else {
             MainButton(stringResource(R.string.finish), onClick = navigator::back)

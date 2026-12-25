@@ -4,29 +4,9 @@ Aced helps you prepare for an English exam: you read a rule, practise it, and se
 
 ## Start
 
-1. Load your files, see [Load files](#load-files).
-2. Open **Topics**. The switch next to a topic means "use it in daily sessions". At the start only *Verb + -ing / to* and *Preposition + -ing* are on. A new topic that comes with an update is off until you switch it on.
-3. Open **Today** and start.
-
-## What Aced trains
-
-Aced is for one paper of the exam: **Reading and Use of English**.
-
-| Part of English | In Aced |
-|---|---|
-| Grammar | 21 topics of B2. More basic topics come next |
-| Vocabulary | Word formation, phrasal verbs, collocations, prepositions, words in contrast |
-| Texts | Short texts with gaps. Long texts with questions are planned |
-| Writing, listening, speaking | Not in Aced. Practise them in another way |
-
-The goal is a confident C1:
-
-1. Learn the B2 topics until they have the grade A.
-2. Practise whole parts of the exam with long texts. *Planned*
-3. Go on with the topics of C1. *Planned*
-4. Solve complete C1 papers that you have never seen. *Planned*
-
-Read real English next to the app, for example an article every day. No app can replace that.
+1. Install the app. It has no theory and no tasks yet: **Today** and **Topics** say so.
+2. Press **Import a file** and choose your file, see [Load files](#load-files).
+3. Press **Go to Today** and start.
 
 ## Load files
 
@@ -62,25 +42,37 @@ You can also press **Share** or **Open with** in a file manager and choose Aced.
 
 ## Every day
 
-1. Open **Today** and press **Start 10 tasks**. **30 tasks** and **No limit** are there for days with more time.
-2. Answer, press **Check**, read the rule, press **Next**.
-3. Continue until you reach your daily goal. It is 10 answers at the start, and you can change it in **Settings**.
+Open **Today** and press **Start** on **Learning session**. The app decides everything, and it takes about 15 minutes:
 
-In a daily session the app chooses the tasks:
+1. **Repeat**: up to 5 tasks from what you learned before. The first time there is nothing to repeat.
+2. **Read**: one part of a topic, about 5 minutes.
+3. **Practise**: 10 tasks of this part.
+
+After the last part of a topic you get a **mixed set** of all its parts, and then the next topic starts. You can stop after any step, every answer counts.
+
+For days when you only want tasks, there are **10 tasks**, **30 tasks** and **No limit**. In these sets:
 
 - about 20% are mistakes that it is time to repeat
 - about 20% are new tasks from your newest topics
 - the rest is from your open topics, and weak ones come more often
 
-The **streak** counts the days in a row on which you met your goal. Wrong answers count for the goal too, so a hard day does not break it.
+**Today** shows which topics these sets use. To change them, press **Choose topics** and use the switches: for example, leave on only the two topics that you want to train. A learning session opens the next topic by itself.
 
-## Learn one topic
+The **streak** counts the days in a row on which you met your goal of answers. It is 10 at the start, and you can change it in **Settings**. Wrong answers count for the goal too, so a hard day does not break it.
 
-1. Open **Topics** and tap the topic. You see the exact text of the book, and below it a short explanation, **In simple words**.
-2. At the end of the page choose a format and press **Start a series**.
-3. A series is complete when all 10 answers of a set are correct. Otherwise the next set brings your mistakes again, together with other tasks.
+## Parts of a topic
 
-After three sets in a row with mistakes the app offers you the theory.
+A topic is divided into parts that you can learn in one sitting.
+
+1. Open **Topics** and tap the topic. For each part you see the minutes to read, how much you have read, your result and the number of tasks.
+2. **Read** opens the theory of the part: the exact text of the book, and below it **In simple words**. **Read the whole topic** shows all parts. The line at the top shows how much you have read, and the page opens where you stopped. Only scrolling counts, a jump with a link does not.
+3. Choose a format, then press **Practise** on a part, select several parts, or press **Start a series** for the whole topic.
+
+A part is **learned** when 90% of your last 20 answers in it are correct. A part with fewer tasks needs fewer answers.
+
+A series is complete when all answers of a set are correct. Otherwise the next set brings your mistakes again, together with other tasks. After three sets in a row with mistakes the app offers you the theory.
+
+**needs theory** and **needs tasks** next to a topic say what your files do not have yet, or that it has fewer than 10 new tasks.
 
 ## The tasks
 
@@ -90,8 +82,12 @@ After three sets in a row with mistakes the app offers you the theory.
 | Gaps | Write the missing words, or correct the marked ones |
 | Key word | Finish the second sentence so that it means the same. Use the key word, do not change it, and write 2 to 5 words |
 
+Before the first task of a format the app explains how it works, with an example. The **?** above a task shows this again.
+
 - Capital letters, extra spaces and a full stop at the end do not matter. `didn't` and `did not` are the same.
 - A spelling mistake makes the answer wrong, as in the exam.
+
+At the end of a set every mistake shows all accepted answers, the rule, a link to the theory and **My answer is also correct**.
 
 **If the app is wrong:**
 

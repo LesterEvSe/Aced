@@ -32,11 +32,16 @@ class PracticeViewModel(private val newPractice: (PracticeRequest) -> Practice) 
     private var practice: Practice? = null
     private var isVisible = false
 
+    /** Something else is shown instead of the task, so its time does not run. */
+    private var isCovered = false
+
     /** Starts a new practice, unless it is the one that is running already. */
     fun open(session: Long, request: PracticeRequest) {
         if (current.value.session == session) return
 
         val started = newPractice(request)
+
+        isCovered = false
 
         if (isVisible) {
             started.onShow()
@@ -51,12 +56,29 @@ class PracticeViewModel(private val newPractice: (PracticeRequest) -> Practice) 
 
     fun show() {
         isVisible = true
-        practice?.onShow()
+
+        if (!isCovered) {
+            practice?.onShow()
+        }
     }
 
     fun hide() {
         isVisible = false
         practice?.onHide()
+    }
+
+    /** The explanation of a format stands in the place of the task. */
+    fun cover() {
+        isCovered = true
+        practice?.onHide()
+    }
+
+    fun uncover() {
+        isCovered = false
+
+        if (isVisible) {
+            practice?.onShow()
+        }
     }
 
     fun startSet() = call { startSet() }

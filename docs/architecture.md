@@ -64,7 +64,7 @@ A screen talks only to three classes: `AppParts.learning` (a `LearningStore`), `
 |---|---|---|
 | Today | `learning.readOverview()`: `answersToday`, `dailyGoal`, `streak`, `solvedThisWeek`, `weakestOpen`, `nextSession` with its `steps` and `part` | `newPractice(Learning)` for the main button, `newPractice(Daily(10))`, `Daily(30)`, `Daily(10, isEndless = true)` for "No limit", `OneTopic(topicId)` for a series |
 | Topics | `learning.readOverview().topics`: `topic` with name and block, `grade`, `isFading`, `unseen`, `needsNewTasks`, `isOpen`, `learnedParts` | `learning.setTopicOpen(topicId, isOpen)` |
-| Parts of a topic (planned, step 9b) | The `parts` of the topic in `readOverview().topics`: a `PartStatus` with `part` (title, `minutes`), `readPercent`, `result`, `isLearned`, `tasks`, `unseen` | `newPractice(OneTopic(topicId, type, parts = ids))` for one or more parts |
+| Parts of a topic | The `parts` of the topic in `readOverview().topics`: a `PartStatus` with `part` (title, `minutes`), `readPercent`, `result`, `isLearned`, `tasks`, `unseen`. `learning.readPool().tasksOf(part)` for the formats of each part | `newPractice(OneTopic(topicId, type, parts = ids))` for one or more parts |
 | Theory | `learning.readPool().tasks` for the formats that the topic has, so that a series without tasks cannot be started. `learning.readTheory(topicId)`: `sections`, or `places` in the books if there are no sections. `parts`, where `part.findSections(sections)` gives the sections of one part. `learning.module.findPlace(section.source)` gives the book and the unit, `section.page` the page | `newPractice(OneTopic(topicId, type))`. `type` is null for "Any" or one of `learning.module.types`. `learning.saveReading(topicId, part.id, percent)`: a smaller percentage than the saved one changes nothing |
 | Exercise, Set result | `practice.state`, `learning.readExplainedTypes()` | the functions of `Practice`, see below. `learning.saveExplainedType(type)` |
 | Statistics | `learning.readStatistics()`: the streaks, the different tasks solved, `calendar` for 20 weeks, `topics` with strength now and 30 days ago, `formats` with first attempts | Nothing |
@@ -107,6 +107,9 @@ After every call the screen shows `practice.state`:
 - **View models** exist only where work must go on or be kept while the screen is created again: the import, the backup, the running practice and New tasks.
 - **A file of another app** (Share, Open with) is read from the intent in [SharedFile](../app/src/main/kotlin/app/aced/SharedFile.kt) and goes to the same `ImportViewModel` as a chosen file.
 - **Text of books and tasks** is drawn by `PiecesText` in [BookText](../app/src/main/kotlin/app/aced/ui/BookText.kt): highlights, and no line break inside them.
+- **Theory** is drawn by [TheoryPage](../app/src/main/kotlin/app/aced/ui/TheoryPage.kt), for the theory screen and for the reading step of a session. The percentages are calculated in `ReadingProgress.kt`, a section counts by the length of its text. Only scrolling counts: after a jump (opening at a source or where the user stopped, a link to a section) nothing is saved until the list moves again. A part is updated only while one of its sections is on the screen.
+- **The explanation of a format** ([TaskGuide](../app/src/main/kotlin/app/aced/ui/TaskGuide.kt)) stands in the place of the task, before the first task of a format and after "?". `PracticeViewModel.cover()` stops the time of the task meanwhile, and the typed answer stays in `draft`.
+- **Missing theory or tasks.** While nothing at all is loaded, Today and Topics show one message with a button for the file picker (`MissingContent`). After that the marks "needs theory" and "needs tasks" say what a topic lacks (`MissingMarks`).
 - **The exercise screen** scrolls the gap into the height that is left above the buttons, also above the keyboard.
 
 ## Main flows
@@ -283,8 +286,12 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | Answers written to the log | `AttemptRow` in `Tables.kt`, `NewAttempt` in `PracticeStore.kt`, `Rows.kt`, section 6 of the plan |
 | A new screen | `Screen.kt`, `AcedScreens.kt`, the screen itself, a tab also in `BottomBar.kt` |
 | The screen New tasks | `NewTasksScreen.kt`, `NewTasksChoice.kt`, `PastedTaskCard.kt`, `NoticeText.kt`, `NewTasksViewModel.kt` |
-| Exercise, result, set result | `ExerciseScreen.kt`, `AnswerResultView.kt`, `SetResult.kt`, `QuestionView.kt` |
-| How theory looks | `TheoryScreen.kt`, `TheorySectionView.kt`, `BookText.kt` |
+| Exercise, result, set result | `ExerciseScreen.kt`, `AnswerResultView.kt`, `SetResult.kt`, `MistakeCard.kt`, `AnswerFacts.kt`, `QuestionView.kt` |
+| The explanation of a format | `TaskGuideText.kt`, `TaskGuide.kt`, the texts `guide_*` |
+| The learning session on the screen | `SessionCard.kt` on Today, `SessionReading.kt`, `SetResult.kt` |
+| The list of the parts of a topic | `PartsScreen.kt`, `PartRow.kt`, `MissingMarks.kt`, `SeriesChoice.kt` |
+| How theory looks | `TheoryScreen.kt`, `TheoryPage.kt`, `TheorySectionView.kt`, `BookText.kt` |
+| How much is counted as read | `ReadingProgress.kt` and its test, `TheoryPage.kt` |
 | Text on the screen | `app/src/main/res/values/strings.xml` |
 | Colours, fonts, sizes | `AppTheme.kt`, `colors.xml` for the icon and the start, [design.md](design.md) |
 | Icon | [logo.svg](logo.svg), then `ic_launcher_foreground.xml` and `ic_launcher_one_color.xml` |
