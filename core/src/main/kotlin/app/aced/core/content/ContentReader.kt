@@ -1,5 +1,6 @@
 package app.aced.core.content
 
+import app.aced.core.backup.looksLikeBackup
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 import kotlinx.serialization.SerializationException
@@ -40,7 +41,13 @@ class ContentReader(private val modules: ExamModules) {
 
 /** The outer object of any file of Aced. */
 internal fun readFile(bytes: ByteArray): JsonFields {
-    val json = parseJson(decodeText(bytes))
+    val text = decodeText(bytes)
+
+    if (looksLikeBackup(text)) {
+        throw BadContentException("This is a backup. Use \"Restore backup\" in Settings")
+    }
+
+    val json = parseJson(text)
     val file = JsonFields(asObject(json, "The file"))
 
     if (file.number("schema") != SCHEMA) {

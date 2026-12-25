@@ -25,7 +25,11 @@ interface PracticeStore {
     suspend fun hideTask(taskId: String)
 }
 
-enum class PracticeMode { DAILY, SERIES }
+/** The [id] is saved with every attempt, so it must not change. */
+enum class PracticeMode(val id: String) {
+    DAILY("daily"),
+    SERIES("series"),
+}
 
 /** One answer that is not in the log yet. */
 data class NewAttempt(

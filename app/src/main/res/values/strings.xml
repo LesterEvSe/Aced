@@ -199,4 +199,30 @@
     <string name="file_too_big">The file is too big.</string>
     <string name="shared_no_file">The other app shared a text and no file.</string>
     <string name="import_failed">The file could not be saved in the app.</string>
+
+    <!-- Backup -->
+    <string name="backup">Backup</string>
+    <string name="backup_note">One file with your answers, settings, tasks and theory. It has text of the books, so it is only for you: do not share it.</string>
+    <string name="save_backup">Save backup</string>
+    <string name="restore_backup">Restore backup</string>
+    <plurals name="answers">
+        <item quantity="one">%d answer</item>
+        <item quantity="other">%d answers</item>
+    </plurals>
+    <string name="no_backup_work">Nothing is being saved or restored. Start in Settings.</string>
+    <string name="saving_backup">Saving and checking the backup…</string>
+    <string name="checking_backup">Checking the file…</string>
+    <string name="restoring_backup">Restoring… Please wait.</string>
+    <string name="backup_saved">The backup is saved</string>
+    <string name="backup_restored">Your data is restored</string>
+    <string name="replace_question">Replace everything?</string>
+    <string name="replace_note">All answers, settings, tasks and theory in the app are replaced by the backup. You cannot undo this.</string>
+    <string name="now_in_app">In the app now: %s.</string>
+    <string name="in_backup">Backup of %1$s: %2$s.</string>
+    <string name="replace_all">Replace everything</string>
+    <string name="keep_data">Cancel</string>
+    <string name="backup_not_saved">The backup was not saved.</string>
+    <string name="nothing_restored">Nothing was changed.</string>
+    <string name="bad_backup">There is a problem with the file:</string>
+    <string name="backup_problem">The file could not be read or written, or the phone has no free space.</string>
 </resources>

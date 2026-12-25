@@ -19,6 +19,7 @@ fun AcedScreens(
     parts: AppParts,
     navigator: Navigator,
     importModel: ImportViewModel,
+    backupModel: BackupViewModel,
     practiceModel: PracticeViewModel,
     newTasksModel: NewTasksViewModel,
 ) {
@@ -52,10 +53,19 @@ fun AcedScreens(
                                 importModel.import(file)
                                 navigator.open(Screen.Import)
                             },
+                            onSaveBackup = { file ->
+                                backupModel.save(file)
+                                navigator.open(Screen.Backup)
+                            },
+                            onRestoreBackup = { file ->
+                                backupModel.check(file)
+                                navigator.open(Screen.Backup)
+                            },
                         )
                         Screen.Disputes -> DisputesScreen(parts, navigator)
                         Screen.HiddenTasks -> HiddenTasksScreen(parts, navigator)
                         Screen.Import -> ImportScreen(importModel, navigator)
+                        Screen.Backup -> BackupScreen(backupModel, navigator)
                         Screen.NewTasks -> NewTasksScreen(parts, newTasksModel, navigator)
                         is Screen.Theory -> TheoryScreen(screen, parts, navigator)
                         is Screen.Exercise -> ExerciseScreen(screen, practiceModel, navigator, parts)

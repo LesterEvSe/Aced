@@ -2,6 +2,7 @@ package app.aced.ui
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,9 +31,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.aced.AppParts
 import app.aced.R
+import java.time.LocalDate
 
 // Other apps give JSON files different types, so the content decides and not the type.
 private const val ANY_FILE = "*/*"
+private const val BACKUP_TYPE = "application/json"
 
 private const val GOAL_STEP = 5
 private const val LOWEST_GOAL = 5
@@ -41,7 +44,13 @@ private const val HIGHEST_GOAL = 100
 private data class SettingsData(val dailyGoal: Int, val disputes: Int, val hidden: Int)
 
 @Composable
-fun SettingsScreen(parts: AppParts, navigator: Navigator, onImport: (Uri) -> Unit) {
+fun SettingsScreen(
+    parts: AppParts,
+    navigator: Navigator,
+    onImport: (Uri) -> Unit,
+    onSaveBackup: (Uri) -> Unit,
+    onRestoreBackup: (Uri) -> Unit,
+) {
     val taskCount by parts.taskCount.collectAsState(initial = null)
     val reading = readWhenShown {
         SettingsData(
@@ -76,6 +85,8 @@ fun SettingsScreen(parts: AppParts, navigator: Navigator, onImport: (Uri) -> Uni
             HorizontalDivider(color = Colors.line)
             ListRow(stringResource(R.string.hidden_tasks), data.hidden) { navigator.open(Screen.HiddenTasks) }
         }
+
+        Backup(onSaveBackup, onRestoreBackup)
     }
 }
 
@@ -90,6 +101,31 @@ private fun Files(taskCount: Int?, onImport: (Uri) -> Unit) {
         Text(taskCount?.let { pluralStringResource(R.plurals.tasks_in_app, it, it) }.orEmpty())
         Note(stringResource(R.string.import_note))
         MainButton(stringResource(R.string.import_file), onClick = { chooseFile.launch(arrayOf(ANY_FILE)) })
+    }
+}
+
+@Composable
+private fun Backup(onSave: (Uri) -> Unit, onRestore: (Uri) -> Unit) {
+    val createFile = rememberLauncherForActivityResult(CreateDocument(BACKUP_TYPE)) { file ->
+        file?.let(onSave)
+    }
+    val chooseFile = rememberLauncherForActivityResult(OpenDocument()) { file ->
+        file?.let(onRestore)
+    }
+
+    Card {
+        Heading(stringResource(R.string.backup))
+        Note(stringResource(R.string.backup_note))
+        OutlineButton(
+            text = stringResource(R.string.save_backup),
+            onClick = { createFile.launch("aced-backup-${LocalDate.now()}.json") },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlineButton(
+            text = stringResource(R.string.restore_backup),
+            onClick = { chooseFile.launch(arrayOf(ANY_FILE)) },
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 

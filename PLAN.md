@@ -17,7 +17,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 - [x] Step 4. Books: theory and tasks for block 1. *The user reads the theory while learning and reports anything that looks wrong*
 - [x] Step 5. Screens for learning
 - [x] Step 6. New tasks with a language model
-- [ ] Step 7. Backup and restore. *Built and tested. Left: the user looks at the pictures*
+- [x] Step 7. Backup and restore
 - [ ] Step 8. Statistics. *Built and tested. Left: the user looks at the pictures*
 - [ ] Step 9. Reminders. *In work*
 - [ ] Step 10. Phone and first release. *A test version is on the phone, all files import there*

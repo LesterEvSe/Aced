@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import app.aced.ui.AcedScreens
 import app.aced.ui.AppTheme
+import app.aced.ui.BackupViewModel
 import app.aced.ui.ImportViewModel
 import app.aced.ui.Navigator
 import app.aced.ui.NewTasksViewModel
@@ -22,6 +23,7 @@ private const val OPEN_SCREENS = "screens"
 class MainActivity : ComponentActivity() {
     private val parts by lazy { (application as AcedApp).parts }
     private val importModel: ImportViewModel by viewModels { createViewModels(parts) }
+    private val backupModel: BackupViewModel by viewModels { createViewModels(parts) }
     private val practiceModel: PracticeViewModel by viewModels { createViewModels(parts) }
     private val newTasksModel: NewTasksViewModel by viewModels { createViewModels(parts) }
 
@@ -43,7 +45,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             AppTheme {
-                AcedScreens(parts, navigator, importModel, practiceModel, newTasksModel)
+                AcedScreens(parts, navigator, importModel, backupModel, practiceModel, newTasksModel)
             }
         }
     }

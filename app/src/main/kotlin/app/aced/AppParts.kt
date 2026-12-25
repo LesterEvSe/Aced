@@ -6,6 +6,7 @@ import app.aced.core.practice.Practice
 import app.aced.core.practice.PracticeRequest
 import app.aced.data.AcedDatabase
 import app.aced.data.AssetModules
+import app.aced.data.BackupStore
 import app.aced.data.BankLoader
 import app.aced.data.ClipboardText
 import app.aced.data.Importer
@@ -31,6 +32,7 @@ class AppParts(context: Context) {
 
     private val bank = BankLoader({ modules.readTaskFiles(module.id) }, importer, database)
     val learning = LearningStore(database, module, bank::load, now)
+    val backups = BackupStore(database, modules, bank, now)
     val newTasks = NewTaskStore(database, learning, Random.Default)
 
     /** Changes by itself after an import. */

@@ -29,6 +29,15 @@ class BankLoader(
         }
     }
 
+    /**
+     * Runs [replace], which changes all data and also the saved version. After it [load] compares
+     * the files again. The lock keeps an import of the files out of the way.
+     */
+    suspend fun <T> replaceData(replace: suspend () -> T): T = lock.withLock {
+        isLoaded = false
+        replace()
+    }
+
     private suspend fun importChanged() {
         val files = withContext(Dispatchers.IO) { readFiles() }
         val version = calculateVersion(files)

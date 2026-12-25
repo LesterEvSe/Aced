@@ -46,7 +46,7 @@ interface TheoryDao {
     suspend fun find(module: String, topic: String): TheoryRow?
 }
 
-/** Has no functions to change or delete an attempt, on purpose. */
+/** Has no functions to change or delete an attempt, on purpose. Only [BackupStore] replaces the whole log. */
 @Dao
 interface AttemptDao {
     @Insert
@@ -54,4 +54,7 @@ interface AttemptDao {
 
     @Query("SELECT * FROM attempts ORDER BY id")
     suspend fun readAll(): List<AttemptRow>
+
+    @Query("SELECT COUNT(*) FROM attempts")
+    suspend fun count(): Int
 }

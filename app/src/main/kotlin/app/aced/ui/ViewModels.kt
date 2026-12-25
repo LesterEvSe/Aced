@@ -8,6 +8,7 @@ import app.aced.AppParts
 
 fun createViewModels(parts: AppParts): ViewModelProvider.Factory = viewModelFactory {
     initializer { ImportViewModel(parts.files, parts.importer) }
+    initializer { BackupViewModel(parts.files, parts.backups) }
     initializer { PracticeViewModel(parts::newPractice) }
     initializer {
         NewTasksViewModel(

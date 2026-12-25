@@ -9,7 +9,7 @@ For somebody who sees this code for the first time and wants to change something
 
 ## In short
 
-An offline Android app in Kotlin. It imports files with tasks and theory, checks them, and keeps them in a Room database. It has the screens Today, Topics, Theory, Exercise, Set result, Settings and New tasks (steps 5 and 6 of the plan). Statistics, backup and reminders do not exist yet.
+An offline Android app in Kotlin. It imports files with tasks and theory, checks them, and keeps them in a Room database. It has the screens Today, Topics, Theory, Exercise, Set result, Settings and New tasks, and it saves and restores a backup (steps 5 to 7 of the plan). Statistics and reminders do not exist yet.
 
 ```mermaid
 flowchart LR
@@ -38,6 +38,7 @@ In `core/src/main/kotlin/app/aced/core`:
 | `content` | Reads the JSON files and checks them | [ContentReader](../core/src/main/kotlin/app/aced/core/content/ContentReader.kt) |
 | `format` | The formats of tasks (`choice`, `gap`, `kwt`), what a screen shows of a task, the comparison of answers and the counting of words | [TaskFormat](../core/src/main/kotlin/app/aced/core/format/TaskFormat.kt) |
 | `learning` | Calculates the strength and the grade of a topic from the log, and chooses the tasks to practise | [TaskPool](../core/src/main/kotlin/app/aced/core/learning/TaskPool.kt), [TopicHistory](../core/src/main/kotlin/app/aced/core/learning/TopicHistory.kt) |
+| `backup` | The file with all data: which tables it has, writing, reading and checking it | [BackupTable](../core/src/main/kotlin/app/aced/core/backup/BackupTable.kt), [BackupReader](../core/src/main/kotlin/app/aced/core/backup/BackupReader.kt) |
 | `newtasks` | The two prompts for a language model, and reading its replies | [TaskPrompt](../core/src/main/kotlin/app/aced/core/newtasks/TaskPrompt.kt), [TaskReply](../core/src/main/kotlin/app/aced/core/newtasks/TaskReply.kt) |
 | `practice` | A running daily session or series: question, answer, result, next set | [Practice](../core/src/main/kotlin/app/aced/core/practice/Practice.kt) |
 
@@ -55,7 +56,7 @@ Outside the code: `bank/<module>/module.json` describes an exam, `app/schemas` h
 
 ## What a screen uses
 
-A screen talks only to three classes: `AppParts.learning` (a `LearningStore`), `AppParts.newTasks` (a `NewTaskStore`) and a `Practice` from `AppParts.newPractice(request)`. The import has its own `Importer`. A screen never uses the database or a DAO, and never calculates a strength, a grade or a date itself.
+A screen talks only to three classes: `AppParts.learning` (a `LearningStore`), `AppParts.newTasks` (a `NewTaskStore`) and a `Practice` from `AppParts.newPractice(request)`. The import has its own `Importer`, and the backup its `BackupStore`. A screen never uses the database or a DAO, and never calculates a strength, a grade or a date itself.
 
 | Screen | Reads | Changes |
 |---|---|---|
@@ -64,6 +65,7 @@ A screen talks only to three classes: `AppParts.learning` (a `LearningStore`), `
 | Theory | `learning.readPool().tasks` for the formats that the topic has, so that a series without tasks cannot be started. `learning.readTheory(topicId)`: `sections`, or `places` in the books if there are no sections. `learning.module.findPlace(section.source)` gives the book and the unit, `section.page` the page | `newPractice(OneTopic(topicId, type))`. `type` is null for "Any" or one of `learning.module.types` |
 | Exercise, Set result | `practice.state` | the functions of `Practice`, see below |
 | Settings | `learning.readDailyGoal()`, `readOpenDisputes()`, `readHiddenTasks()` | `setDailyGoal(goal)`, `acceptDispute(attemptId)`, `rejectDispute(attemptId)`, `showTask(taskId)` |
+| Backup | `backups.check`, `countAnswers` | `save`, `restore` |
 | New tasks | `newTasks.chooseTopics()`, `prepare(topicIds, types, count)`, `writePrompt(order)`, `readReply(reply, order)`, `writeCheckPrompt(tasks)`, `readCheck(reply, tasks)` | `newTasks.add(tasks)` |
 
 **Read again.** `LearningStore` does not watch the database. A screen reads again every time it is shown, also after the app comes back from the background, because a new day may have started, and after every own change.
@@ -94,7 +96,7 @@ After every call the screen shows `practice.state`:
 
 - **Navigation** has no library. [Navigator](../app/src/main/kotlin/app/aced/ui/Navigator.kt) keeps the open screens as a list of [Screen](../app/src/main/kotlin/app/aced/ui/Screen.kt). `MainActivity` saves them as text, so they survive the end of the process. A new screen needs a line in `Screen.toText`, in `readScreen` and in `AcedScreens`.
 - **Reading screens** use `readWhenShown` in [Reading](../app/src/main/kotlin/app/aced/ui/Reading.kt) and have no view model. They draw their list only when the data is there, otherwise the saved scroll position is lost.
-- **View models** exist only where work must go on or be kept while the screen is created again: the import, the running practice and New tasks.
+- **View models** exist only where work must go on or be kept while the screen is created again: the import, the backup, the running practice and New tasks.
 - **A file of another app** (Share, Open with) is read from the intent in [SharedFile](../app/src/main/kotlin/app/aced/SharedFile.kt) and goes to the same `ImportViewModel` as a chosen file.
 - **Text of books and tasks** is drawn by `PiecesText` in [BookText](../app/src/main/kotlin/app/aced/ui/BookText.kt): highlights, and no line break inside them.
 - **The exercise screen** scrolls the gap into the height that is left above the buttons, also above the keyboard.
@@ -120,6 +122,13 @@ If the whole file is unusable, `ContentReader` throws `BadContentException` and 
 5. `add` saves the tasks that the user left. It looks for repeated sentences again.
 
 The phone may close the app while the user is in the chat. So [NewTasksViewModel](../app/src/main/kotlin/app/aced/ui/NewTasksViewModel.kt) keeps the choice, the order of the copied prompt, the pasted replies (at most 100,000 characters each) and the switches in the saved state, see `NewTasksSaved`. After a restart it reads the replies again. The same reply gives the same numbers, but new ids. The clipboard is read only after a tap, by `ClipboardText`.
+
+**Backup.** The file is a JSON list. The first object is the header: version, time and the number of rows of every table. Then every row of the database is one object, in the order of `BACKUP_TABLES`.
+
+1. `BackupStore.save` writes everything in one transaction, row by row, and then reads the file again. If it cannot be restored, it is not called saved and is deleted.
+2. `check` reads the whole file and changes nothing. `BackupCheck` looks at the types, the ranges, repeated keys, the numbers of rows, and rows that point to nothing. `RowRules` makes sure that the app can show every task and theory page.
+3. After the user agreed, `restore` deletes and fills all tables in one transaction, and checks the file again while it reads. Any mistake throws and takes everything back. `BackupScreen` cannot be left during this time.
+4. The saved `bank_version` belongs to the data. So after a restore `BankLoader` compares the files of the app again, and an old backup gets the tasks of the updated app.
 
 **Tasks of the app.** `BankLoader` imports the task files of `bank/`. `LearningStore.readPool` calls it first, so no screen can be too early. It saves a hash of the files as `bank_version` and imports again only if the hash is different. An update does not remove tasks that are no longer in the files.
 
@@ -165,7 +174,7 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 
 ## What must stay true
 
-1. **Attempts are a log.** `AttemptDao` can only add and read. Do not add an update or a delete. Everything else about learning must be possible to calculate from this table.
+1. **Attempts are a log.** `AttemptDao` can only add and read. Only a restore replaces the whole log, after the user agreed. Do not add an update or a delete. Everything else about learning must be possible to calculate from this table.
 2. **An import never touches attempts.** Tasks are saved with `@Upsert`. `attempts` has no foreign key to `tasks`, so no change of a task can delete history.
 3. **An import is one transaction.** If the app is closed in the middle, nothing is saved.
 4. **A bad item never stops the good ones, and it always has a reason.** Only a mistake in the outer object stops the whole file.
@@ -175,7 +184,9 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 8. **No `INTERNET` permission.** `scripts/check.sh` reads the permissions of the finished release app, because a library can add one.
 9. **No text from books in this repository.** `BankTest` rejects a task with `"origin": "book"` and any theory in `bank/`. It cannot recognise copied text, so read what you add.
 10. **The app ID is `app.aced`** and never changes. Android would see a different app, without the history.
-11. **The attempt is saved before the result exists.** `Practice` has no way to show a result without the id of the attempt.
+11. **A backup has everything.** `BackupTablesTest` compares it with the database. Data outside of the database would be forgotten, so keep all data in it.
+12. **A file that the app saved can always be restored, also by a newer app.** Do not make `RowRules` stricter, and keep reading old versions.
+13. **The attempt is saved before the result exists.** `Practice` has no way to show a result without the id of the attempt.
 
 ## Traps
 
@@ -196,6 +207,9 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 - **An id from a language model is never used.** It could be the id of a task that exists, and an import would replace that task. `TaskDao.add` also fails if an id exists.
 - **Prompts have text of books.** They go only to the clipboard, never into a log or an error message.
 - **A pasted task keeps its number** when others are removed, otherwise the check would be compared with a wrong task.
+- **A backup is read as a stream.** Never put the whole file or all its rows into memory: it can have 13 MB and more. The JSON library replaces broken letters silently, so `readBackup` checks the text first.
+- **A new column needs a new `BACKUP_VERSION`**, and then old files do not have it. An older app refuses a newer file only by this number, so the start of the header must stay as it is.
+- **An attempt needs its task in a backup.** If tasks can be deleted one day, this check must go first, or the user could not restore.
 - **The names in `Dispute` are saved in the database.** Do not rename them.
 - **The clock is asked every time** (`now()`), because a `Clock` object would keep the old time zone of a traveller.
 - **`suspend` without a library.** `core` has no coroutines library. Its tests use the small helper `await` in `Suspending.kt`.
@@ -227,7 +241,9 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | What is accepted from a language model | `TaskReply.kt`, `CheckingReply.kt`, `FindJson.kt` and their tests |
 | Tasks that are part of the app | A file next to `module.json`, see the task guide |
 | A new setting | A name for `saveSetting` in `DecisionDao.kt`, no new column |
-| A new table or column | `Tables.kt` or `DecisionTables.kt`, `Daos.kt` or `DecisionDao.kt`, `AcedDatabase.kt`, commit the new file in `app/schemas` |
+| A new table or column | `Tables.kt` or `DecisionTables.kt`, `Daos.kt` or `DecisionDao.kt`, `AcedDatabase.kt`, commit the new file in `app/schemas`, and the next line |
+| What a backup has | `BackupTable.kt`, `BACKUP_VERSION` in `BackupHeader.kt`, `RowRules.kt`, reading of the older version, their tests |
+| Saving and restoring on the screen | `BackupScreen.kt`, `BackupViewModel.kt`, `SettingsScreen.kt` |
 | Answers written to the log | `AttemptRow` in `Tables.kt`, `NewAttempt` in `PracticeStore.kt`, `Rows.kt`, section 6 of the plan |
 | A new screen | `Screen.kt`, `AcedScreens.kt`, the screen itself, a tab also in `BottomBar.kt` |
 | The screen New tasks | `NewTasksScreen.kt`, `NewTasksChoice.kt`, `PastedTaskCard.kt`, `NoticeText.kt`, `NewTasksViewModel.kt` |
@@ -259,8 +275,13 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | `ImporterTest` | The database: no duplicates, attempts stay, a rejected page changes nothing. It runs with Robolectric, without an emulator |
 | `NewTaskStoreTest`, `BankLoaderTest` | New tasks in the real database, and the tasks of the app at the first start and after an update |
 | `PickedFilesTest` | The size limit |
+| `BackupFileTest` | Every value comes back, and every kind of bad file is refused with a reason |
+| `BackupTablesTest` | Fails if a table or column of the database is not in the backup |
+| `BackupStoreTest` | Restore in the real database: the same strength, grades, dates and streak, a bad file or a closed app changes nothing |
+| `BigBackupTest`, `BigBackupStoreTest` | 3,000 tasks and 50,000 answers: memory, size and time |
 
 | `NavigatorTest`, `BookTextTest`, `SentenceWithGapTest` | Screens saved as text and Back, highlights, the sentence that a list shows |
+| `BackupViewModelTest` | Nothing is replaced before the user agrees, messages for bad files |
 | `PracticeViewModelTest` | The typed answer stays when saving fails |
 | `NewTasksViewModelTest` | A pasted reply, marked and repeated tasks, the state after a restart |
 

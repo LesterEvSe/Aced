@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -19,7 +20,7 @@ import app.aced.R
 
 /** A screen below a tab: a Back button, a title and a list. */
 @Composable
-fun SubScreen(title: String, navigator: Navigator, content: LazyListScope.() -> Unit) {
+fun SubScreen(title: String, navigator: Navigator, hasBack: Boolean = true, content: LazyListScope.() -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
@@ -28,9 +29,14 @@ fun SubScreen(title: String, navigator: Navigator, content: LazyListScope.() -> 
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier.padding(start = 8.dp, end = Sizes.margin, top = 8.dp),
+            modifier = Modifier
+                .heightIn(min = Sizes.button + 8.dp)
+                .padding(start = if (hasBack) 8.dp else Sizes.margin, end = Sizes.margin, top = 8.dp),
         ) {
-            IconAction(R.drawable.ic_back, R.string.back, navigator::back)
+            if (hasBack) {
+                IconAction(R.drawable.ic_back, R.string.back, navigator::back)
+            }
+
             Heading(title, style = Type.sectionTitle)
         }
 

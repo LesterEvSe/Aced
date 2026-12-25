@@ -13,6 +13,7 @@ sealed interface Screen {
     data object HiddenTasks : Screen
     data object Import : Screen
     data object NewTasks : Screen
+    data object Backup : Screen
 
     /**
      * [source] is the section to scroll to.
@@ -31,6 +32,7 @@ sealed interface Screen {
         HiddenTasks -> "hidden"
         Import -> "import"
         NewTasks -> "newtasks"
+        Backup -> "backup"
         is Theory -> join("theory", topic, source.orEmpty(), isFromPractice.toString())
         is Exercise -> join("exercise", session.toString(), request.toText())
     }
@@ -48,6 +50,7 @@ fun readScreen(text: String): Screen? {
         "hidden" -> Screen.HiddenTasks
         "import" -> Screen.Import
         "newtasks" -> Screen.NewTasks
+        "backup" -> Screen.Backup
         "theory" -> Screen.Theory(parts[1], parts[2].ifEmpty { null }, parts[3].toBoolean())
         "exercise" -> Screen.Exercise(parts[1].toLong(), readRequest(parts.drop(2)))
         else -> null
