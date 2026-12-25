@@ -15,7 +15,9 @@ sealed interface PromptPart {
 }
 
 private val PROMPT_MARK = Regex("""$GAP|\[\[(.+?)]]""")
-private val TEXT_MARK = Regex("""\{\{(\d{1,9})}}""")
+
+/** Android needs the "\}": without it the app crashes, although the tests on the computer pass. */
+private val TEXT_MARK = Regex("""\{\{(\d{1,9})\}\}""")
 
 internal fun splitPrompt(prompt: String): List<PromptPart> = split(prompt, PROMPT_MARK) { mark ->
     if (mark.value == GAP) PromptPart.Gap else PromptPart.Mistake(mark.groupValues[1])

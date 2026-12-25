@@ -327,7 +327,7 @@ This table is the source for `bank/b2-first/module.json`. `s` is the starting va
 | `causative` | have something done | 0 | 2 | 46 | Unit 15, p. 94 |
 | `passive` | Passive | 1 | 2 | 42–45 | Unit 15, p. 94 |
 | `wish-unreal` | wish, it's time, would rather | 0.5 | 3 | 35, 39–41, 59 | Unit 25, p. 154; Unit 17, p. 106 |
-| `conditionals` | Conditionals | 1.5 | 3 | 38–40, 115 | Unit 9, p. 54 |
+| `conditionals` | Conditionals | 1.5 | 3 | 36, 38–40, 115 | Unit 9, p. 54 |
 | `modal-perfect` | must / can't / needn't have | 1 | 4 | 27–30, 32 | Unit 13, p. 78 |
 | `reported` | Reported speech and questions | 1 | 4 | 47–48, 50 | Unit 21, p. 130 |
 | `future` | Future perfect, future in the past | 1 | 4 | 24, 25, 36 | Unit 5, p. 30 |

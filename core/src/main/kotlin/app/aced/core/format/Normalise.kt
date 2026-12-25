@@ -26,7 +26,8 @@ internal fun normalise(answer: String): String {
         text = text.replace(short, full)
     }
 
-    return text
+    // "'ll go" is " will go" now.
+    return text.trimStart()
 }
 
 internal fun matchesAny(answer: String, accepted: List<String>): Boolean {

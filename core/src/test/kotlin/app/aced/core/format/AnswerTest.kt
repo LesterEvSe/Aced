@@ -40,6 +40,12 @@ class AnswerTest {
     }
 
     @Test
+    fun `an answer can begin with a short form`() {
+        assertCorrect("will go", "'ll go")
+        assertCorrect("’ve seen", "have seen")
+    }
+
+    @Test
     fun `short forms with two meanings stay short`() {
         assertWrong("it is", "it's")
         assertWrong("I had", "I'd")
