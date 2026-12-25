@@ -5,6 +5,8 @@ import app.aced.core.content.ContentReader
 import app.aced.core.content.ExamModules
 import app.aced.core.content.JsonFields
 import app.aced.core.content.Rejected
+import app.aced.core.content.TASKS
+import app.aced.core.content.THEORY
 import app.aced.core.content.Task
 import app.aced.core.content.findId
 import kotlin.random.Random
@@ -13,8 +15,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
-
-private const val TASKS = "exercises"
 
 /** A task from the reply of a language model. It is not in the database yet. */
 data class PastedTask(
@@ -33,7 +33,14 @@ data class TaskReply(val tasks: List<PastedTask>, val rejected: List<Rejected>)
  */
 fun readTaskReply(reply: String, order: TaskOrder, existingSentences: List<String>, random: Random): TaskReply {
     val json = findJson(reply, '{') { it is JsonObject && TASKS in it }.jsonObject
-    val items = JsonFields(json).list(TASKS)
+    val fields = JsonFields(json)
+
+    // An imported file may have both, but theory comes only from books and never from a model.
+    if (fields.has(THEORY)) {
+        throw BadContentException("The reply has both tasks and theory. Ask only for tasks")
+    }
+
+    val items = fields.list(TASKS)
 
     // The model may invent an id that exists, and an import would replace that task.
     val newIds = items.map { newTaskId(random) }

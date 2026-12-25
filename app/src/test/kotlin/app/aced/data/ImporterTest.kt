@@ -1,6 +1,7 @@
 package app.aced.data
 
 import android.content.Context
+import android.database.sqlite.SQLiteException
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.aced.core.content.BadContentException
@@ -13,6 +14,9 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
@@ -95,6 +99,49 @@ class ImporterTest {
         assertFailsWith<BadContentException> { import(tasksFile.replace("b2-first", "c1-advanced")) }
 
         assertEquals(0, database.tasks().count())
+    }
+
+    @Test
+    fun `one file with tasks and theory saves both`() = runBlocking {
+        val result = import(join(tasksFile, theoryFile))
+
+        assertEquals(ImportResult(newTasks = 6, updatedTasks = 0, theoryPages = 1, rejected = emptyList()), result)
+        assertNotNull(database.theory().find("b2-first", "verb-patterns"))
+        assertEquals(6, database.tasks().count())
+    }
+
+    @Test
+    fun `if one side of a file cannot be saved, nothing of it is saved`() = runBlocking {
+        import(tasksFile)
+
+        // The database refuses the theory, which is saved after the tasks.
+        database.openHelper.writableDatabase.execSQL(
+            "CREATE TRIGGER full BEFORE INSERT ON theory BEGIN SELECT RAISE(ABORT, 'full'); END",
+        )
+
+        val changed = tasksFile.replace("sample-0", "other-0").replace("the window.", "the door.")
+        assertFailsWith<SQLiteException> { import(join(changed, theoryFile)) }
+
+        assertEquals(6, database.tasks().count())
+        assertNull(database.tasks().find("other-01"))
+    }
+
+    @Test
+    fun `the parts of a page are saved, and a page without them has none`() = runBlocking {
+        val parts = """"parts": [{ "title": "Verbs", "sources": ["example-book:12A"] }], "sections":"""
+
+        import(theoryFile.replace("\"sections\":", parts))
+        assertContains(assertNotNull(database.theory().find("b2-first", "verb-patterns")?.parts), "Verbs")
+
+        import(theoryFile)
+        assertNull(database.theory().find("b2-first", "verb-patterns")?.parts)
+    }
+
+    /** Everything of the first file, and the theory of the second one. */
+    private fun join(tasks: String, theory: String): String {
+        val pages = Json.parseToJsonElement(theory).jsonObject.getValue("theory")
+
+        return JsonObject(Json.parseToJsonElement(tasks).jsonObject + ("theory" to pages)).toString()
     }
 
     private suspend fun import(text: String): ImportResult = importer.import(text.encodeToByteArray())

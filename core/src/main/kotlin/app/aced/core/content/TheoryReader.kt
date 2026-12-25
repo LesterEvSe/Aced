@@ -6,24 +6,26 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /** Reads a theory file, see docs/theory-guide.md. A page is imported as a whole or not at all. */
 internal fun readTheory(file: JsonFields, module: ExamModule): FileContent {
-    val items = readEach(file.list("theory"), "topic") { page ->
+    val items = readEach(file.list(THEORY), "topic") { page ->
         val topic = page.topic(module)
         val sections = page.list("sections")
-        readSections(sections)
+        val parts = if (page.has("parts")) page.list("parts") else null
 
-        TheoryPage(module.id, topic, sections)
+        readTopicParts(topic, name = topic, readSections(sections), parts)
+
+        TheoryPage(module.id, topic, sections, parts)
     }
 
     return FileContent(pages = items.good, rejected = items.rejected)
 }
 
 fun readSections(sections: JsonArray): List<TheorySection> =
-    readParts(sections, "section") { section ->
+    readList(sections, "section") { section ->
         TheorySection(
             title = section.text("title"),
             source = section.source(),
             page = section.number("page"),
-            blocks = readParts(section.list("blocks"), "block", ::readBlock),
+            blocks = readList(section.list("blocks"), "block", ::readBlock),
             simple = section.optionalText("simple"),
             simpleUk = section.optionalText("simple_uk"),
         )
@@ -69,17 +71,17 @@ private fun readCells(row: JsonElement): List<String> {
     }
 }
 
-/** Reads all parts of a list. The reason of a mistake says in which part it is. */
-private fun <T> readParts(parts: JsonArray, name: String, read: (JsonFields) -> T): List<T> {
-    if (parts.isEmpty()) {
+/** Reads all items of a list. The reason of a mistake says in which item it is. */
+internal fun <T> readList(items: JsonArray, name: String, read: (JsonFields) -> T): List<T> {
+    if (items.isEmpty()) {
         throw BadContentException("There is no $name")
     }
 
-    return parts.mapIndexed { index, part ->
+    return items.mapIndexed { index, item ->
         val place = "$name ${index + 1}"
 
         try {
-            read(JsonFields(asObject(part, "This")))
+            read(JsonFields(asObject(item, "This")))
         } catch (error: BadContentException) {
             throw BadContentException("$place: ${error.reason}")
         }

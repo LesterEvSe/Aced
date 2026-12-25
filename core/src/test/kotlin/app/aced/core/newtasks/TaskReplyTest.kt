@@ -90,6 +90,15 @@ class TaskReplyTest {
     }
 
     @Test
+    fun `a reply can never bring theory`() {
+        val theory = readSample("sample-theory.json").getValue("theory")
+        val reply = file.with("theory", theory)
+
+        assertContains(explain("$reply"), "both tasks and theory")
+        assertContains(explain("${readSample("sample-theory.json")}"), "There is no complete")
+    }
+
+    @Test
     fun `every task gets a new id from the app and is always generated`() {
         val changed = file.change("exercises", 0) {
             it.with("id", json("\"sample-02\"")).with("origin", json("\"book\"")).without("copied_from")

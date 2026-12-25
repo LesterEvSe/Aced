@@ -9,7 +9,9 @@ import app.aced.core.content.TextGap
 import app.aced.core.content.asObject
 import app.aced.core.content.parseJson
 import app.aced.core.content.readSections
+import app.aced.core.content.readTopicParts
 import app.aced.core.format.findFormat
+import app.aced.core.learning.ALL_READ
 import app.aced.core.learning.Dispute
 import app.aced.core.practice.PracticeMode
 import java.time.DateTimeException
@@ -36,6 +38,8 @@ internal class RowRules(private val modules: ExamModules) {
             "disputes" -> checkDispute(row)
             "hidden_tasks" -> checkAtLeast(row, "time", 0)
             "daily_goals" -> checkGoal(row)
+            "reading" -> checkPercent(row)
+            "mixed_sets" -> checkAtLeast(row, "time", 0)
         }
     }
 
@@ -56,12 +60,20 @@ internal class RowRules(private val modules: ExamModules) {
         val sections = readJson(row, "sections") as? JsonArray
             ?: throw BadContentException("\"sections\" is not a list")
 
-        readSections(sections)
+        val topic = row.text("topic")
+        readTopicParts(topic, name = topic, readSections(sections), readParts(row))
     }
 
     private fun findModule(id: String): ExamModule = foundModules.getOrPut(id) {
         modules.find(id) ?: throw BadContentException("The exam \"$id\" is unknown")
     }
+}
+
+/** Null if the page has no parts, as in every backup of version 1. */
+private fun readParts(row: BackupRow): JsonArray? {
+    if (!row.has("parts") || row.valueOf("parts") == null) return null
+
+    return readJson(row, "parts") as? JsonArray ?: throw BadContentException("\"parts\" is not a list")
 }
 
 private fun readTask(row: BackupRow) = Task(
@@ -132,6 +144,14 @@ private fun checkDispute(row: BackupRow) {
 private fun checkGoal(row: BackupRow) {
     checkDate(row, "from_date")
     checkAtLeast(row, "goal", 1)
+}
+
+private fun checkPercent(row: BackupRow) {
+    checkAtLeast(row, "percent", 0)
+
+    if (row.number("percent") > ALL_READ) {
+        throw BadContentException("\"percent\" must be at most $ALL_READ")
+    }
 }
 
 private fun checkAtLeast(row: BackupRow, column: String, lowest: Long) {

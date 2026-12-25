@@ -29,7 +29,7 @@ interface TaskDao {
     suspend fun find(id: String): TaskRow?
 
     /** Only what the choice of tasks needs, because there can be thousands of tasks. */
-    @Query("SELECT id, module, topic, type FROM tasks WHERE module = :module ORDER BY id")
+    @Query("SELECT id, module, topic, type, source FROM tasks WHERE module = :module ORDER BY id")
     suspend fun readInfos(module: String): List<TaskInfo>
 
     /** Without the tasks of a longer text, because their prompt is only a hint. */
@@ -44,6 +44,9 @@ interface TheoryDao {
 
     @Query("SELECT * FROM theory WHERE module = :module AND topic = :topic")
     suspend fun find(module: String, topic: String): TheoryRow?
+
+    @Query("SELECT * FROM theory WHERE module = :module")
+    suspend fun readAll(module: String): List<TheoryRow>
 }
 
 /** Has no functions to change or delete an attempt, on purpose. Only [BackupStore] replaces the whole log. */

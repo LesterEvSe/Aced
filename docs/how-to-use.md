@@ -10,12 +10,12 @@ Aced helps you prepare for an English exam: you read a rule, practise it, and se
 
 ## Load files
 
-Aced reads theory and tasks from JSON files.
+Aced reads theory and tasks from JSON files. One file can have only tasks, only theory, or both.
 
 1. Copy the files to your phone, for example into the folder **Download**.
 2. In Aced open **Settings**, press **Import a file** and choose a file.
 3. Read the result: new tasks, updated tasks, theory pages, and **Not imported** if something was wrong.
-4. Do the same with the next file. You choose one file at a time.
+4. If you have more files, do the same with the next one. You choose one file at a time.
 
 You can also press **Share** or **Open with** in a file manager and choose Aced.
 
@@ -31,8 +31,8 @@ You can also press **Share** or **Open with** in a file manager and choose Aced.
 |---|---|
 | The file is not valid JSON | A comma, a quotation mark or a bracket is missing, or the file was not copied completely. Copy it again, or check it in an editor |
 | "schema" is not 1 | The file is not made for Aced, or `"schema": 1` is missing |
-| The file has neither tasks nor theory | It needs the list `exercises` or the list `theory` |
-| The file has both tasks and theory | Make two files |
+| The file has neither tasks nor theory | It needs the list `exercises`, the list `theory`, or both |
+| The reply has both tasks and theory | A model may only make tasks. Ask it to send the tasks without theory |
 | The exam is unknown | `module` must be `b2-first` |
 | The file is not UTF-8 text | Save it again with the encoding UTF-8 |
 | The file is too big | The limit is 20 MB. Make smaller files |

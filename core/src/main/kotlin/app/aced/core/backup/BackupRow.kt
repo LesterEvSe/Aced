@@ -16,6 +16,9 @@ class BackupRow(val table: BackupTable, val values: List<Any?>) {
 
     fun valueOf(column: String): Any? = values[table.columns.indexOfFirst { it.name == column }]
 
+    /** False for a column that came after the version of the file. */
+    internal fun has(column: String): Boolean = table.columns.any { it.name == column }
+
     internal fun text(column: String): String = valueOf(column) as String
 
     internal fun number(column: String): Long = valueOf(column) as Long

@@ -9,6 +9,9 @@ import kotlinx.serialization.json.JsonElement
 
 private const val SCHEMA = 1
 
+internal const val TASKS = "exercises"
+internal const val THEORY = "theory"
+
 /** What can be imported from a file, and what cannot. */
 data class FileContent(
     val tasks: List<Task> = emptyList(),
@@ -16,17 +19,13 @@ data class FileContent(
     val rejected: List<Rejected> = emptyList(),
 )
 
-/** Reads a file with tasks or theory. It recognises them by the content, not by the name. */
+/** Reads a file with tasks, theory or both. It recognises them by the content, not by the name. */
 class ContentReader(private val modules: ExamModules) {
     /** Throws [BadContentException] if nothing of the file can be used. */
     fun read(bytes: ByteArray): FileContent {
         val file = readFile(bytes)
-        val hasTasks = file.has("exercises")
-        val hasTheory = file.has("theory")
-
-        if (hasTasks && hasTheory) {
-            throw BadContentException("The file has both tasks and theory")
-        }
+        val hasTasks = file.has(TASKS)
+        val hasTheory = file.has(THEORY)
 
         if (!hasTasks && !hasTheory) {
             throw BadContentException("The file has neither tasks nor theory")
@@ -35,8 +34,31 @@ class ContentReader(private val modules: ExamModules) {
         val moduleId = file.id("module")
         val module = modules.find(moduleId) ?: throw BadContentException("The exam \"$moduleId\" is unknown")
 
-        return if (hasTasks) readTasks(file, module) else readTheory(file, module)
+        return when {
+            hasTasks && hasTheory -> readBoth(file, module)
+            hasTasks -> readTasks(file, module)
+            else -> readTheory(file, module)
+        }
     }
+
+    /** If one side is wrong as a whole, for example not a list, the other one can still be used. */
+    private fun readBoth(file: JsonFields, module: ExamModule): FileContent {
+        val theory = readSide(THEORY) { readTheory(file, module) }
+        val tasks = readSide(TASKS) { readTasks(file, module) }
+
+        return FileContent(
+            tasks = tasks.tasks,
+            pages = theory.pages,
+            rejected = theory.rejected + tasks.rejected,
+        )
+    }
+
+    private fun readSide(name: String, read: () -> FileContent): FileContent =
+        try {
+            read()
+        } catch (error: BadContentException) {
+            FileContent(rejected = listOf(Rejected(name, error.reason)))
+        }
 }
 
 /** The outer object of any file of Aced. */

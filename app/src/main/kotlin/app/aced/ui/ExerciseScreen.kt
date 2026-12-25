@@ -81,6 +81,7 @@ fun ExerciseScreen(
         when (val state = ui.state) {
             PracticeState.Starting -> Starting(ui.isFailed, model, navigator)
             PracticeState.NoTasks -> NoTasks(screen.request, parts, navigator, onRetry = model::startSet)
+            is PracticeState.Reading -> ReadPart(state, model, navigator)
             is PracticeState.Asking -> {
                 // A new task starts at the top and with a new field.
                 key(state.progress) { Asking(state, screen.request, ui.isFailed, model, navigator) }
@@ -97,6 +98,24 @@ private fun ColumnScope.Starting(isFailed: Boolean, model: PracticeViewModel, na
 
     if (isFailed) {
         Box(Modifier.padding(Sizes.margin)) { DatabaseProblem(onRetry = model::startSet) }
+    }
+}
+
+/** Only the name of the part. The theory itself comes with the screens of step 9b, part C. */
+@Composable
+private fun ColumnScope.ReadPart(state: PracticeState.Reading, model: PracticeViewModel, navigator: Navigator) {
+    CloseBar(navigator)
+
+    ScrollingPart {
+        Heading(state.part.title, style = Type.screenTitle)
+    }
+
+    Footer {
+        if (state.nextStep == null) {
+            MainButton(stringResource(R.string.finish), onClick = navigator::back)
+        } else {
+            MainButton(stringResource(R.string.next_set), onClick = model::startSet)
+        }
     }
 }
 
@@ -247,6 +266,7 @@ private fun ShortSetNote(progress: Progress, request: PracticeRequest) {
     val asked = when (request) {
         is PracticeRequest.Daily -> request.size
         is PracticeRequest.OneTopic -> SERIES_SIZE
+        PracticeRequest.Learning -> return
     }
 
     if (progress.number == 1 && progress.all < asked) {

@@ -36,7 +36,7 @@ class TaskPoolTest {
 
     @Test
     fun `tasks of another exam are left out`() {
-        val other = TaskInfo("other-1", "other", "a", "gap")
+        val other = TaskInfo("other-1", "other", "a", "gap", "book:1")
 
         assertEquals(tasks("a", 2), pool(topics, tasks("a", 2) + other).tasks)
     }

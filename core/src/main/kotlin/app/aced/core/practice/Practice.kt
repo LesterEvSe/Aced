@@ -3,34 +3,35 @@ package app.aced.core.practice
 import app.aced.core.content.Task
 import app.aced.core.format.TaskFormat
 import app.aced.core.format.findFormat
-import app.aced.core.learning.Series
-import app.aced.core.learning.TaskInfo
-import app.aced.core.learning.TaskPool
-import app.aced.core.learning.chooseDailySet
 import java.time.ZonedDateTime
 import kotlin.random.Random
 import kotlin.time.TimeSource
 
 /**
- * A running daily session or series. After every call the screen shows [state].
+ * A running learning session, daily session or series. After every call the screen shows [state].
  *
  * If the store fails, a function throws and [state] stays the same, so the user can press again.
  * A call that does not fit [state], or that comes while another one is working, does nothing.
  * So a button that is pressed twice is safe. All calls must come from one thread.
  */
 class Practice(
-    private val request: PracticeRequest,
+    request: PracticeRequest,
     private val store: PracticeStore,
     private val now: () -> ZonedDateTime,
     timeSource: TimeSource,
-    private val random: Random,
+    random: Random,
 ) {
     var state: PracticeState = PracticeState.Starting
         private set
 
     private var tasks: List<Task> = emptyList()
     private var results: List<AnswerResult> = emptyList()
-    private var series = (request as? PracticeRequest.OneTopic)?.let { Series(it.topic, it.type) }
+
+    private val sets: PracticeSets = when (request) {
+        is PracticeRequest.Daily -> DailySets(request, store, now, random)
+        is PracticeRequest.OneTopic -> SeriesSets(request, store, random)
+        PracticeRequest.Learning -> SessionSets(store, now, random)
+    }
 
     private val time = VisibleTime(timeSource)
     private var isWorking = false
@@ -41,23 +42,25 @@ class Practice(
     /** The app is not on the screen any more. */
     fun onHide() = time.hide()
 
-    /** Starts the first set, or the next one after [PracticeState.SetDone]. */
+    /** Starts the first set or step, or the next one after [PracticeState.SetDone] or [PracticeState.Reading]. */
     suspend fun startSet() = once {
         val canStart = when (val current = state) {
             PracticeState.Starting, PracticeState.NoTasks -> true
             is PracticeState.SetDone -> current.hasNextSet
+            is PracticeState.Reading -> current.nextStep != null
             is PracticeState.Asking, is PracticeState.Answered -> false
         }
 
         if (!canStart) return@once
 
-        tasks = chooseTasks()
-        results = emptyList()
-
-        if (tasks.isEmpty()) {
-            state = PracticeState.NoTasks
-        } else {
-            ask()
+        when (val turn = sets.next()) {
+            Turn.Nothing -> state = PracticeState.NoTasks
+            is Turn.Read -> state = turn.state
+            is Turn.Solve -> {
+                tasks = turn.tasks
+                results = emptyList()
+                ask()
+            }
         }
     }
 
@@ -72,7 +75,7 @@ class Practice(
         val attempt = NewAttempt(
             time = now(),
             task = task,
-            mode = if (series == null) PracticeMode.DAILY else PracticeMode.SERIES,
+            mode = sets.mode,
             answer = text,
             correct = isCorrect,
             seconds = time.seconds(),
@@ -96,14 +99,33 @@ class Practice(
         results += result
     }
 
-    /** "My answer is also correct". */
+    /** "My answer is also correct", right after the answer. */
     suspend fun dispute() = once {
         val result = (state as? PracticeState.Answered)?.result ?: return@once
 
         if (!result.canDispute) return@once
 
         store.dispute(result.attemptId)
-        change(result.copy(canDispute = false, isDisputed = true))
+        change(result.markDisputed())
+    }
+
+    /**
+     * "My answer is also correct" for one of the mistakes in [PracticeState.SetDone].
+     * The answer leaves the score, and the end of the set is calculated again without it.
+     */
+    suspend fun dispute(attemptId: Long) = once {
+        if (state !is PracticeState.SetDone) return@once
+
+        val mistake = results.find { it.attemptId == attemptId } ?: return@once
+
+        if (!mistake.canDispute) return@once
+
+        store.dispute(attemptId)
+
+        val changed = results.map { if (it.attemptId == attemptId) it.markDisputed() else it }
+
+        finishSet(changed)
+        results = changed
     }
 
     /** "This exercise is broken". */
@@ -123,24 +145,7 @@ class Practice(
         if (results.size < tasks.size) {
             ask()
         } else {
-            finishSet()
-        }
-    }
-
-    private suspend fun chooseTasks(): List<Task> {
-        val pool = store.readPool()
-        val chosen = chooseSet(pool).map { it.id }
-        val found = store.readTasks(chosen).associateBy { it.id }
-
-        return chosen.mapNotNull { found[it] }
-    }
-
-    private suspend fun chooseSet(pool: TaskPool): List<TaskInfo> = when (request) {
-        is PracticeRequest.OneTopic -> checkNotNull(series).chooseSet(pool, random)
-        is PracticeRequest.Daily -> {
-            val today = now().toLocalDate()
-
-            chooseDailySet(request.size, store.readOpenTopics(), pool, today, random)
+            finishSet(results)
         }
     }
 
@@ -157,29 +162,24 @@ class Practice(
         state = PracticeState.Answered(result, Progress(results.size, tasks.size))
     }
 
-    private suspend fun finishSet() {
-        val after = series?.let { finishSeriesSet(it) }
-        val counted = results.filterNot { it.isHidden }
-        val mistakes = counted.filterNot { it.isCorrect }
-        val isEndless = request is PracticeRequest.Daily && request.isEndless
+    private suspend fun finishSet(results: List<AnswerResult>) {
+        val end = sets.finish(tasks, results)
+        val visible = results.filterNot { it.isHidden }
+        val counted = visible.filterNot { it.isDisputed }
 
-        series = after
         state = PracticeState.SetDone(
-            correct = counted.size - mistakes.size,
+            correct = counted.count { it.isCorrect },
             all = counted.size,
-            mistakes = mistakes,
-            hasNextSet = if (after == null) isEndless else !after.isComplete,
-            isSeriesComplete = after?.isComplete ?: false,
-            offersTheory = after?.offersTheory ?: false,
+            mistakes = visible.filterNot { it.isCorrect },
+            hasNextSet = end.hasNextSet,
+            isSeriesComplete = end.isSeriesComplete,
+            offersTheory = end.offersTheory,
+            step = end.step,
+            nextStep = end.nextStep,
         )
     }
 
-    private suspend fun finishSeriesSet(before: Series): Series {
-        val set = tasks.map { TaskInfo(it.id, it.module, it.topic, it.type) }
-        val answers = results.map { it.attemptId }.toSet()
-
-        return before.afterSet(set, answers, store.readPool())
-    }
+    private fun AnswerResult.markDisputed() = copy(canDispute = false, isDisputed = true)
 
     private fun formatOf(task: Task): TaskFormat = checkNotNull(findFormat(task.type))
 

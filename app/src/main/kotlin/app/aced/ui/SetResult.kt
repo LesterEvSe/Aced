@@ -58,10 +58,10 @@ fun ColumnScope.SetResult(
 
 @Composable
 private fun Score(state: PracticeState.SetDone) {
-    if (state.all == 0) {
-        Text(stringResource(R.string.all_hidden))
-    } else {
-        Text(stringResource(R.string.score, state.correct, state.all), style = Type.pageTitle)
+    // If all answers are disputed, there is no score, and the list below says why.
+    when {
+        state.all > 0 -> Text(stringResource(R.string.score, state.correct, state.all), style = Type.pageTitle)
+        state.mistakes.isEmpty() -> Text(stringResource(R.string.all_hidden))
     }
 
     if (state.isSeriesComplete) {

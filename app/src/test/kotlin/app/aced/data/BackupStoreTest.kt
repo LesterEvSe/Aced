@@ -1,7 +1,6 @@
 package app.aced.data
 
 import android.content.Context
-import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.aced.core.backup.BackupHeader
 import app.aced.core.content.BadContentException
@@ -134,7 +133,7 @@ class BackupStoreTest {
             "without the end" to text.trimEnd().dropLast(1),
             "without the last row" to text.lines().dropLast(3).joinToString("\n") { it.removeSuffix(",") + "," } + "{}]",
             "another file" to readSample().decodeToString(),
-            "newer" to text.replaceFirst("\"version\":1", "\"version\":2"),
+            "newer" to text.replaceFirst("\"version\":2", "\"version\":3"),
             "unknown task" to text.replace("\"task_id\":\"task-7\"", "\"task_id\":\"task-x\""),
             "goal of 0" to text.replace("\"goal\":6", "\"goal\":0"),
             "missing field" to text.replaceFirst("\"seconds\":", "\"second\":"),
@@ -148,6 +147,29 @@ class BackupStoreTest {
             assertFailsWith<BadContentException>(name) { new.backups.restore(open, checked) }
             assertEquals(before, new.database.readEverything(), name)
         }
+    }
+
+    @Test
+    fun `an old backup without parts gives the same answers and a usable start`() = runBlocking<Unit> {
+        val file = checkNotNull(BackupStoreTest::class.java.getResource("/backup-version-1.json")).readBytes()
+        new.fill(seed = 2)
+
+        new.restore(file)
+        assertEquals(60, new.database.attempts().count())
+        assertEquals(24, new.database.tasks().count())
+
+        val overview = new.learning.readOverview()
+        assertEquals(setOf("verb-patterns", "prep-ing"), new.learning.readOpenTopics())
+
+        // Nothing is read or finished, and every page is one part.
+        assertEquals(emptyMap(), new.learning.readProgress().readPercents)
+        assertEquals(emptySet(), new.learning.readProgress().finishedTopics)
+        assertEquals(setOf(1), overview.topics.map { it.parts.size }.toSet())
+        assertEquals("verb-patterns", overview.nextSession.topic?.id)
+
+        // Saved again, it is a file of the new version.
+        old.restore(new.save())
+        assertEquals(new.database.readEverything(), old.database.readEverything())
     }
 
     @Test
@@ -290,7 +312,7 @@ class BackupStoreTest {
 
     /** One installed app with its own database file. */
     private inner class Phone(name: String) {
-        val database = Room.databaseBuilder(context, AcedDatabase::class.java, name).build()
+        val database = AcedDatabase.open(context, name)
         private val importer = Importer(ContentReader(modules), database)
         private val bank = BankLoader({ bankFiles }, importer, database)
         val learning = LearningStore(database, module, bank::load) { now }

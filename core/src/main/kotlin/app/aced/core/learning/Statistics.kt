@@ -96,7 +96,7 @@ private fun readTopicChanges(pool: TaskPool, today: LocalDate): List<TopicChange
 
     val changes = pool.module.topics.filter { it.id in started }.map { topic ->
         val history = pool.historyOf(topic.id)
-        val historyBefore = earlier[topic.id] ?: TopicHistory(rated = emptyList(), lastCorrect = null)
+        val historyBefore = earlier[topic.id] ?: TopicHistory.EMPTY
 
         TopicChange(
             topic = topic,

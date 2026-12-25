@@ -23,11 +23,20 @@ class NavigatorTest {
             Screen.Exercise(5, PracticeRequest.Daily(10, isEndless = true)),
             Screen.Exercise(6, PracticeRequest.OneTopic("prep-ing")),
             Screen.Exercise(7, PracticeRequest.OneTopic("prep-ing", "kwt")),
+            Screen.Exercise(8, PracticeRequest.OneTopic("prep-ing", parts = setOf("murphy5:60A", "book:p34#2"))),
+            Screen.Exercise(9, PracticeRequest.Learning),
         )
 
         for (screen in screens) {
             assertEquals(screen, readScreen(screen.toText()))
         }
+    }
+
+    @Test
+    fun `a series saved by an older app is still a series of the whole topic`() {
+        val expected = Screen.Exercise(6, PracticeRequest.OneTopic("prep-ing", "kwt"))
+
+        assertEquals(expected, readScreen("exercise|6|topic|prep-ing|kwt"))
     }
 
     @Test

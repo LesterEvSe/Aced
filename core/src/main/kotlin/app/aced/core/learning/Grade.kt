@@ -16,9 +16,10 @@ enum class Letter(val text: String, val fromPercent: Int) {
     F("F", 0),
 }
 
-/** What the app shows for a topic. */
+/** What the app shows for a topic, and also as the result of a part. */
 sealed interface TopicGrade {
-    data class NotEnoughAnswers(val answers: Int) : TopicGrade
+    /** For example "31 of 50 answers". */
+    data class NotEnoughAnswers(val answers: Int, val needed: Int = ANSWERS_FOR_GRADE) : TopicGrade
 
     /** There is a grade, but the user has not practised for too long. */
     data object Fading : TopicGrade
@@ -28,16 +29,20 @@ sealed interface TopicGrade {
     }
 }
 
-fun gradeTopic(history: TopicHistory, today: LocalDate): TopicGrade {
-    if (history.rated.size < ANSWERS_FOR_GRADE) {
-        return TopicGrade.NotEnoughAnswers(history.rated.size)
+fun gradeTopic(history: TopicHistory, today: LocalDate): TopicGrade =
+    gradeLast(ANSWERS_FOR_GRADE, history, today)
+
+/** The grade from the last rated attempts. There must be [count] of them. */
+internal fun gradeLast(count: Int, history: TopicHistory, today: LocalDate): TopicGrade {
+    if (count == 0 || history.rated.size < count) {
+        return TopicGrade.NotEnoughAnswers(history.rated.size, needed = count)
     }
 
     if (isFading(history, today)) {
         return TopicGrade.Fading
     }
 
-    val latest = history.rated.takeLast(ANSWERS_FOR_GRADE)
+    val latest = history.rated.takeLast(count)
     val percent = percent(latest.count { it }, latest.size)
     val letter = Letter.entries.first { percent >= it.fromPercent }
 

@@ -4,6 +4,9 @@ import app.aced.core.practice.PracticeRequest
 
 private const val SEPARATOR = "|"
 
+// A source like "murphy5:53A#2" never has a comma.
+private const val PART_SEPARATOR = ","
+
 /** The screens of the app. Each one can be written as text, to survive the end of the process. */
 sealed interface Screen {
     data object Today : Screen
@@ -62,14 +65,19 @@ fun readScreen(text: String): Screen? {
 
 private fun PracticeRequest.toText(): String = when (this) {
     is PracticeRequest.Daily -> join("daily", size.toString(), isEndless.toString())
-    is PracticeRequest.OneTopic -> join("topic", topic, type.orEmpty())
+    is PracticeRequest.OneTopic -> join("topic", topic, type.orEmpty(), parts.joinToString(PART_SEPARATOR))
+    PracticeRequest.Learning -> "learning"
 }
 
-private fun readRequest(parts: List<String>): PracticeRequest =
-    if (parts[0] == "daily") {
-        PracticeRequest.Daily(parts[1].toInt(), parts[2].toBoolean())
-    } else {
-        PracticeRequest.OneTopic(parts[1], parts[2].ifEmpty { null })
-    }
+private fun readRequest(parts: List<String>): PracticeRequest = when (parts[0]) {
+    "daily" -> PracticeRequest.Daily(parts[1].toInt(), parts[2].toBoolean())
+    "learning" -> PracticeRequest.Learning
+    else -> PracticeRequest.OneTopic(
+        topic = parts[1],
+        type = parts[2].ifEmpty { null },
+        // The text of an older app has no parts of a topic.
+        parts = parts.getOrElse(3) { "" }.split(PART_SEPARATOR).filter { it.isNotEmpty() }.toSet(),
+    )
+}
 
 private fun join(vararg parts: String): String = parts.joinToString(SEPARATOR)

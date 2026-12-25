@@ -4,11 +4,15 @@ import androidx.room.withTransaction
 import app.aced.core.content.ExamModule
 import app.aced.core.content.Task
 import app.aced.core.content.findPlace
+import app.aced.core.content.partWithoutTheory
 import app.aced.core.format.findFormat
 import app.aced.core.format.withUserAnswers
+import app.aced.core.learning.ALL_READ
 import app.aced.core.learning.DailyGoals
 import app.aced.core.learning.Dispute
+import app.aced.core.learning.LearningProgress
 import app.aced.core.learning.Overview
+import app.aced.core.learning.PartKey
 import app.aced.core.learning.Statistics
 import app.aced.core.learning.TaskPool
 import app.aced.core.learning.readOverview
@@ -19,6 +23,9 @@ import java.time.LocalDate
 import java.time.ZonedDateTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+
+private const val EXPLAINED_TYPES = "explained_types"
+private const val SEPARATOR = ","
 
 /**
  * Everything that the screens read and change, except the import and a running practice.
@@ -32,15 +39,17 @@ class LearningStore(
     private val now: () -> ZonedDateTime,
 ) : PracticeStore {
     private val decisions = database.decisions()
+    private val progress = database.progress()
+    private val partsCache = PartsCache(module)
 
-    /** For Today and Topics. It is true only for today, so read it again when the app is shown. */
+    /** For Today, Topics and the parts of a topic. It is true only for today, so read it again when the app is shown. */
     suspend fun readOverview(): Overview {
         val pool = readPool()
-        val openTopics = readOpenTopics()
+        val progress = readProgress()
         val goals = readGoals()
         val today = now().toLocalDate()
 
-        return withContext(Dispatchers.Default) { readOverview(pool, openTopics, goals, today) }
+        return withContext(Dispatchers.Default) { readOverview(pool, progress, goals, today) }
     }
 
     /** Like the overview, true only for today. */
@@ -59,8 +68,32 @@ class LearningStore(
         return TopicTheory(
             topic = topic,
             sections = page?.readSections().orEmpty(),
+            parts = page?.readParts(topic.name) ?: listOf(partWithoutTheory(topic)),
             places = topic.sources.map(module::findPlace),
         )
+    }
+
+    /**
+     * How much of a part the user has read, from 0 to 100. A smaller number than the saved one changes
+     * nothing. With 100 the part counts as started.
+     */
+    suspend fun saveReading(topicId: String, partId: String, percent: Int) {
+        require(percent in 0..ALL_READ) { "The percentage must be from 0 to $ALL_READ" }
+
+        progress.saveReading(ReadingRow(module.id, topicId, partId, percent))
+    }
+
+    /** The formats that were explained to the user already, for example "kwt". */
+    suspend fun readExplainedTypes(): Set<String> {
+        val saved = decisions.readSetting(EXPLAINED_TYPES).orEmpty()
+
+        return saved.split(SEPARATOR).filter { it.isNotEmpty() }.toSet()
+    }
+
+    suspend fun saveExplainedType(type: String) = database.withTransaction {
+        val types = readExplainedTypes() + type
+
+        decisions.saveSetting(SettingRow(EXPLAINED_TYPES, types.joinToString(SEPARATOR)))
     }
 
     suspend fun setTopicOpen(topicId: String, isOpen: Boolean) = database.withTransaction {
@@ -111,21 +144,37 @@ class LearningStore(
         val rows = database.attempts().readAll()
         val disputes = decisions.readDisputes().associate { it.attemptId to it.state }
         val hidden = decisions.readHiddenTasks().map { it.taskId }.toSet()
+        val theory = database.theory().readAll(module.id)
 
         // A long log is also turned into attempts outside the main thread.
         return withContext(Dispatchers.Default) {
             val log = rows.map { it.toAttempt() }
 
-            TaskPool(module, tasks, log, disputes, hidden)
+            TaskPool(module, tasks, log, disputes, hidden, partsCache.readParts(theory))
         }
     }
 
-    override suspend fun readOpenTopics(): Set<String> = database.withTransaction {
+    suspend fun readOpenTopics(): Set<String> = database.withTransaction {
         openTopicsAtFirstStart()
 
         val open = decisions.readSwitches(module.id).filter { it.isOpen }
         open.map { it.topic }.toSet()
     }
+
+    override suspend fun readProgress(): LearningProgress = database.withTransaction {
+        val reading = progress.readReading(module.id)
+
+        LearningProgress(
+            openTopics = readOpenTopics(),
+            readPercents = reading.associate { PartKey(it.topic, it.part) to it.percent },
+            finishedTopics = progress.readFinishedTopics(module.id).toSet(),
+        )
+    }
+
+    override suspend fun openTopic(topicId: String) = setTopicOpen(topicId, isOpen = true)
+
+    override suspend fun finishTopic(topicId: String) =
+        progress.addMixedSet(MixedSetRow(module.id, topicId, currentMillis()))
 
     override suspend fun readTasks(ids: List<String>): List<Task> = database.withTransaction {
         val accepted = decisions.readAcceptedAnswers(ids).groupBy({ it.taskId }, { it.answer })

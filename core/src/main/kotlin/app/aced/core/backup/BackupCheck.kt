@@ -4,11 +4,11 @@ import app.aced.core.content.BadContentException
 import app.aced.core.content.ExamModules
 
 /** Checks the rows of one backup, on their own and together. */
-internal class BackupCheck(modules: ExamModules) {
+internal class BackupCheck(tables: List<BackupTable>, modules: ExamModules) {
     private val rules = RowRules(modules)
 
-    private val keys = BACKUP_TABLES.associate { it.name to HashSet<List<Any?>>() }
-    private val pointers = findPointers()
+    private val keys = tables.associate { it.name to HashSet<List<Any?>>() }
+    private val pointers = findPointers(tables)
 
     /** The rows until now. */
     var count = 0
@@ -60,10 +60,10 @@ private class Pointer(val table: BackupTable, val column: String, val target: St
     val values = HashSet<Any?>()
 }
 
-private fun findPointers(): List<Pointer> {
+private fun findPointers(tables: List<BackupTable>): List<Pointer> {
     val pointers = mutableListOf<Pointer>()
 
-    for (table in BACKUP_TABLES) {
+    for (table in tables) {
         for (column in table.columns) {
             val target = column.pointsTo ?: continue
             pointers += Pointer(table, column.name, target)

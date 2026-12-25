@@ -18,6 +18,7 @@ private const val PART_CHARS = 16 * 1024
 
 /**
  * Reads and checks a backup row by row. [open] is called twice, because the text is checked first.
+ * The rows of an older backup have only the columns that existed then.
  *
  * A mistake can be in the last line. So [onRow] may get good rows before this function throws
  * [BadContentException], and the caller must be able to undo everything.
@@ -45,11 +46,12 @@ private fun checkText(input: InputStream) {
 private fun readParts(input: InputStream, modules: ExamModules, onRow: (BackupRow) -> Unit): BackupHeader {
     val parts = FileParts(input)
     val header = readHeader(parts.next() ?: throw notABackup())
-    val check = BackupCheck(modules)
+    val tables = tablesOf(header.version)
+    val check = BackupCheck(tables, modules)
 
     while (true) {
         val part = parts.next() ?: break
-        val row = readRow(part, check.count + 1)
+        val row = readRow(part, tables, check.count + 1)
 
         check.add(row)
         onRow(row)
@@ -60,9 +62,9 @@ private fun readParts(input: InputStream, modules: ExamModules, onRow: (BackupRo
     return header
 }
 
-private fun readRow(part: JsonElement, number: Int): BackupRow {
+private fun readRow(part: JsonElement, tables: List<BackupTable>, number: Int): BackupRow {
     val name = findId(part, TABLE)
-    val table = BACKUP_TABLES.find { it.name == name }
+    val table = tables.find { it.name == name }
 
     if (table == null || part !is JsonObject) {
         throw BadContentException("Row $number belongs to no known table")

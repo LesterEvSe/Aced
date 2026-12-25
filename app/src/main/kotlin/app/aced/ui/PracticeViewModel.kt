@@ -71,6 +71,9 @@ class PracticeViewModel(private val newPractice: (PracticeRequest) -> Practice) 
 
     fun dispute() = call { dispute() }
 
+    /** For one of the mistakes in the result of a set. */
+    fun dispute(attemptId: Long) = call { dispute(attemptId) }
+
     fun hideTask() = call { hideTask() }
 
     private fun call(action: suspend Practice.() -> Unit) {

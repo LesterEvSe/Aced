@@ -48,7 +48,7 @@ class OverviewTest {
             attempt(2, correct = true, TODAY, "a-1").copy(topic = "a"),
         )
         val pool = pool(topics, tasks("a", 1), log, hiddenTasks = setOf("a-1"))
-        val overview = readOverview(pool, setOf("a"), DailyGoals(mapOf(TODAY.minusDays(1) to 1)), TODAY)
+        val overview = readOverview(pool, LearningProgress(setOf("a")), DailyGoals(mapOf(TODAY.minusDays(1) to 1)), TODAY)
 
         assertEquals(1, overview.answersToday)
         assertEquals(2, overview.streak)
@@ -66,5 +66,6 @@ class OverviewTest {
         assertEquals(31, status.copy(strength = 0.319).strengthPercent)
     }
 
-    private fun read(pool: TaskPool, open: Set<String>) = readOverview(pool, open, DailyGoals(), TODAY)
+    private fun read(pool: TaskPool, open: Set<String>) =
+        readOverview(pool, LearningProgress(open), DailyGoals(), TODAY)
 }

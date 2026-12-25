@@ -24,7 +24,7 @@ class SeriesTest {
 
     @Test
     fun `a series with the format kwt has only kwt tasks`() {
-        val kwt = (1..4).map { TaskInfo("kwt-$it", MODULE, "a", "kwt") }
+        val kwt = (1..4).map { TaskInfo("kwt-$it", MODULE, "a", "kwt", "book:1") }
         val pool = pool(topics, tasks("a", 20) + kwt)
 
         assertEquals(kwt.toSet(), series.copy(type = "kwt").chooseSet(pool, random).toSet())
@@ -95,15 +95,49 @@ class SeriesTest {
     }
 
     @Test
-    fun `a disputed answer is a mistake until it is accepted`() {
+    fun `a disputed answer is not a mistake, and only a rejected one comes again`() {
+        val set = tasks("a", 10)
+        val log = answers(set, wrong = setOf("a-1", "a-2"))
+
+        fun after(dispute: Dispute) = series.afterSet(set, log.ids(), pool(topics, set, log, mapOf(1L to dispute)))
+
+        assertEquals(setOf("a-2"), after(Dispute.OPEN).mistakes)
+        assertEquals(setOf("a-2"), after(Dispute.ACCEPTED).mistakes)
+        assertEquals(setOf("a-1", "a-2"), after(Dispute.REJECTED).mistakes)
+    }
+
+    @Test
+    fun `if all other answers are correct, a disputed one does not stop the series`() {
         val set = tasks("a", 10)
         val log = answers(set, wrong = setOf("a-1"))
+        val pool = pool(topics, set, log, mapOf(1L to Dispute.OPEN))
 
-        val open = pool(topics, set, log, mapOf(1L to Dispute.OPEN))
-        val accepted = pool(topics, set, log, mapOf(1L to Dispute.ACCEPTED))
+        assertTrue(series.afterSet(set, log.ids(), pool).isComplete)
+    }
 
-        assertEquals(setOf("a-1"), series.afterSet(set, log.ids(), open).mistakes)
-        assertTrue(series.afterSet(set, log.ids(), accepted).isComplete)
+    @Test
+    fun `a set with only disputed answers is neither complete nor failed`() {
+        val set = tasks("a", 1)
+        val log = answers(set, wrong = setOf("a-1"))
+        val pool = pool(topics, set, log, mapOf(1L to Dispute.OPEN))
+        val before = series.copy(mistakes = setOf("a-1", "a-7"), failedSets = 1)
+
+        assertEquals(series.copy(mistakes = setOf("a-7"), failedSets = 1), before.afterSet(set, log.ids(), pool))
+    }
+
+    @Test
+    fun `a series can have one part, several parts or the whole topic`() {
+        val parts = (1..3).map { part("a", it) }
+        val lost = TaskInfo("lost", MODULE, "a", "gap", source = "a:9")
+        val tasks = (1..3).flatMap { partTasks("a", it, count = 3) } + lost
+        val pool = pool(topics, tasks, parts = parts)
+
+        fun choose(vararg ids: String) = series.copy(parts = ids.toSet()).chooseSet(pool, random).toSet()
+
+        assertEquals(partTasks("a", 2, count = 3).toSet(), choose("a:2"))
+        assertEquals((partTasks("a", 1, count = 3) + partTasks("a", 3, count = 3)).toSet(), choose("a:1", "a:3"))
+        assertEquals(tasks.toSet(), choose())
+        assertEquals(emptySet(), choose("a:8"))
     }
 
     @Test

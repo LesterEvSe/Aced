@@ -38,11 +38,11 @@ In `core/src/main/kotlin/app/aced/core`:
 |---|---|---|
 | `content` | Reads the JSON files and checks them | [ContentReader](../core/src/main/kotlin/app/aced/core/content/ContentReader.kt) |
 | `format` | The formats of tasks (`choice`, `gap`, `kwt`), what a screen shows of a task, the comparison of answers and the counting of words | [TaskFormat](../core/src/main/kotlin/app/aced/core/format/TaskFormat.kt) |
-| `learning` | Calculates the strength and the grade of a topic from the log, and chooses the tasks to practise | [TaskPool](../core/src/main/kotlin/app/aced/core/learning/TaskPool.kt), [TopicHistory](../core/src/main/kotlin/app/aced/core/learning/TopicHistory.kt) |
+| `learning` | Calculates the strength, the grade and the parts of a topic from the log, plans the learning session and chooses the tasks | [TaskPool](../core/src/main/kotlin/app/aced/core/learning/TaskPool.kt), [PartStatus](../core/src/main/kotlin/app/aced/core/learning/PartStatus.kt), [LearningSession](../core/src/main/kotlin/app/aced/core/learning/LearningSession.kt) |
 | `backup` | The file with all data: which tables it has, writing, reading and checking it | [BackupTable](../core/src/main/kotlin/app/aced/core/backup/BackupTable.kt), [BackupReader](../core/src/main/kotlin/app/aced/core/backup/BackupReader.kt) |
 | `newtasks` | The two prompts for a language model, and reading its replies | [TaskPrompt](../core/src/main/kotlin/app/aced/core/newtasks/TaskPrompt.kt), [TaskReply](../core/src/main/kotlin/app/aced/core/newtasks/TaskReply.kt) |
 | `reminders` | The saved reminder times and the next moments for them | [NextReminders](../core/src/main/kotlin/app/aced/core/reminders/NextReminders.kt) |
-| `practice` | A running daily session or series: question, answer, result, next set | [Practice](../core/src/main/kotlin/app/aced/core/practice/Practice.kt) |
+| `practice` | A running learning session, daily session or series: question, answer, result, next set or step | [Practice](../core/src/main/kotlin/app/aced/core/practice/Practice.kt) |
 
 In `app/src/main/kotlin/app/aced`:
 
@@ -62,10 +62,11 @@ A screen talks only to three classes: `AppParts.learning` (a `LearningStore`), `
 
 | Screen | Reads | Changes |
 |---|---|---|
-| Today | `learning.readOverview()`: `answersToday`, `dailyGoal`, `streak`, `solvedThisWeek`, `weakestOpen` | `newPractice(Daily(10))`, `Daily(30)`, `Daily(10, isEndless = true)` for "No limit", `OneTopic(topicId)` for a series |
-| Topics | `learning.readOverview().topics`: `topic` with name and block, `grade`, `isFading`, `unseen`, `needsNewTasks`, `isOpen` | `learning.setTopicOpen(topicId, isOpen)` |
-| Theory | `learning.readPool().tasks` for the formats that the topic has, so that a series without tasks cannot be started. `learning.readTheory(topicId)`: `sections`, or `places` in the books if there are no sections. `learning.module.findPlace(section.source)` gives the book and the unit, `section.page` the page | `newPractice(OneTopic(topicId, type))`. `type` is null for "Any" or one of `learning.module.types` |
-| Exercise, Set result | `practice.state` | the functions of `Practice`, see below |
+| Today | `learning.readOverview()`: `answersToday`, `dailyGoal`, `streak`, `solvedThisWeek`, `weakestOpen`, `nextSession` with its `steps` and `part` | `newPractice(Learning)` for the main button, `newPractice(Daily(10))`, `Daily(30)`, `Daily(10, isEndless = true)` for "No limit", `OneTopic(topicId)` for a series |
+| Topics | `learning.readOverview().topics`: `topic` with name and block, `grade`, `isFading`, `unseen`, `needsNewTasks`, `isOpen`, `learnedParts` | `learning.setTopicOpen(topicId, isOpen)` |
+| Parts of a topic (planned, step 9b) | The `parts` of the topic in `readOverview().topics`: a `PartStatus` with `part` (title, `minutes`), `readPercent`, `result`, `isLearned`, `tasks`, `unseen` | `newPractice(OneTopic(topicId, type, parts = ids))` for one or more parts |
+| Theory | `learning.readPool().tasks` for the formats that the topic has, so that a series without tasks cannot be started. `learning.readTheory(topicId)`: `sections`, or `places` in the books if there are no sections. `parts`, where `part.findSections(sections)` gives the sections of one part. `learning.module.findPlace(section.source)` gives the book and the unit, `section.page` the page | `newPractice(OneTopic(topicId, type))`. `type` is null for "Any" or one of `learning.module.types`. `learning.saveReading(topicId, part.id, percent)`: a smaller percentage than the saved one changes nothing |
+| Exercise, Set result | `practice.state`, `learning.readExplainedTypes()` | the functions of `Practice`, see below. `learning.saveExplainedType(type)` |
 | Statistics | `learning.readStatistics()`: the streaks, the different tasks solved, `calendar` for 20 weeks, `topics` with strength now and 30 days ago, `formats` with first attempts | Nothing |
 | Settings | `learning.readDailyGoal()`, `readOpenDisputes()`, `readHiddenTasks()` | `setDailyGoal(goal)`, `acceptDispute(attemptId)`, `rejectDispute(attemptId)`, `showTask(taskId)` |
 | Settings, reminders | `reminders.read()`, `notification.isAllowed()` | `reminders.save(settings)` |
@@ -74,7 +75,7 @@ A screen talks only to three classes: `AppParts.learning` (a `LearningStore`), `
 
 **Read again.** `LearningStore` does not watch the database. A screen reads again every time it is shown, also after the app comes back from the background, because a new day may have started, and after every own change.
 
-**A grade** is a `TopicGrade`: `Graded` with letter and percent, `Fading`, or `NotEnoughAnswers` with the number for "31 of 50 answers". `isFading` can also be true without a grade. `solvedThisWeek` has the days from Monday to today, so days that have not come are missing in the list.
+**A grade** is a `TopicGrade`: `Graded` with letter and percent, `Fading`, or `NotEnoughAnswers` with `answers` and `needed` for "31 of 50 answers". The `result` of a part has the same type. `isFading` can also be true without a grade. `solvedThisWeek` has the days from Monday to today, so days that have not come are missing in the list.
 
 ### A running practice
 
@@ -84,15 +85,18 @@ After every call the screen shows `practice.state`:
 |---|---|---|
 | `Starting` | Nothing yet | `startSet()` |
 | `NoTasks` | A text: no open topic, or no tasks | `startSet()` to look again |
+| `Reading` | Only in a learning session: the theory of `part` | `startSet()` if `nextStep` is not null, otherwise the session ends here. Save the reading with `learning.saveReading` |
 | `Asking` | `question`, `progress` | `answer(text)` |
 | `Answered` | `result`, `progress` | `next()`. `dispute()` if `result.canDispute`. `hideTask()` if not `result.isHidden` |
-| `SetDone` | `correct` of `all`, `mistakes` with their rules. If `offersTheory`, the theory page before the next set | `startSet()` if `hasNextSet` |
+| `SetDone` | `correct` of `all`, `mistakes` with everything that the answer screen shows. If `offersTheory`, the theory page before the next set. In a learning session also `step`, which is done, and `nextStep` | `startSet()` if `hasNextSet`. `dispute(attemptId)` for a mistake with `canDispute` |
 
 - **A practice belongs in a view model**, so that it survives a rotation. Start every call in `viewModelScope`, on the main thread, and copy `practice.state` into a `MutableStateFlow` after it.
 - **A call throws if the database fails**, and the state stays the same. Catch it as `ImportViewModel` does, show a message, and let the user press again. Keep the typed text until the state is `Answered`.
 - **Time:** call `onShow()` when the app becomes visible and `onHide()` when it does not. Without `onShow()` every answer has 0 seconds.
 - **`Question` is everything that may be shown before the answer.** Do not add a topic, a rule or an id to it, and do not show the topic of a series on this screen.
 - **Parts of a prompt:** `Words` is normal text, `Gap` the highlighted place, `OtherGap(2)` is shown as `(2) ____`, `Mistake` are the marked words to replace. If `question.text` is not null, the gap is in the text, and `prompt` is a short hint.
+- **A disputed answer** leaves the score, so `all` gets smaller and can be 0, but it stays in `mistakes` with `isDisputed`. After `dispute(attemptId)` read the whole state again: a series can be complete now, and `hasNextSet` and `offersTheory` can change.
+- **A learning session** is one practice. The user can stop after any step by closing it, and there is no other way to skip one.
 - **After the answer** `result.correctAnswers.first()` belongs in the gap. "Open in the theory page" goes to the topic `result.topic`, to the section whose `source` is equal to `result.source`. If there is none, open the page from the start.
 - **Reason of a wrong answer:** `result.wrongReason`. `NO_MATCH` in a `choice` or `gap` needs no text.
 
@@ -111,7 +115,7 @@ After every call the screen shows `practice.state`:
 
 1. `SettingsScreen` opens the system file picker, or another app sends a file. `ImportViewModel` gets it, and `ImportScreen` shows the result.
 2. `PickedFiles` reads it, up to 20 MB.
-3. `ContentReader` checks the outer object and sees by its fields if it has tasks (`exercises`) or theory (`theory`).
+3. `ContentReader` checks the outer object and sees by its fields if it has tasks (`exercises`), theory (`theory`) or both. If a file has both and one side is wrong as a whole, for example not a list, this side is one `Rejected` and the other one is used.
 4. `readTasks` or `readTheory` reads every item on its own (`readEach`). A bad one becomes `Rejected` with its id and the reason, the others go on. For a task, `TaskReader` checks the common fields, then its `TaskFormat` checks the rest.
 5. `Importer` saves everything in one transaction and counts new and updated tasks.
 
@@ -121,7 +125,7 @@ If the whole file is unusable, `ContentReader` throws `BadContentException` and 
 
 1. `chooseTopics` gives the topics for "Auto". `prepare` puts the theory of the chosen topics into a `TaskOrder` and names the topics without theory. If none has theory, there is no order and no prompt.
 2. `writePrompt` writes prompt 1. The rules and the example of every format come from `TaskFormat.guide`.
-3. `readReply` finds the JSON with `findJson`, gives every task a new id and lets `ContentReader` check it. A task also needs a topic, format and source of the order. Every good one is a `PastedTask` with a number, and `isRepeated` if its sentence exists.
+3. `readReply` finds the JSON with `findJson`, refuses a reply that has theory too, gives every task a new id and lets `ContentReader` check it. A task also needs a topic, format and source of the order. Every good one is a `PastedTask` with a number, and `isRepeated` if its sentence exists.
 4. `writeCheckPrompt` writes prompt 2 with numbers and without answers. `readCheck` gives a `TaskCheck` for every task. `isMarked` means a different answer, a doubt or no answer.
 5. `add` saves the tasks that the user left. It looks for repeated sentences again.
 
@@ -132,7 +136,8 @@ The phone may close the app while the user is in the chat. So [NewTasksViewModel
 1. `BackupStore.save` writes everything in one transaction, row by row, and then reads the file again. If it cannot be restored, it is not called saved and is deleted.
 2. `check` reads the whole file and changes nothing. `BackupCheck` looks at the types, the ranges, repeated keys, the numbers of rows, and rows that point to nothing. `RowRules` makes sure that the app can show every task and theory page.
 3. After the user agreed, `restore` deletes and fills all tables in one transaction, and checks the file again while it reads. Any mistake throws and takes everything back. `BackupScreen` cannot be left during this time.
-4. The saved `bank_version` belongs to the data. So after a restore `BankLoader` compares the files of the app again, and an old backup gets the tasks of the updated app.
+4. A backup of an older version has only the tables and columns of that time, see `tablesOf(version)`. What is missing stays empty: a page is one part, nothing is read and no topic is finished.
+5. The saved `bank_version` belongs to the data. So after a restore `BankLoader` compares the files of the app again, and an old backup gets the tasks of the updated app.
 
 **Tasks of the app.** `BankLoader` imports the task files of `bank/`. `LearningStore.readPool` calls it first, so no screen can be too early. It saves a hash of the files as `bank_version` and imports again only if the hash is different. An update does not remove tasks that are no longer in the files.
 
@@ -142,18 +147,23 @@ The phone may close the app while the user is in the chat. So [NewTasksViewModel
 
 **An answer.** `Practice.answer` compares the answer and gives a `NewAttempt` to its `PracticeStore`. Only when the store returns the id, there is an `AnswerResult`. `LearningStore` is the store in the app, `FakeStore` in the tests. A second call while the first one works does nothing.
 
+**A dispute.** On the answer screen `Practice.dispute()` saves it, in the result of a set `Practice.dispute(attemptId)`. An undecided answer is left out like a hidden task: it is no mistake that a series repeats, it does not stop a series from being complete, and it is not a rated answer for the next part. In the result of a set the end of the set is calculated again, so both ways lead to the same state.
+
 **An accepted dispute.** The log and the task stay as they are. `judgeAttempts` counts the attempt as correct, and `LearningStore.readTasks` adds the answer to the task with `withUserAnswers`. So a new import cannot remove it. Older attempts with the same answer that were not disputed stay wrong.
 
 **Open topics.** At the first start `topic_switches` is empty, and `LearningStore` writes a row for every topic, open or closed by `open_at_start`. After that only the user changes them. A topic that comes with an update has no row, so it is closed.
 
-**Strength and grade.** `judgeAttempts` leaves out hidden tasks and applies the disputes. `readTopicHistories` takes the whole log and finds the rated attempts of every topic. `strength` and `gradeTopic` calculate from this history. Attempts must be in the order of the log. `readRepetition` goes through the same log and gives the due dates and the tasks for today.
+**Strength and grade.** `judgeAttempts` leaves out hidden tasks and applies the disputes. `readTopicHistories` takes the whole log and finds the rated attempts of every topic. `strength` and `gradeTopic` calculate from this history. The same functions work for a part: `PartIndex` finds the part of a task by topic and source, and the history of a part has all attempts at the tasks that it has now. Attempts must be in the order of the log. `readRepetition` goes through the same log and gives the due dates and the tasks for today.
 
 **Choosing tasks.** `TaskPool` has the tasks of one exam that may be shown and the judged log. Make a new one after every set, because it does not change.
 
-- `chooseDailySet` gives the tasks of a daily session: repetitions, new ones from the highest block, and the others from topics drawn by `chooseWeak`. "No limit" is only one set of 10 after another.
-- `Series` is one series 10/10. `chooseSet` gives the next tasks. `afterSet` gives the series with its mistakes and failed sets, or marks it as complete.
+- `chooseDailySet` gives the tasks of a daily session: repetitions, new ones from the highest block, and the others from parts drawn by `chooseWeak`. "No limit" is only one set of 10 after another.
+- `planSession` gives the steps of a learning session and draws nothing, so Today shows the same part that the session will have. `chooseStepTasks` draws the tasks when a step begins. The rules for the part are in `CurrentPart.kt`.
+- `Series` is one series 10/10 of a topic or some of its parts. `chooseSet` gives the next tasks. `afterSet` gives the series with its mistakes and failed sets, or marks it as complete.
 - `countSolved` counts one day from the judged log, without hidden tasks. `countAnswers` and `countStreak` take the whole log, because the daily goal counts all answers. `readOverview` puts everything for Today and Topics together.
 - `readStatistics` does the same for Statistics, with these functions. The strength of 30 days ago is calculated from the attempts until that day, with the disputes and hidden tasks of today.
+
+**A learning session.** `Practice` gets its sets from a `PracticeSets`: `DailySets`, `SeriesSets` or `SessionSets`. `SessionSets` plans the steps once at the start, opens the topic if it was closed, and goes from step to step with `startSet()`. After the last answer of a mixed set it saves the topic as finished. The step itself is not saved: if the app is closed, the next session makes a new plan from the log and the saved reading.
 
 Nothing saves a `Series`: the log does not know where a set begins. If the app is closed, the answers stay and the series starts again.
 
@@ -172,10 +182,13 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | `hidden_tasks` | "This exercise is broken" for one task. Undo deletes the row |
 | `topic_switches` | A topic that is open or closed |
 | `daily_goals` | A daily goal and the first day on which it counts. Before the first row the goal is 10 |
-| `settings` | A name and a value. `bank_version` and `reminders` |
+| `settings` | A name and a value. `bank_version`, `reminders` and `explained_types` |
+| `reading` | How much of a part was read, in percent. The key is module, topic and the first source of the part |
+| `mixed_sets` | A topic whose mixed set is finished |
 
 - `details` in `tasks` is JSON with the fields that only this format has, for example `accepted`. Read it with `JsonFields`. A new format needs no new column.
 - `sections` in `theory` is JSON as in the theory guide. `readSections` turns it into `TheorySection` objects. The import uses the same function as the check.
+- `parts` in `theory` is JSON as in the theory guide, or null. `readTopicParts` turns it into `TopicPart` objects. A page without it is one part, and so is a topic without theory.
 - A task that belongs to a longer text has its own copy of this text. So another file with the same `context_id` cannot break it.
 - `bank_id`, `made_by` and `checked_by` are required in a file, but the app does not keep them.
 
@@ -193,7 +206,8 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 10. **The app ID is `app.aced`** and never changes. Android would see a different app, without the history.
 11. **A backup has everything.** `BackupTablesTest` compares it with the database. Data outside of the database would be forgotten, so keep all data in it.
 12. **A file that the app saved can always be restored, also by a newer app.** Do not make `RowRules` stricter, and keep reading old versions.
-13. **The attempt is saved before the result exists.** `Practice` has no way to show a result without the id of the attempt.
+13. **An older database is never deleted.** Every change of a table needs a step in `Migrations.kt` and a test with a filled old database, see `MigrationTest`.
+14. **The attempt is saved before the result exists.** `Practice` has no way to show a result without the id of the attempt.
 
 ## Traps
 
@@ -215,7 +229,7 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 - **Prompts have text of books.** They go only to the clipboard, never into a log or an error message.
 - **A pasted task keeps its number** when others are removed, otherwise the check would be compared with a wrong task.
 - **A backup is read as a stream.** Never put the whole file or all its rows into memory: it can have 13 MB and more. The JSON library replaces broken letters silently, so `readBackup` checks the text first.
-- **A new column needs a new `BACKUP_VERSION`**, and then old files do not have it. An older app refuses a newer file only by this number, so the start of the header must stay as it is.
+- **A new column needs a new `BACKUP_VERSION`** and `since` in `BackupTable.kt`. It must be optional, because old files do not have it. `backup-version-1.json` is a real file of the first version, so never write it again with a newer app. An older app refuses a newer file only by this number, so the start of the header must stay as it is.
 - **An attempt needs its task in a backup.** If tasks can be deleted one day, this check must go first, or the user could not restore.
 - **The names in `Dispute` are saved in the database.** Do not rename them.
 - **The clock is asked every time** (`now()`), because a `Clock` object would keep the old time zone of a traveller.
@@ -224,7 +238,13 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 - **Robolectric lists assets differently** from Android, see `AssetModules.findFirst`.
 - **Planning again drops a late alarm.** The next moment is always after now, so a reminder that Android has delayed is gone if the app is closed in between. The user has just used the app then.
 - **A force stop removes all alarms** until the app is opened and left again.
-- **The database has version 1 and no migrations.** Until the first release (step 10) the tables may change without one: then uninstall the app from the emulator. After the release every change needs a migration.
+- **An attempt names its topic, but not its part.** A part is found through the source of the task. So if a task gets another source, its old answers go with it, and the answers of a deleted task belong to no part.
+- **The id of a part is unique only inside its topic.** Two topics can use the same place of a book, so always use topic and part together (`PartKey`).
+- **A page without `parts` may repeat a source.** Files and backups from before the parts do it. Only a page with parts must have every source once.
+- **A task can belong to no part**, if its topic has several parts and none has its source. It is still used in daily sessions, in a mixed set and in a series of the whole topic.
+- **A topic without tasks is never the current one**, because its mixed set could never be finished.
+- **Parts are read from a cache.** To read the text of all pages takes longer than everything else in the overview. `PartsCache` compares the rows, so an import or a restore needs no call.
+- **SQLite on old phones has no `ON CONFLICT DO UPDATE`.** `minSdk` 26 needs two queries, as in `ProgressDao.saveReading`.
 - **Several emulators.** `scripts/install.sh` uses only the virtual device `aced` and never a phone.
 - **Build and emulator together need much memory.** Gradle runs without a daemon for this reason.
 
@@ -239,11 +259,15 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | A new kind of theory block | `Theory.kt`, `readBlock` in `TheoryReader.kt`, the theory guide |
 | How answers are compared | `Normalise.kt`, `AnswerTest.kt`, section 5.1 of the plan, and the same rules in `tools/compare_answers.py` |
 | How words are counted | `Words.kt`, `WordsTest.kt`, section 5.2 of the plan |
-| How tasks for a daily session are chosen | `DailySet.kt`, `WeakTopics.kt`, `DailySetTest.kt`, section 7.6 of the plan |
+| How tasks for a daily session are chosen | `DailySet.kt`, `OpenTasks.kt`, `WeakParts.kt`, `DailySetTest.kt`, section 7.6 of the plan |
+| How a topic is divided into parts | `PartsReader.kt`, `TopicPart.kt` with the minutes, `TopicPartsTest.kt`, the theory guide |
+| When a part is started or learned, and its tasks | `PartStatus.kt`, `PartIndex.kt`, `PartStatusTest.kt`, section 7.8 of the plan |
+| Which part or topic comes next | `CurrentPart.kt`, `LearningSessionTest.kt`, section 7.9 of the plan |
+| The steps of a learning session and their tasks | `LearningSession.kt`, `SessionTasks.kt`, `SessionSets.kt`, `LearningSessionTest.kt`, `SessionPracticeTest.kt` |
 | How a series works | `Series.kt`, `SeriesTest.kt`, section 7.7 of the plan |
 | Repetition | `Repetition.kt`, `RepetitionTest.kt`, section 7.4 of the plan |
 | Strength or grades | `Strength.kt`, `Grade.kt` and their tests, sections 7.2 and 7.3 of the plan |
-| What happens in a practice | `Practice.kt`, `PracticeState.kt`, `PracticeTest.kt` |
+| What happens in a practice | `Practice.kt`, `PracticeState.kt`, `DailySets.kt`, `SeriesSets.kt`, `SessionSets.kt`, `PracticeTest.kt` |
 | What is shown before the answer | `Question.kt`, `PromptPart.kt`, `question` in each format, `QuestionTest.kt` |
 | Numbers on Today or Topics | `Overview.kt`, `DailyCount.kt` and their tests |
 | Numbers on Statistics | `Statistics.kt`, `StatisticsTest.kt`, section 8.1 of the plan |
@@ -252,7 +276,7 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | What is accepted from a language model | `TaskReply.kt`, `CheckingReply.kt`, `FindJson.kt` and their tests |
 | Tasks that are part of the app | A file next to `module.json`, see the task guide |
 | A new setting | A name for `saveSetting` in `DecisionDao.kt`, no new column |
-| A new table or column | `Tables.kt` or `DecisionTables.kt`, `Daos.kt` or `DecisionDao.kt`, `AcedDatabase.kt`, commit the new file in `app/schemas`, and the next line |
+| A new table or column | `Tables.kt`, `DecisionTables.kt` or `ProgressTables.kt` and its DAO, `AcedDatabase.kt`, `Migrations.kt`, `MigrationTest.kt`, commit the new file in `app/schemas`, and the next line |
 | What a backup has | `BackupTable.kt`, `BACKUP_VERSION` in `BackupHeader.kt`, `RowRules.kt`, reading of the older version, their tests |
 | Reminders | `app/reminders`, `core/reminders`, `ReminderStore.kt`, `RemindersSection.kt` |
 | Saving and restoring on the screen | `BackupScreen.kt`, `BackupViewModel.kt`, `SettingsScreen.kt` |
@@ -272,13 +296,18 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | Test | Checks |
 |---|---|
 | `TaskFileTest`, `TheoryFileTest` | Every rule of the guides, starting from the sample files with one thing broken |
+| `TopicPartsTest`, `PartStatusTest` | The list of parts in a page and every mistake in it, and when a part is started or learned |
+| `JoinedFileTest` | One file with tasks and theory, also with one broken side |
 | `BrokenFileTest` | Files that are not JSON, are cut off or have another shape |
 | `BankTest`, `ModuleReaderTest` | The real files in `bank/` |
 | `RatedAttemptsTest`, `StrengthTest`, `GradeTest`, `RepetitionTest` | The numbers of section 10.1 of the plan, and 1,000 random histories |
-| `DailySetTest`, `WeakTopicsTest`, `SeriesTest`, `TaskPoolTest` | Which tasks are chosen, with many fixed seeds, and what happens with too few tasks |
+| `DailySetTest`, `WeakPartsTest`, `SeriesTest`, `TaskPoolTest`, `LearningSessionTest` | Which tasks are chosen, with many fixed seeds, and what happens with too few tasks |
 | `StatisticsTest`, `BigStatisticsTest`, `BigStatisticsStoreTest` | The numbers of Statistics from a history counted by hand, and the time with 50,000 answers |
 | `DailyCountTest`, `StreakTest`, `OverviewTest` | Solved tasks, the daily goal, the week, the streak, the numbers of Today and Topics |
 | `NextRemindersTest`, `ReminderSettingsTest` | The next reminder times, also at midnight and in summer time, and a broken saved value |
+| `SessionPracticeTest` | A whole learning session, step by step, also with a failing store and disputes |
+| `MigrationTest` | A filled database of version 1 opens with every row, and the new things can be saved |
+| `BigOverviewStoreTest` | One file with 4,000 tasks and all topics, 5,000 answers: the time of the import and the overview |
 | `PracticeTest` | A practice with a store that can fail or wait: saved before the result, pressed twice, closed in the middle, time |
 | `AutoTopicsTest`, `TaskPromptTest` | Which topics "Auto" takes, what stands in the prompt, and that its example can be imported |
 | `TaskReplyTest`, `CheckingTest` | Replies with text around them, broken, cut off, with known ids or sentences, and what marks a task |

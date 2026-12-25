@@ -2,8 +2,16 @@ package app.aced.core.content
 
 import kotlinx.serialization.json.JsonArray
 
-/** The theory of one topic. [sections] are written as in the file, and [readSections] gives them types. */
-data class TheoryPage(val module: String, val topic: String, val sections: JsonArray)
+/**
+ * The theory of one topic, written as in the file. [readSections] gives [sections] types,
+ * and [readTopicParts] does the same for [parts]. Without a list of parts it is null.
+ */
+data class TheoryPage(
+    val module: String,
+    val topic: String,
+    val sections: JsonArray,
+    val parts: JsonArray?,
+)
 
 data class TheorySection(
     val title: String,

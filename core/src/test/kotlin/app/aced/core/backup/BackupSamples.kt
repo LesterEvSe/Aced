@@ -15,6 +15,8 @@ val savedAt: OffsetDateTime = OffsetDateTime.parse("2027-03-01T23:30:00+02:00")
 
 const val DETAILS = "{\"accepted\":[\"hiding\"]}"
 
+const val PARTS = "[{\"title\":\"Verbs\",\"sources\":[\"example-book:12A\"]}]"
+
 /** Has everything that can be changed by mistake: quotes, a line break, two alphabets, a picture letter. */
 const val ODD_ANSWER = " \"hid\\ing\"\n\tхованка 🙂 \u0001 "
 
@@ -28,7 +30,7 @@ val sampleRows: List<BackupRow> = listOf(
         "deny + -ing", "murphy5:53A", "generated", null, DETAILS),
     row("tasks", "t-2", "b2-first", "verb-patterns", "gap", "(hide)", "text-1", "A key", "He denied {{1}} it.", 1L,
         "deny + -ing", "murphy5:53A", "book", "murphy5:53.1", DETAILS),
-    row("theory", "b2-first", "verb-patterns", sections),
+    row("theory", "b2-first", "verb-patterns", sections, PARTS),
     row("attempts", 3L, 1_800_000_000_123, "2027-01-15", "t-1", "b2-first", "verb-patterns", "gap", "daily",
         ODD_ANSWER, false, 12L),
     row("attempts", 7L, 1_800_000_099_999, "2027-01-16", "t-2", "b2-first", "verb-patterns", "gap", "series",
@@ -39,6 +41,8 @@ val sampleRows: List<BackupRow> = listOf(
     row("topic_switches", "b2-first", "used-to", false),
     row("daily_goals", "2027-01-15", 25L),
     row("settings", "bank_version", "abc"),
+    row("reading", "b2-first", "verb-patterns", "example-book:12A", 60L),
+    row("mixed_sets", "b2-first", "verb-patterns", 1_800_000_200_000),
 )
 
 fun row(table: String, vararg values: Any?) = BackupRow(BACKUP_TABLES.first { it.name == table }, values.toList())

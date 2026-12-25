@@ -289,7 +289,7 @@ A topic is too big for one sitting, so its theory is divided into *parts*. One p
 - The *result* of a part is the share of correct answers in its last 20 rated attempts, shown as in 7.3. Before that the app shows the number, for example "12 of 20 answers". A part with fewer than 20 tasks needs only as many answers as it has tasks.
 - A part is *learned* while its result is 90% or more and it is not fading. The strength of 7.2 is not used for this: with 20 correct answers in a row it is only 81%.
 - To choose what is weak, the strength of 7.2 is calculated for the part from the attempts at its tasks, with the starting value of its topic.
-- The app saves how far each part was read, as a percentage. It never goes down. The progress of a topic is the number of its learned parts, for example "4 of 9 parts".
+- The app saves how far each part was read, as a percentage. It never goes down. The time to read is calculated with 120 words a minute. The progress of a topic is the number of its learned parts, for example "4 of 9 parts".
 
 ### 7.9 Learning session
 
@@ -305,7 +305,7 @@ Which part is read:
 2. Otherwise the next new part of the current topic.
 3. If the current topic has no new part, one *mixed set* of 10 tasks from all its parts instead of reading and practice. After it the next topic becomes current.
 
-The current topic is the first topic, in the order of the module, that is open and does not have its mixed set yet. If there is none, the app opens the next closed topic that has theory and tasks. When every topic is finished, a session has 15 tasks from the weakest parts.
+The current topic is the first topic, in the order of the module, that is open and does not have its mixed set yet. If there is none, the app opens the next closed topic that has theory and tasks. When every topic is finished, a session has 15 tasks: up to 5 to repeat, the others from the weakest parts.
 
 The user can stop after any step, and every answer counts. The next session starts with a new choice.
 
@@ -344,7 +344,7 @@ The *streak* is the number of days in a row on which the daily goal was met. The
 
 ### 8.3 Backup
 
-- Everything goes into one JSON file: tasks, theory, attempts, disputes, hidden tasks, open topics, settings and a format version. The file has book text, so the screen says that it is only for you.
+- Everything goes into one JSON file: tasks, theory, attempts, disputes, hidden tasks, open topics, reading progress, finished topics, settings and a format version. The file has book text, so the screen says that it is only for you.
 - Restoring replaces all data after a confirmation. If the file is invalid, change nothing.
 
 ## 9. Topics of B2 First

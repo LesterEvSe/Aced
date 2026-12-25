@@ -2,8 +2,8 @@ package app.aced.core.content
 
 private val ID = Regex("[a-z0-9-]+")
 
-// murphy5:53A, destination-b2:17 or destination-b2:p198
-private val SOURCE = Regex("[a-z0-9-]+:(\\d+[A-Z]?|p\\d+)")
+// murphy5:53A, destination-b2:17 or destination-b2:p198. A second section of the same place has #2, a third one #3.
+private val SOURCE = Regex("[a-z0-9-]+:(\\d+[A-Z]?|p\\d+)(#([2-9]|[1-9]\\d+))?")
 
 internal fun isId(text: String): Boolean = ID.matches(text)
 

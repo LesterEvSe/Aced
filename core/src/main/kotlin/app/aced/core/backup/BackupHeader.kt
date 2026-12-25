@@ -12,7 +12,7 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 
 /** Increase it when a table or column is added or changed. An older app refuses a newer file. */
-const val BACKUP_VERSION = 1
+const val BACKUP_VERSION = 2
 
 private const val FILE = "file"
 private const val BACKUP = "aced-backup"
@@ -23,6 +23,7 @@ data class BackupHeader(
     val savedAt: OffsetDateTime,
     /** The number of rows of every table. With it a cut file cannot look complete. */
     val counts: Map<String, Int>,
+    val version: Int = BACKUP_VERSION,
 ) {
     val answers: Int get() = counts.getValue(ATTEMPTS)
 }
@@ -30,7 +31,7 @@ data class BackupHeader(
 /** The first fields must stay the same in every version, so that an old app can recognise a new file. */
 internal fun BackupHeader.toJson(): JsonObject = buildJsonObject {
     put(FILE, BACKUP)
-    put("version", BACKUP_VERSION)
+    put("version", version)
     put("saved_at", savedAt.toString())
     putJsonObject("counts") {
         counts.forEach { (table, count) -> put(table, count) }
@@ -53,7 +54,7 @@ internal fun readHeader(json: JsonElement): BackupHeader {
         throw BadContentException("The version $version of this backup is unknown")
     }
 
-    return BackupHeader(readTime(fields.text("saved_at")), readCounts(fields.fields("counts")))
+    return BackupHeader(readTime(fields.text("saved_at")), readCounts(fields.fields("counts"), version), version)
 }
 
 private fun readTime(text: String): OffsetDateTime =
@@ -63,8 +64,8 @@ private fun readTime(text: String): OffsetDateTime =
         throw BadContentException("\"saved_at\" is not a date with a time")
     }
 
-private fun readCounts(fields: JsonFields): Map<String, Int> =
-    BACKUP_TABLES.associate { it.name to fields.number(it.name) }
+private fun readCounts(fields: JsonFields, version: Int): Map<String, Int> =
+    tablesOf(version).associate { it.name to fields.number(it.name) }
 
 /** For the import, so that it can say what the file is. It looks only at the start. */
 internal fun looksLikeBackup(text: String): Boolean {

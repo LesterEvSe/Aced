@@ -10,7 +10,7 @@ internal fun readTasks(file: JsonFields, module: ExamModule): FileContent {
     checkFileFields(file)
 
     val reader = TaskReader(module, TaskTexts(file.optionalList("contexts")))
-    val items = readEach(file.list("exercises"), "id", reader::read)
+    val items = readEach(file.list(TASKS), "id", reader::read)
 
     return FileContent(tasks = items.good, rejected = items.rejected)
 }

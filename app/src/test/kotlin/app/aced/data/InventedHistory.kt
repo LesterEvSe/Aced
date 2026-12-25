@@ -14,6 +14,8 @@ private val TOPICS = listOf("verb-patterns", "prep-ing", "used-to")
 private const val SECTIONS = """[{"title":"Verb + -ing","source":"example-book:12A","page":34,""" +
     """"blocks":[{"kind":"text","text":"Some verbs take the -ing form."}]}]"""
 
+private const val PARTS = """[{"title":"Verbs","sources":["example-book:12A"]}]"""
+
 val LAST_DAY: LocalDate = LocalDate.parse("2027-03-01")
 
 /** Tasks, theory, answers and decisions with invented sentences. The same [seed] gives the same data. */
@@ -24,7 +26,7 @@ class InventedHistory(seed: Int, private val taskCount: Int, private val answerC
         val decisions = database.decisions()
 
         database.tasks().save(List(taskCount, ::makeTask))
-        database.theory().save(TOPICS.map { TheoryRow("b2-first", it, SECTIONS) })
+        database.theory().save(TOPICS.map { TheoryRow("b2-first", it, SECTIONS, PARTS) })
 
         for (number in 0..<answerCount) {
             val id = database.attempts().add(makeAttempt(number))
@@ -39,6 +41,8 @@ class InventedHistory(seed: Int, private val taskCount: Int, private val answerC
         decisions.saveSwitches(TOPICS.map { TopicSwitchRow("b2-first", it, it != "used-to") })
         decisions.saveDailyGoal(DailyGoalRow(LAST_DAY.minusDays(days.toLong()).toString(), 5))
         decisions.saveDailyGoal(DailyGoalRow(LAST_DAY.minusDays(3).toString(), 6))
+        database.progress().saveReading(ReadingRow("b2-first", "prep-ing", "example-book:12A", 40))
+        database.progress().addMixedSet(MixedSetRow("b2-first", "verb-patterns", 1_800_000_000_008))
         decisions.saveSetting(SettingRow("example", "value ${random.nextInt()}"))
     }
 

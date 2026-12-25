@@ -1,8 +1,6 @@
 package app.aced.core.practice
 
-import app.aced.core.content.Task
 import app.aced.core.content.bankModules
-import app.aced.core.content.json
 import app.aced.core.format.Question
 import app.aced.core.format.WrongReason
 import app.aced.core.learning.Dispute
@@ -19,7 +17,6 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TestTimeSource
-import kotlinx.serialization.json.jsonObject
 
 private const val TOPIC = "verb-patterns"
 
@@ -276,6 +273,144 @@ class PracticeTest {
     }
 
     @Test
+    fun `an answer disputed at once leaves the score, but stays in the list`() {
+        await { daily.startSet() }
+        await { daily.answer("wrong") }
+        await { daily.dispute() }
+        await { daily.next() }
+        answerTasks(daily, count = 9)
+
+        assertEquals(9, setDone(daily).correct)
+        assertEquals(9, setDone(daily).all)
+        assertTrue(setDone(daily).mistakes.single().isDisputed)
+    }
+
+    @Test
+    fun `a mistake can be disputed in the result of the set, and only once`() {
+        await { daily.startSet() }
+        answerTasks(daily, count = 2, answer = "wrong")
+        answerTasks(daily, count = 8)
+        assertEquals(10, setDone(daily).all)
+        assertEquals(listOf(true, true), setDone(daily).mistakes.map { it.canDispute })
+
+        val attemptId = setDone(daily).mistakes[1].attemptId
+        await { daily.dispute(attemptId) }
+        await { daily.dispute(attemptId) }
+
+        val (first, second) = setDone(daily).mistakes
+        assertTrue(first.canDispute)
+        assertFalse(second.canDispute)
+        assertTrue(second.isDisputed)
+        assertEquals(8, setDone(daily).correct)
+        assertEquals(9, setDone(daily).all)
+        assertEquals(mapOf(attemptId to Dispute.OPEN), store.disputes)
+        assertEquals(1, store.disputeCalls)
+
+        // The log says what happened.
+        assertEquals(10, store.saved.size)
+        assertFalse(store.saved[attemptId.toInt() - 1].correct)
+    }
+
+    @Test
+    fun `pressing twice in the result while the first call works saves one dispute`() {
+        await { daily.startSet() }
+        answerTasks(daily, count = 10, answer = "wrong")
+        val attemptId = setDone(daily).mistakes.first().attemptId
+
+        store.isSlow = true
+        val first = start { daily.dispute(attemptId) }
+        await { daily.dispute(attemptId) }
+        store.finishWaiting()
+        first()
+
+        assertEquals(1, store.disputeCalls)
+        assertTrue(setDone(daily).mistakes.first().isDisputed)
+    }
+
+    @Test
+    fun `only a mistake of the finished set can be disputed there`() {
+        await { daily.startSet() }
+        await { daily.answer("wrong") }
+        await { daily.next() }
+        await { daily.dispute(1) }
+        assertIs<PracticeState.Asking>(daily.state)
+
+        answerTasks(daily, count = 9)
+        val before = daily.state
+        await { daily.dispute(2) }
+        await { daily.dispute(99) }
+
+        assertEquals(before, daily.state)
+        assertEquals(emptyMap(), store.disputes)
+    }
+
+    @Test
+    fun `a disputed mistake does not come again in the next set of a series`() {
+        await { series.startSet() }
+        answerTasks(series, count = 2, answer = "wrong")
+        answerTasks(series, count = 8)
+        val (first, second) = setDone(series).mistakes
+
+        await { series.dispute(first.attemptId) }
+        assertTrue(setDone(series).hasNextSet)
+
+        // The next set begins with the mistakes, then come the 2 unseen tasks.
+        await { series.startSet() }
+        answerTasks(series, count = 10)
+        val nextSet = store.saved.drop(10).map { it.task.id }
+
+        assertEquals(second.taskId, nextSet.first())
+        assertFalse(first.taskId in nextSet.take(3))
+    }
+
+    @Test
+    fun `if the only mistakes are disputed, the series is complete`() {
+        await { series.startSet() }
+        answerTasks(series, count = 1, answer = "wrong")
+        answerTasks(series, count = 9)
+        assertFalse(setDone(series).isSeriesComplete)
+
+        await { series.dispute(setDone(series).mistakes.single().attemptId) }
+
+        assertTrue(setDone(series).isSeriesComplete)
+        assertFalse(setDone(series).hasNextSet)
+        assertEquals(9, setDone(series).all)
+    }
+
+    @Test
+    fun `a dispute counts a failed set once, so the theory is not offered too early`() {
+        repeat(2) {
+            await { series.startSet() }
+            answerTasks(series, count = 10, answer = "wrong")
+        }
+
+        for (mistake in setDone(series).mistakes.take(3)) {
+            await { series.dispute(mistake.attemptId) }
+        }
+
+        assertFalse(setDone(series).offersTheory)
+        await { series.startSet() }
+        answerTasks(series, count = 10, answer = "wrong")
+        assertTrue(setDone(series).offersTheory)
+    }
+
+    @Test
+    fun `if a dispute in the result cannot be saved, it can be pressed again`() {
+        await { series.startSet() }
+        answerTasks(series, count = 10, answer = "wrong")
+        val before = series.state
+        val attemptId = setDone(series).mistakes.first().attemptId
+
+        store.isBroken = true
+        assertFailsWith<IOException> { await { series.dispute(attemptId) } }
+        assertEquals(before, series.state)
+
+        store.isBroken = false
+        await { series.dispute(attemptId) }
+        assertTrue(setDone(series).mistakes.first().isDisputed)
+    }
+
+    @Test
     fun `a correct answer and a choice cannot be disputed`() {
         await { daily.startSet() }
         await { daily.answer("right") }
@@ -374,12 +509,6 @@ class PracticeTest {
     private fun newPractice(request: PracticeRequest) =
         Practice(request, store, { now }, timeSource, Random(1))
 
-    /** Answers tasks and presses Next after each. */
-    private fun answerTasks(practice: Practice, count: Int, answer: String = "right") = repeat(count) {
-        await { practice.answer(answer) }
-        await { practice.next() }
-    }
-
     private fun asking(practice: Practice): PracticeState.Asking = assertIs(practice.state)
 
     private fun answered(practice: Practice): PracticeState.Answered = assertIs(practice.state)
@@ -397,20 +526,4 @@ private val kwtTask = task(
     id = "kwt-1",
     type = "kwt",
     details = """{"keyword": "FORWARD", "gap": "I am ____ you.", "accepted": ["looking forward to seeing"]}""",
-)
-
-private fun gapTask(id: String) = task(id, "gap", """{"accepted": ["right"]}""")
-
-private fun task(id: String, type: String, details: String) = Task(
-    id = id,
-    module = "b2-first",
-    topic = TOPIC,
-    type = type,
-    prompt = if (type == "kwt") "I am excited." else "This is ____.",
-    textGap = null,
-    rule = "the rule",
-    source = "murphy5:53A",
-    origin = "manual",
-    copiedFrom = null,
-    details = json(details).jsonObject,
 )

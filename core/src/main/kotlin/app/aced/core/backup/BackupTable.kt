@@ -11,16 +11,24 @@ data class BackupColumn(
     val mayBeBlank: Boolean = false,
     /** The table that must have a row with this value as its key. */
     val pointsTo: String? = null,
+    /** The first version of the file with this column. After 1, the value must be optional. */
+    val since: Int = 1,
 )
 
-data class BackupTable(val name: String, val key: List<String>, val columns: List<BackupColumn>)
+data class BackupTable(
+    val name: String,
+    val key: List<String>,
+    val columns: List<BackupColumn>,
+    /** The first version of the file with this table. */
+    val since: Int = 1,
+)
 
 /** The table with one row for every answer of the user. */
 const val ATTEMPTS = "attempts"
 
 /**
- * Everything that a backup has. If the database gets a new table or column, add it here and
- * increase [BACKUP_VERSION]. BackupTablesTest fails until this is done.
+ * Everything that a backup has. If the database gets a new table or column, add it here with
+ * its version and increase [BACKUP_VERSION]. BackupTablesTest fails until this is done.
  */
 val BACKUP_TABLES: List<BackupTable> = listOf(
     BackupTable(
@@ -46,7 +54,7 @@ val BACKUP_TABLES: List<BackupTable> = listOf(
     BackupTable(
         name = "theory",
         key = listOf("module", "topic"),
-        columns = listOf(text("module"), text("topic"), text("sections")),
+        columns = listOf(text("module"), text("topic"), text("sections"), text("parts", isOptional = true, since = 2)),
     ),
     BackupTable(
         name = ATTEMPTS,
@@ -90,10 +98,29 @@ val BACKUP_TABLES: List<BackupTable> = listOf(
         key = listOf("name"),
         columns = listOf(text("name"), BackupColumn("value", ColumnType.TEXT, mayBeBlank = true)),
     ),
+    BackupTable(
+        name = "reading",
+        key = listOf("module", "topic", "part"),
+        columns = listOf(text("module"), text("topic"), text("part"), number("percent")),
+        since = 2,
+    ),
+    BackupTable(
+        name = "mixed_sets",
+        key = listOf("module", "topic"),
+        columns = listOf(text("module"), text("topic"), longNumber("time")),
+        since = 2,
+    ),
 )
 
-private fun text(name: String, isOptional: Boolean = false, pointsTo: String? = null) =
-    BackupColumn(name, ColumnType.TEXT, isOptional = isOptional, pointsTo = pointsTo)
+/** The tables as they were in this version of the file, without everything that came later. */
+fun tablesOf(version: Int): List<BackupTable> {
+    val tables = BACKUP_TABLES.filter { it.since <= version }
+
+    return tables.map { table -> table.copy(columns = table.columns.filter { it.since <= version }) }
+}
+
+private fun text(name: String, isOptional: Boolean = false, pointsTo: String? = null, since: Int = 1) =
+    BackupColumn(name, ColumnType.TEXT, isOptional = isOptional, pointsTo = pointsTo, since = since)
 
 private fun number(name: String, isOptional: Boolean = false) =
     BackupColumn(name, ColumnType.NUMBER, isOptional = isOptional)

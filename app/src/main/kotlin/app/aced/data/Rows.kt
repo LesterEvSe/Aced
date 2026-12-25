@@ -5,7 +5,9 @@ import app.aced.core.content.TaskText
 import app.aced.core.content.TextGap
 import app.aced.core.content.TheoryPage
 import app.aced.core.content.TheorySection
+import app.aced.core.content.TopicPart
 import app.aced.core.content.readSections
+import app.aced.core.content.readTopicParts
 import app.aced.core.learning.Attempt
 import app.aced.core.practice.NewAttempt
 import java.time.LocalDate
@@ -45,9 +47,16 @@ fun TaskRow.toTask() = Task(
 
 private fun TextGapColumns.toGap() = TextGap(TaskText(contextId, title, text), number)
 
-fun TheoryPage.toRow() = TheoryRow(module, topic, sections.toString())
+fun TheoryPage.toRow() = TheoryRow(module, topic, sections.toString(), parts?.toString())
 
 fun TheoryRow.readSections(): List<TheorySection> = readSections(Json.parseToJsonElement(sections).jsonArray)
+
+/** [name] is the title if the whole page is one part. */
+fun TheoryRow.readParts(name: String): List<TopicPart> {
+    val listed = parts?.let { Json.parseToJsonElement(it).jsonArray }
+
+    return readTopicParts(topic, name, readSections(), listed)
+}
 
 fun NewAttempt.toRow() = AttemptRow(
     time = time.toInstant().toEpochMilli(),

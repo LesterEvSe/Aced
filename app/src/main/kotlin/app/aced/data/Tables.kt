@@ -37,6 +37,8 @@ data class TheoryRow(
     val topic: String,
     /** JSON as in the theory guide. */
     val sections: String,
+    /** JSON as in the theory guide. Null if the page has no list of parts. */
+    val parts: String?,
 )
 
 /**

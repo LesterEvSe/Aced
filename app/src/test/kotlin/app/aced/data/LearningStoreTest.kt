@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.aced.core.content.ContentReader
 import app.aced.core.format.Question
+import app.aced.core.learning.PartKey
 import app.aced.core.learning.TopicGrade
 import app.aced.core.practice.Practice
 import app.aced.core.practice.PracticeRequest
@@ -193,6 +194,106 @@ class LearningStoreTest {
 
         import("sample-theory.json")
         assertTrue(store.readTheory("verb-patterns").sections.isNotEmpty())
+    }
+
+    @Test
+    fun `a topic without theory is one part, and a page has its parts`() = runBlocking {
+        assertEquals(0, store.readTheory("verb-patterns").parts.single().minutes)
+
+        import("sample-theory.json")
+        val part = store.readTheory("verb-patterns").parts.single()
+
+        assertEquals("example-book:12A", part.id)
+        assertEquals(1, part.minutes)
+        assertEquals(part, store.readOverview().topics.first().parts.single().part)
+    }
+
+    @Test
+    fun `a new page changes the parts at once`() = runBlocking {
+        import("sample-theory.json")
+        assertEquals("Verb + -ing / to", store.readOverview().topics.first().parts.single().part.title)
+
+        val parts = """"parts": [{ "title": "Verbs", "sources": ["example-book:12A"] }], "sections":"""
+        val changed = readSample("sample-theory.json").decodeToString().replace("\"sections\":", parts)
+        Importer(ContentReader(modules), database).import(changed.encodeToByteArray())
+
+        assertEquals("Verbs", store.readOverview().topics.first().parts.single().part.title)
+    }
+
+    @Test
+    fun `how much was read never goes down`() = runBlocking {
+        for (percent in listOf(30, 70, 50, 0)) {
+            store.saveReading("verb-patterns", "example-book:12A", percent)
+        }
+
+        store.saveReading("prep-ing", "example-book:12A", 10)
+
+        val percents = store.readProgress().readPercents
+        assertEquals(70, percents[PartKey("verb-patterns", "example-book:12A")])
+        assertEquals(10, percents[PartKey("prep-ing", "example-book:12A")])
+        assertFailsWith<IllegalArgumentException> { store.saveReading("prep-ing", "example-book:12A", 101) }
+        Unit
+    }
+
+    @Test
+    fun `an explained format is remembered`() = runBlocking {
+        assertEquals(emptySet(), store.readExplainedTypes())
+
+        store.saveExplainedType("kwt")
+        store.saveExplainedType("gap")
+        store.saveExplainedType("kwt")
+
+        assertEquals(setOf("kwt", "gap"), store.readExplainedTypes())
+    }
+
+    @Test
+    fun `a learning session goes from the theory to the mixed set in the real database`() = runBlocking {
+        import("sample-bank.json")
+        import("sample-theory.json")
+
+        val session = Practice(PracticeRequest.Learning, store, { now }, TimeSource.Monotonic, Random(1))
+        session.startSet()
+        val reading = assertIs<PracticeState.Reading>(session.state)
+        assertEquals(store.readOverview().nextSession.part, reading.part)
+
+        store.saveReading(reading.part.topic, reading.part.id, 100)
+        session.startSet()
+        solveSet(session)
+
+        // The page has one part, so the mixed set comes next, and then another topic.
+        val next = Practice(PracticeRequest.Learning, store, { now }, TimeSource.Monotonic, Random(1))
+        next.startSet()
+        solveSet(next)
+        assertEquals(emptySet(), store.readProgress().finishedTopics)
+        next.startSet()
+        solveSet(next)
+
+        assertEquals(setOf("verb-patterns"), store.readProgress().finishedTopics)
+        assertEquals("prep-ing", store.readOverview().nextSession.topic?.id)
+    }
+
+    @Test
+    fun `a mistake disputed in the result of a set is in the list of disputes`() = runBlocking {
+        import("sample-bank.json")
+        val request = PracticeRequest.OneTopic("prep-ing", type = "kwt")
+        val practice = Practice(request, store, { now }, TimeSource.Monotonic, Random(1))
+        practice.startSet()
+        practice.answer("wrong")
+        practice.next()
+
+        val mistake = assertIs<PracticeState.SetDone>(practice.state).mistakes.single()
+        practice.dispute(mistake.attemptId)
+        practice.dispute(mistake.attemptId)
+
+        assertEquals(listOf(mistake.attemptId), store.readOpenDisputes().map { it.attemptId })
+        assertFalse(database.attempts().readAll().single().correct)
+    }
+
+    private suspend fun solveSet(practice: Practice) {
+        while (practice.state !is PracticeState.SetDone) {
+            practice.answer("wrong")
+            practice.next()
+        }
     }
 
     @Test

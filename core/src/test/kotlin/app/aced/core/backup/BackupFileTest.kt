@@ -11,9 +11,16 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 class BackupFileTest {
     private val file = writeBackup(sampleRows)
+
+    /** Written by the app before it had parts, with invented sentences. */
+    private val oldFile = checkNotNull(BackupFileTest::class.java.getResource("/backup-version-1.json")).readBytes()
+
+    private val oldCounts = JsonObject(tablesOf(1).associate { it.name to JsonPrimitive(1) }).toString()
 
     @Test
     fun `every value comes back exactly`() {
@@ -81,11 +88,32 @@ class BackupFileTest {
 
     @Test
     fun `a newer version is refused with its own reason, also if everything else is different`() {
-        assertRefused("newer version of Aced", changeHeader("version", json("2")))
-        assertRefused("newer version of Aced", "[{\"file\":\"aced-backup\",\"version\":2}]".encodeToByteArray())
+        assertRefused("newer version of Aced", changeHeader("version", json("3")))
+        assertRefused("newer version of Aced", "[{\"file\":\"aced-backup\",\"version\":3}]".encodeToByteArray())
         assertRefused("version 0", changeHeader("version", json("0")))
         assertRefused("\"version\" is not a whole number", changeHeader("version", json("\"1\"")))
         assertRefused("\"version\" is missing", changeHeader("version", JsonNull))
+    }
+
+    @Test
+    fun `a backup of version 1 has no parts and no reading`() {
+        val rows = readRows(oldFile)
+
+        assertEquals(tablesOf(1), rows.map { it.table }.distinct())
+        assertEquals(listOf("module", "topic", "sections"), rows.first { it.table.name == "theory" }.table.columns.map { it.name })
+        assertEquals(60, readBackup({ oldFile.inputStream() }, bankModules).answers)
+    }
+
+    @Test
+    fun `a backup of version 1 with something of version 2 is refused`() {
+        val text = oldFile.decodeToString()
+
+        val withPart = text.replaceFirst("\"table\":\"theory\",", "\"table\":\"theory\",\"parts\":null,")
+        assertRefused("\"parts\" is unknown", withPart.encodeToByteArray())
+
+        val row = "{\"table\":\"reading\",\"module\":\"b2-first\",\"topic\":\"a\",\"part\":\"b\",\"percent\":1}"
+        val withReading = text.trimEnd().removeSuffix("]").trimEnd() + ",\n$row\n]"
+        assertRefused("belongs to no known table", withReading.encodeToByteArray())
     }
 
     @Test
@@ -93,6 +121,7 @@ class BackupFileTest {
         assertRefused("\"saved_at\" is missing", changeHeader("saved_at", JsonNull))
         assertRefused("\"saved_at\" is not a date", changeHeader("saved_at", json("\"yesterday\"")))
         assertRefused("\"counts\" is missing", changeHeader("counts", JsonNull))
+        assertRefused("\"reading\" is missing", changeHeader("counts", json(oldCounts)))
         assertRefused("\"tasks\" is missing", changeHeader("counts", json("{}")))
     }
 
@@ -147,6 +176,9 @@ class BackupFileTest {
         assertRefused("The state \"LATER\" is unknown", changeValue("disputes", "state", "\"LATER\""))
         assertRefused("\"goal\" must be at least 1", changeValue("daily_goals", "goal", "0"))
         assertRefused("\"time\"", changeValue("hidden_tasks", "time", "-5"))
+        assertRefused("\"time\"", changeValue("mixed_sets", "time", "-5"))
+        assertRefused("\"percent\" must be at least 0", changeValue("reading", "percent", "-1"))
+        assertRefused("\"percent\" must be at most 100", changeValue("reading", "percent", "101"))
     }
 
     @Test
@@ -192,6 +224,10 @@ class BackupFileTest {
         assertRefused("\"sections\" is not valid JSON", changeValue("theory", "sections", "\"[\""))
         assertRefused("\"sections\" is not a list", changeValue("theory", "sections", "\"{}\""))
         assertRefused("section 1: \"title\" is missing", changeValue("theory", "sections", "\"[{}]\""))
+        assertRefused("\"parts\" is not a list", changeValue("theory", "parts", "\"{}\""))
+
+        val otherSource = "[{\\\"title\\\": \\\"Verbs\\\", \\\"sources\\\": [\\\"example-book:12B\\\"]}]"
+        assertRefused("No section has the source", changeValue("theory", "parts", "\"$otherSource\""))
     }
 
     @Test

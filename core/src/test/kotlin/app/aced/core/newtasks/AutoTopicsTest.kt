@@ -1,6 +1,7 @@
 package app.aced.core.newtasks
 
 import app.aced.core.learning.DailyGoals
+import app.aced.core.learning.LearningProgress
 import app.aced.core.learning.TODAY
 import app.aced.core.learning.TaskInfo
 import app.aced.core.learning.pool
@@ -45,7 +46,7 @@ class AutoTopicsTest {
     }
 
     private fun choose(open: Set<String>, tasks: List<TaskInfo> = emptyList()): List<String> {
-        val overview = readOverview(pool(topics, tasks), open, DailyGoals(), TODAY)
+        val overview = readOverview(pool(topics, tasks), LearningProgress(open), DailyGoals(), TODAY)
 
         return chooseAutoTopics(overview).map { it.id }
     }

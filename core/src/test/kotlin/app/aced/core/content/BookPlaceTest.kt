@@ -17,6 +17,12 @@ class BookPlaceTest {
     }
 
     @Test
+    fun `the number of a section is not shown`() {
+        assertEquals(module.findPlace("murphy5:53A"), module.findPlace("murphy5:53A#2"))
+        assertEquals(module.findPlace("destination-b2:p198"), module.findPlace("destination-b2:p198#3"))
+    }
+
+    @Test
     fun `an unknown book is shown by its id`() {
         assertEquals(BookPlace("other-book", null, unit = "7", page = null), module.findPlace("other-book:7"))
     }
