@@ -186,6 +186,21 @@
     <string name="no_hidden_tasks">No hidden tasks.</string>
     <string name="show_again">Show again</string>
 
+    <!-- Reminders -->
+    <string name="reminders">Reminders</string>
+    <string name="reminders_note">Only on days when the daily goal is not met yet. A reminder can come a little late.</string>
+    <string name="reminder_time">Reminder %1$d, %2$s, change the time</string>
+    <string name="reminder_switch">Reminder %1$d at %2$s</string>
+    <string name="choose_time">Reminder time</string>
+    <string name="save_time">Set</string>
+    <string name="notifications_off">Android does not let Aced show notifications, so no reminder can appear.</string>
+    <string name="open_notification_settings">Open notification settings</string>
+    <string name="battery_note">Some phones stop apps in the background to save battery, and then reminders do not come.</string>
+    <string name="open_battery_settings">Battery settings of Aced</string>
+    <string name="settings_not_opened">These settings could not be opened. Find Aced in the settings of the phone.</string>
+    <string name="reminder_title">Time for some English?</string>
+    <string name="reminder_text">Your tasks for today are ready when you are.</string>
+
     <!-- Import -->
     <string name="import_title">Import</string>
     <string name="importing">Importing…</string>

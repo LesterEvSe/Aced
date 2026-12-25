@@ -8,7 +8,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 
 ## Progress
 
-**Next:** finish step 9, then the phone tests of step 10. The book topics of step 11 go on next to it.
+**Next:** step 10, the tests on the phone: keyboard, reminders, backup. The book topics of step 11 go on next to it.
 
 - [x] Step 0. Plan, design, guides, work rules
 - [x] Step 1. Project skeleton, scripts, data, import
@@ -19,7 +19,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 - [x] Step 6. New tasks with a language model
 - [x] Step 7. Backup and restore
 - [x] Step 8. Statistics
-- [ ] Step 9. Reminders. *In work*
+- [x] Step 9. Reminders
 - [ ] Step 10. Phone and first release. *A test version is on the phone, all files import there*
 - [ ] Step 11. Books: all other topics. *All grammar topics from Murphy are made and checked, 20 topics with 2,635 tasks. Left: four topics about words, Destination B2, Evans*
 

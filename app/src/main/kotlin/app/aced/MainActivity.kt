@@ -8,6 +8,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import app.aced.reminders.EXTRA_OPEN_TODAY
 import app.aced.ui.AcedScreens
 import app.aced.ui.AppTheme
 import app.aced.ui.BackupViewModel
@@ -41,6 +42,7 @@ class MainActivity : ComponentActivity() {
         // Not after the screen is created again: the file is imported already.
         if (savedInstanceState == null) {
             importShared(intent)
+            openFromReminder(intent)
         }
 
         setContent {
@@ -55,12 +57,26 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
 
         importShared(intent)
+        openFromReminder(intent)
+    }
+
+    /** The goal may be met now, or the times may be new. */
+    override fun onStop() {
+        super.onStop()
+
+        parts.reminders.planLater()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
 
         outState.putStringArrayList(OPEN_SCREENS, navigator.save())
+    }
+
+    private fun openFromReminder(intent: Intent) {
+        if (intent.getBooleanExtra(EXTRA_OPEN_TODAY, false)) {
+            navigator.openTab(Screen.Today)
+        }
     }
 
     private fun importShared(intent: Intent) {

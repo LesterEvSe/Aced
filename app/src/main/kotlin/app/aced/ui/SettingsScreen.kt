@@ -80,6 +80,8 @@ fun SettingsScreen(
 
         DailyGoal(data.dailyGoal, onChange = { goal -> reading.change { parts.learning.setDailyGoal(goal) } })
 
+        RemindersSection(parts.reminders)
+
         Column {
             ListRow(stringResource(R.string.disputed_answers), data.disputes) { navigator.open(Screen.Disputes) }
             HorizontalDivider(color = Colors.line)

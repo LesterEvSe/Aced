@@ -9,7 +9,7 @@ For somebody who sees this code for the first time and wants to change something
 
 ## In short
 
-An offline Android app in Kotlin. It imports files with tasks and theory, checks them, and keeps them in a Room database. It has the screens Today, Topics, Theory, Exercise, Set result, Statistics, Settings and New tasks, and it saves and restores a backup (steps 5 to 8 of the plan). Reminders do not exist yet.
+An offline Android app in Kotlin. It imports files with tasks and theory, checks them, and keeps them in a Room database. It has the screens Today, Topics, Theory, Exercise, Set result, Statistics, Settings and New tasks, and it saves and restores a backup, and it sends reminders (steps 5 to 9 of the plan).
 
 ```mermaid
 flowchart LR
@@ -40,6 +40,7 @@ In `core/src/main/kotlin/app/aced/core`:
 | `learning` | Calculates the strength and the grade of a topic from the log, and chooses the tasks to practise | [TaskPool](../core/src/main/kotlin/app/aced/core/learning/TaskPool.kt), [TopicHistory](../core/src/main/kotlin/app/aced/core/learning/TopicHistory.kt) |
 | `backup` | The file with all data: which tables it has, writing, reading and checking it | [BackupTable](../core/src/main/kotlin/app/aced/core/backup/BackupTable.kt), [BackupReader](../core/src/main/kotlin/app/aced/core/backup/BackupReader.kt) |
 | `newtasks` | The two prompts for a language model, and reading its replies | [TaskPrompt](../core/src/main/kotlin/app/aced/core/newtasks/TaskPrompt.kt), [TaskReply](../core/src/main/kotlin/app/aced/core/newtasks/TaskReply.kt) |
+| `reminders` | The saved reminder times and the next moments for them | [NextReminders](../core/src/main/kotlin/app/aced/core/reminders/NextReminders.kt) |
 | `practice` | A running daily session or series: question, answer, result, next set | [Practice](../core/src/main/kotlin/app/aced/core/practice/Practice.kt) |
 
 In `app/src/main/kotlin/app/aced`:
@@ -66,6 +67,7 @@ A screen talks only to three classes: `AppParts.learning` (a `LearningStore`), `
 | Exercise, Set result | `practice.state` | the functions of `Practice`, see below |
 | Statistics | `learning.readStatistics()`: the streaks, the different tasks solved, `calendar` for 20 weeks, `topics` with strength now and 30 days ago, `formats` with first attempts | Nothing |
 | Settings | `learning.readDailyGoal()`, `readOpenDisputes()`, `readHiddenTasks()` | `setDailyGoal(goal)`, `acceptDispute(attemptId)`, `rejectDispute(attemptId)`, `showTask(taskId)` |
+| Settings, reminders | `reminders.read()`, `notification.isAllowed()` | `reminders.save(settings)` |
 | Backup | `backups.check`, `countAnswers` | `save`, `restore` |
 | New tasks | `newTasks.chooseTopics()`, `prepare(topicIds, types, count)`, `writePrompt(order)`, `readReply(reply, order)`, `writeCheckPrompt(tasks)`, `readCheck(reply, tasks)` | `newTasks.add(tasks)` |
 
@@ -156,6 +158,8 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 
 **Number of tasks.** `AppParts.taskCount` is a Flow, so Settings changes by itself after an import.
 
+**Reminders.** `app/reminders`: `Reminders` plans one inexact alarm per time (`setAndAllowWhileIdle`, no exact alarm permission). An alarm reaches `ReminderReceiver`, which shows a notification only if the goal of today is not met, and plans again. It also plans after a restart, an update and a new time or time zone. `MainActivity.onStop` and a restore plan again too, so no other change has to call it.
+
 ## Data
 
 | Table | One row is |
@@ -167,7 +171,7 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | `hidden_tasks` | "This exercise is broken" for one task. Undo deletes the row |
 | `topic_switches` | A topic that is open or closed |
 | `daily_goals` | A daily goal and the first day on which it counts. Before the first row the goal is 10 |
-| `settings` | A name and a value. Now only `bank_version` |
+| `settings` | A name and a value. `bank_version` and `reminders` |
 
 - `details` in `tasks` is JSON with the fields that only this format has, for example `accepted`. Read it with `JsonFields`. A new format needs no new column.
 - `sections` in `theory` is JSON as in the theory guide. `readSections` turns it into `TheorySection` objects. The import uses the same function as the check.
@@ -217,6 +221,8 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 - **`suspend` without a library.** `core` has no coroutines library. Its tests use the small helper `await` in `Suspending.kt`.
 - **Android reads regular expressions more strictly than the computer.** A `}` that is not part of a repetition must be written `\}`. The tests run on the JVM, so only the emulator shows such a mistake.
 - **Robolectric lists assets differently** from Android, see `AssetModules.findFirst`.
+- **Planning again drops a late alarm.** The next moment is always after now, so a reminder that Android has delayed is gone if the app is closed in between. The user has just used the app then.
+- **A force stop removes all alarms** until the app is opened and left again.
 - **The database has version 1 and no migrations.** Until the first release (step 10) the tables may change without one: then uninstall the app from the emulator. After the release every change needs a migration.
 - **Several emulators.** `scripts/install.sh` uses only the virtual device `aced` and never a phone.
 - **Build and emulator together need much memory.** Gradle runs without a daemon for this reason.
@@ -247,6 +253,7 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | A new setting | A name for `saveSetting` in `DecisionDao.kt`, no new column |
 | A new table or column | `Tables.kt` or `DecisionTables.kt`, `Daos.kt` or `DecisionDao.kt`, `AcedDatabase.kt`, commit the new file in `app/schemas`, and the next line |
 | What a backup has | `BackupTable.kt`, `BACKUP_VERSION` in `BackupHeader.kt`, `RowRules.kt`, reading of the older version, their tests |
+| Reminders | `app/reminders`, `core/reminders`, `ReminderStore.kt`, `RemindersSection.kt` |
 | Saving and restoring on the screen | `BackupScreen.kt`, `BackupViewModel.kt`, `SettingsScreen.kt` |
 | Answers written to the log | `AttemptRow` in `Tables.kt`, `NewAttempt` in `PracticeStore.kt`, `Rows.kt`, section 6 of the plan |
 | A new screen | `Screen.kt`, `AcedScreens.kt`, the screen itself, a tab also in `BottomBar.kt` |
@@ -270,6 +277,7 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | `DailySetTest`, `WeakTopicsTest`, `SeriesTest`, `TaskPoolTest` | Which tasks are chosen, with many fixed seeds, and what happens with too few tasks |
 | `StatisticsTest`, `BigStatisticsTest`, `BigStatisticsStoreTest` | The numbers of Statistics from a history counted by hand, and the time with 50,000 answers |
 | `DailyCountTest`, `StreakTest`, `OverviewTest` | Solved tasks, the daily goal, the week, the streak, the numbers of Today and Topics |
+| `NextRemindersTest`, `ReminderSettingsTest` | The next reminder times, also at midnight and in summer time, and a broken saved value |
 | `PracticeTest` | A practice with a store that can fail or wait: saved before the result, pressed twice, closed in the middle, time |
 | `AutoTopicsTest`, `TaskPromptTest` | Which topics "Auto" takes, what stands in the prompt, and that its example can be imported |
 | `TaskReplyTest`, `CheckingTest` | Replies with text around them, broken, cut off, with known ids or sentences, and what marks a task |

@@ -145,6 +145,9 @@ object Type {
 private val colorScheme = darkColorScheme(
     primary = Colors.accent,
     onPrimary = Colors.strongText,
+    primaryContainer = Colors.keyBack,
+    onPrimaryContainer = Colors.strongText,
+    surfaceContainerHighest = Colors.surface,
     background = Colors.ground,
     onBackground = Colors.text,
     surface = Colors.ground,

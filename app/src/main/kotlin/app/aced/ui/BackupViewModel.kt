@@ -35,6 +35,8 @@ sealed interface BackupState {
 class BackupViewModel(
     private val files: PickedFiles,
     private val backups: BackupStore,
+    /** The restored data can have other reminder times. */
+    private val onRestored: () -> Unit = {},
 ) : ViewModel() {
     private val currentState = MutableStateFlow<BackupState>(BackupState.Ready)
     val state: StateFlow<BackupState> = currentState
@@ -65,6 +67,8 @@ class BackupViewModel(
 
         run(BackupState.Restoring, R.string.nothing_restored) {
             backups.restore({ files.openForReading(confirmed.file) }, confirmed.header)
+
+            onRestored()
 
             BackupState.Restored(confirmed.header)
         }

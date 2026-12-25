@@ -13,6 +13,8 @@ import app.aced.data.Importer
 import app.aced.data.LearningStore
 import app.aced.data.NewTaskStore
 import app.aced.data.PickedFiles
+import app.aced.data.ReminderStore
+import app.aced.reminders.Reminders
 import java.time.ZonedDateTime
 import kotlin.random.Random
 import kotlin.time.TimeSource
@@ -34,6 +36,7 @@ class AppParts(context: Context) {
     val learning = LearningStore(database, module, bank::load, now)
     val backups = BackupStore(database, modules, bank, now)
     val newTasks = NewTaskStore(database, learning, Random.Default)
+    val reminders = Reminders(context.applicationContext, ReminderStore(database), learning, now)
 
     /** Changes by itself after an import. */
     val taskCount = database.tasks().watchCount()
