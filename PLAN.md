@@ -300,7 +300,7 @@ Statistics are essential. They show solved tasks, so they grow by learning and n
 - Each format: the share of correct first attempts in the last 30 days.
 - The streak, the longest streak, and the number of different tasks ever solved.
 
-The *streak* is the number of days in a row on which the daily goal was met. The goal counts **all** answers, so a hard day with many mistakes does not break it. Today does not break it until the day is over.
+The *streak* is the number of days in a row on which the daily goal was met. The goal counts **all** answers, so a hard day with many mistakes does not break it. Every goal is saved with its date: a new goal counts from today, and old days keep the goal that they had. Today does not break it until the day is over.
 
 ### 8.2 Reminders
 
