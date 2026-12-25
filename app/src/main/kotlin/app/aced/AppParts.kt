@@ -9,12 +9,15 @@ import app.aced.data.AssetModules
 import app.aced.data.BackupStore
 import app.aced.data.BankLoader
 import app.aced.data.ClipboardText
+import app.aced.data.ContentSharing
 import app.aced.data.Importer
 import app.aced.data.LearningStore
 import app.aced.data.NewTaskStore
 import app.aced.data.PickedFiles
+import app.aced.data.PreviousVersions
 import app.aced.data.ReminderStore
 import app.aced.reminders.Reminders
+import java.time.Instant
 import java.time.ZonedDateTime
 import kotlin.random.Random
 import kotlin.time.TimeSource
@@ -35,6 +38,8 @@ class AppParts(context: Context) {
     private val bank = BankLoader({ modules.readTaskFiles(module.id) }, importer, database)
     val learning = LearningStore(database, module, bank::load, now)
     val backups = BackupStore(database, modules, bank, now)
+    val sharing = ContentSharing(context.applicationContext, database, module.id)
+    val versions = PreviousVersions(context.filesDir.resolve("versions"), sharing, now = { Instant.now() })
     val newTasks = NewTaskStore(database, learning, Random.Default)
     val reminders = Reminders(context.applicationContext, ReminderStore(database), learning, now)
 

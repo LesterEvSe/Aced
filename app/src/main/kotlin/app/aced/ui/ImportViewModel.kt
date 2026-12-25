@@ -10,6 +10,8 @@ import app.aced.data.FileTooBigException
 import app.aced.data.ImportResult
 import app.aced.data.Importer
 import app.aced.data.PickedFiles
+import app.aced.data.PreviousVersion
+import app.aced.data.PreviousVersions
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +32,7 @@ sealed interface ImportState {
 class ImportViewModel(
     private val files: PickedFiles,
     private val importer: Importer,
+    private val versions: PreviousVersions,
 ) : ViewModel() {
     private val currentState = MutableStateFlow<ImportState>(ImportState.Ready)
     val state: StateFlow<ImportState> = currentState
@@ -41,7 +44,12 @@ class ImportViewModel(
         }
     }
 
-    fun import(file: Uri) {
+    fun import(file: Uri) = importBytes { files.read(file) }
+
+    /** Imports a copy that the app made before an earlier import. */
+    fun bringBack(version: PreviousVersion) = importBytes { versions.read(version) }
+
+    private fun importBytes(readBytes: suspend () -> ByteArray) {
         if (currentState.value == ImportState.Working) {
             return
         }
@@ -49,15 +57,15 @@ class ImportViewModel(
         currentState.value = ImportState.Working
 
         viewModelScope.launch {
-            val bytes = read(file) ?: return@launch
+            val bytes = read(readBytes) ?: return@launch
             currentState.value = save(bytes)
         }
     }
 
     /** Gives null and shows a message if the file cannot be read. */
-    private suspend fun read(file: Uri): ByteArray? =
+    private suspend fun read(readBytes: suspend () -> ByteArray): ByteArray? =
         try {
-            withContext(Dispatchers.IO) { files.read(file) }
+            withContext(Dispatchers.IO) { readBytes() }
         } catch (error: CancellationException) {
             throw error
         } catch (_: FileTooBigException) {
@@ -72,7 +80,7 @@ class ImportViewModel(
 
     private suspend fun save(bytes: ByteArray): ImportState =
         try {
-            ImportState.Done(importer.import(bytes))
+            ImportState.Done(importer.import(bytes, beforeSave = versions::keep))
         } catch (error: CancellationException) {
             throw error
         } catch (error: BadContentException) {

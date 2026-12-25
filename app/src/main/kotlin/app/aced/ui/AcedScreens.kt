@@ -69,6 +69,14 @@ fun AcedScreens(
                         Screen.Disputes -> DisputesScreen(parts, navigator)
                         Screen.HiddenTasks -> HiddenTasksScreen(parts, navigator)
                         Screen.Import -> ImportScreen(importModel, navigator)
+                        Screen.Versions -> VersionsScreen(
+                            versions = parts.versions,
+                            navigator = navigator,
+                            onBringBack = { version ->
+                                importModel.bringBack(version)
+                                navigator.open(Screen.Import)
+                            },
+                        )
                         Screen.Backup -> BackupScreen(backupModel, navigator)
                         Screen.NewTasks -> NewTasksScreen(parts, newTasksModel, navigator)
                         is Screen.Parts -> PartsScreen(screen, parts, navigator, importFile)

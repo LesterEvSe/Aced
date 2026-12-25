@@ -15,6 +15,7 @@ class NavigatorTest {
             Screen.Disputes,
             Screen.HiddenTasks,
             Screen.Import,
+            Screen.Versions,
             Screen.NewTasks,
             Screen.Backup,
             Screen.Statistics,

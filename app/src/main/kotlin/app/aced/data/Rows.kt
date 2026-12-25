@@ -49,6 +49,13 @@ private fun TextGapColumns.toGap() = TextGap(TaskText(contextId, title, text), n
 
 fun TheoryPage.toRow() = TheoryRow(module, topic, sections.toString(), parts?.toString())
 
+fun TheoryRow.toPage() = TheoryPage(
+    module = module,
+    topic = topic,
+    sections = Json.parseToJsonElement(sections).jsonArray,
+    parts = parts?.let { Json.parseToJsonElement(it).jsonArray },
+)
+
 fun TheoryRow.readSections(): List<TheorySection> = readSections(Json.parseToJsonElement(sections).jsonArray)
 
 /** [name] is the title if the whole page is one part. */

@@ -16,6 +16,7 @@ sealed interface Screen {
     data object Disputes : Screen
     data object HiddenTasks : Screen
     data object Import : Screen
+    data object Versions : Screen
     data object NewTasks : Screen
     data object Backup : Screen
 
@@ -44,6 +45,7 @@ sealed interface Screen {
         Disputes -> "disputes"
         HiddenTasks -> "hidden"
         Import -> "import"
+        Versions -> "versions"
         NewTasks -> "newtasks"
         Backup -> "backup"
         is Parts -> join("parts", topic)
@@ -64,6 +66,7 @@ fun readScreen(text: String): Screen? {
         "disputes" -> Screen.Disputes
         "hidden" -> Screen.HiddenTasks
         "import" -> Screen.Import
+        "versions" -> Screen.Versions
         "newtasks" -> Screen.NewTasks
         "backup" -> Screen.Backup
         "parts" -> Screen.Parts(parts[1])

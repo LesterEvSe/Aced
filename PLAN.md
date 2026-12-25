@@ -138,6 +138,8 @@ Each format is one class in `:core` with one interface: check the fields, check 
 - Theory is imported only as a whole page. A page with an unknown topic or an unknown kind of block is rejected.
 - If the file is not valid JSON or `schema` is not 1, import nothing and say why.
 - An existing `id` updates the task and keeps its history. A theory page replaces the old page of that topic.
+- **Share tasks and theory** in Settings makes one file with everything of this exam and opens the share menu of Android. It has tasks from language models too, but no answers, disputes or settings. Another Aced imports it like any file.
+- Before every import from a file the app keeps a copy of all tasks and theory, the last three different ones. **Previous versions** in Settings brings one back with a normal import: replaced tasks and pages return, later tasks and all answers stay.
 - The tasks of `bank/` are built into the app. They are imported at the first start and again after an update that changed them.
 
 ### 4.4 New tasks with a language model
@@ -325,7 +327,7 @@ The look, sizes and colours are in [docs/design.md](docs/design.md). The bottom 
 5. **Set result.** Score, and "Next set" or "Finish". Every wrong answer shows the same as the answer screen: all accepted answers, the rule, a link to the theory section and "My answer is also correct", which makes the answer disputed (5.4).
 6. **New tasks.** See 4.4.
 7. **Statistics.** See 8.1.
-8. **Settings.** Import, backup and restore, daily goal, reminder times, disputed answers, hidden tasks.
+8. **Settings.** Import, sharing of tasks and theory, backup and restore, daily goal, reminder times, disputed answers, hidden tasks, previous versions of tasks and theory.
 
 ### 8.1 Statistics
 
@@ -575,6 +577,7 @@ The app alone does not make a confident C1. It trains the paper, and real readin
 - **Other exams**, for example the Ukrainian ЄВІ: a new folder in `bank/` with its topics, a screen for choosing the module, and new formats if the exam needs them. Read the current official programme before planning it. Its theory also comes only from books.
 - **Tasks without one fixed answer**: exercises of the books that need a picture or your own ideas. They need a new format, because the app cannot compare the answer with a list. Until then they are left out and counted.
 - **Checking of own texts with AI**: a model reads a sentence or a longer text and explains the mistakes. The app has no internet, so the first way to try is the same as in 4.4: copy a prompt, paste the reply.
+- **Files that overlap**: now the file that is loaded last wins (4.3). A smaller or older theory page can replace a better one without a question, and **Previous versions** brings it back. Later the app shows before the import what is new, the same, changed or smaller, and the user decides about changed tasks and pages.
 - **Report for a model**: export recent mistakes and disputed answers, import advice.
 - **Results from other places**, such as 8/10 on a website.
 - **Mixed series** from two or three topics, and series of 20.

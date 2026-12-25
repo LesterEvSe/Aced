@@ -7,7 +7,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import app.aced.AppParts
 
 fun createViewModels(parts: AppParts): ViewModelProvider.Factory = viewModelFactory {
-    initializer { ImportViewModel(parts.files, parts.importer) }
+    initializer { ImportViewModel(parts.files, parts.importer, parts.versions) }
     initializer { BackupViewModel(parts.files, parts.backups) { parts.reminders.planLater() } }
     initializer { PracticeViewModel(parts::newPractice) }
     initializer {

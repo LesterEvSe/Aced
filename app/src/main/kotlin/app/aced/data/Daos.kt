@@ -28,6 +28,9 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE id = :id")
     suspend fun find(id: String): TaskRow?
 
+    @Query("SELECT * FROM tasks WHERE module = :module ORDER BY id")
+    suspend fun readAll(module: String): List<TaskRow>
+
     /** Only what the choice of tasks needs, because there can be thousands of tasks. */
     @Query("SELECT id, module, topic, type, source FROM tasks WHERE module = :module ORDER BY id")
     suspend fun readInfos(module: String): List<TaskInfo>

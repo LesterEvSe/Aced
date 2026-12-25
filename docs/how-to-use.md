@@ -40,6 +40,27 @@ You can also press **Share** or **Open with** in a file manager and choose Aced.
 
 **Your own files.** The formats, with examples that you can copy, are in the [task guide](task-guide.md) and the [theory guide](theory-guide.md). Two small files that work are in [core/src/test/resources](../core/src/test/resources).
 
+### When two files have the same things
+
+Nothing is loaded twice. The file that you load **last** wins:
+
+| In both files | What happens |
+|---|---|
+| A task with the same `id` | It is replaced by the new one and counted under **Updated tasks**, also if nothing in it changed. Your answers to it stay |
+| Theory of the same topic | The whole page is replaced, the two pages are not mixed. If the new page is shorter, the rest of the old one is gone |
+| The same sentence with another `id` | Both tasks stay, because the app compares only the `id` |
+| Everything that is only in the app | It stays. An import never deletes a task, a topic or an answer |
+
+**If the new file made something worse:** open **Settings**, **Previous versions**, and press **Bring back**. Before every import the app saves a copy of all tasks and theory by itself, and it keeps the last three. Replaced tasks and pages return, tasks that came later stay, and your answers do not change.
+
+## Share tasks and theory
+
+**Settings**, **Share tasks and theory** makes one file from everything in the app and opens the share menu of your phone, for example for Telegram. The other person opens the file with Aced or uses **Import a file**.
+
+The file also has the tasks that you made with a language model. It does not have your answers, statistics and settings. For those use a [backup](#backup).
+
+Text of books is protected by copyright. Share a file with such text only between your own devices.
+
 ## Every day
 
 Open **Today** and press **Start** on **Learning session**. The app decides everything, and it takes about 15 minutes:

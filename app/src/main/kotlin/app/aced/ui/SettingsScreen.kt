@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.aced.AppParts
 import app.aced.R
+import app.aced.data.ContentSharing
 import java.time.LocalDate
 
 private const val BACKUP_TYPE = "application/json"
@@ -39,7 +40,7 @@ private const val GOAL_STEP = 5
 private const val LOWEST_GOAL = 5
 private const val HIGHEST_GOAL = 100
 
-private data class SettingsData(val dailyGoal: Int, val disputes: Int, val hidden: Int)
+private data class SettingsData(val dailyGoal: Int, val disputes: Int, val hidden: Int, val versions: Int)
 
 @Composable
 fun SettingsScreen(
@@ -55,6 +56,7 @@ fun SettingsScreen(
             dailyGoal = parts.learning.readDailyGoal(),
             disputes = parts.learning.readOpenDisputes().size,
             hidden = parts.learning.readHiddenTasks().size,
+            versions = parts.versions.readList().size,
         )
     }
 
@@ -72,7 +74,7 @@ fun SettingsScreen(
             DatabaseProblem(reading::readAgain)
         }
 
-        Files(taskCount, onImport)
+        Files(taskCount, onImport, parts.sharing)
 
         val data = reading.value ?: return@Column
 
@@ -84,6 +86,8 @@ fun SettingsScreen(
             ListRow(stringResource(R.string.disputed_answers), data.disputes) { navigator.open(Screen.Disputes) }
             HorizontalDivider(color = Colors.line)
             ListRow(stringResource(R.string.hidden_tasks), data.hidden) { navigator.open(Screen.HiddenTasks) }
+            HorizontalDivider(color = Colors.line)
+            ListRow(stringResource(R.string.previous_versions), data.versions) { navigator.open(Screen.Versions) }
         }
 
         Backup(onSaveBackup, onRestoreBackup)
@@ -92,11 +96,15 @@ fun SettingsScreen(
 
 /** [taskCount] is null until the database is open. */
 @Composable
-private fun Files(taskCount: Int?, onImport: (Uri) -> Unit) {
+private fun Files(taskCount: Int?, onImport: (Uri) -> Unit, sharing: ContentSharing) {
     Card {
         Text(taskCount?.let { pluralStringResource(R.plurals.tasks_in_app, it, it) }.orEmpty())
         Note(stringResource(R.string.import_note))
         ImportButton(onImport)
+
+        if (taskCount != null && taskCount > 0) {
+            ShareButton(sharing)
+        }
     }
 }
 

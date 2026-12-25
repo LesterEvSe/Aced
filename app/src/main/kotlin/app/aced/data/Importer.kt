@@ -16,9 +16,13 @@ data class ImportResult(
 
 /** Puts the good tasks and theory pages of a file into the database. Attempts are never touched. */
 class Importer(private val reader: ContentReader, private val database: AcedDatabase) {
-    /** Throws BadContentException if nothing of the file can be used. */
-    suspend fun import(file: ByteArray): ImportResult {
+    /**
+     * Throws BadContentException if nothing of the file can be used.
+     * [beforeSave] runs only for a file that can be used. If it fails, nothing is imported.
+     */
+    suspend fun import(file: ByteArray, beforeSave: suspend () -> Unit = {}): ImportResult {
         val content = withContext(Dispatchers.Default) { reader.read(file) }
+        beforeSave()
 
         return save(content)
     }

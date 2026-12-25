@@ -7,7 +7,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 
-private const val SCHEMA = 1
+internal const val SCHEMA = 1
 
 internal const val TASKS = "exercises"
 internal const val THEORY = "theory"

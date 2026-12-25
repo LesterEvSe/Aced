@@ -122,6 +122,10 @@ After every call the screen shows `practice.state`:
 4. `readTasks` or `readTheory` reads every item on its own (`readEach`). A bad one becomes `Rejected` with its id and the reason, the others go on. For a task, `TaskReader` checks the common fields, then its `TaskFormat` checks the rest.
 5. `Importer` saves everything in one transaction and counts new and updated tasks.
 
+**Previous versions.** `ImportViewModel` gives `PreviousVersions.keep` to `Importer`, which calls it when the file is good and nothing is saved yet. If the copy fails, nothing is imported. The copies are files of `writeContent` in the folder `versions`, not in a backup. `bringBack` is a normal import of such a file. The tasks of `bank/` are imported without a copy.
+
+**Sharing.** `ShareButton` in Settings asks `ContentSharing` for a file. It reads all tasks and theory of the exam, and `writeContent` in `:core` writes what `ContentReader` reads. Two texts with one id get different ids. The file is in the cache folder `shared`, and `FileProvider` gives it only to the app that the user chooses.
+
 If the whole file is unusable, `ContentReader` throws `BadContentException` and nothing is saved. `FileTooBigException` comes from `PickedFiles`.
 
 **New tasks from a language model.** The app has no internet, so the user carries the texts between the app and a chat.
@@ -282,6 +286,8 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | A new table or column | `Tables.kt`, `DecisionTables.kt` or `ProgressTables.kt` and its DAO, `AcedDatabase.kt`, `Migrations.kt`, `MigrationTest.kt`, commit the new file in `app/schemas`, and the next line |
 | What a backup has | `BackupTable.kt`, `BACKUP_VERSION` in `BackupHeader.kt`, `RowRules.kt`, reading of the older version, their tests |
 | Reminders | `app/reminders`, `core/reminders`, `ReminderStore.kt`, `RemindersSection.kt` |
+| The file for another Aced | `ContentWriter.kt`, `ContentSharing.kt`, `ShareButton.kt` and their tests |
+| Copies before an import | `PreviousVersions.kt`, `VersionsScreen.kt`, `PreviousVersionsTest.kt` |
 | Saving and restoring on the screen | `BackupScreen.kt`, `BackupViewModel.kt`, `SettingsScreen.kt` |
 | Answers written to the log | `AttemptRow` in `Tables.kt`, `NewAttempt` in `PracticeStore.kt`, `Rows.kt`, section 6 of the plan |
 | A new screen | `Screen.kt`, `AcedScreens.kt`, the screen itself, a tab also in `BottomBar.kt` |

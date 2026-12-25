@@ -166,6 +166,9 @@
     </plurals>
     <string name="import_note">Files with tasks or theory. You can also open a file in your Files app and choose Aced.</string>
     <string name="import_file">Import a file</string>
+    <string name="share_content">Share tasks and theory</string>
+    <string name="share_note">One file for another Aced, without your answers. If it has text of books, use it only for yourself.</string>
+    <string name="share_failed">The file could not be made.</string>
     <string name="daily_goal">Daily goal</string>
     <string name="daily_goal_note">Answers per day. It counts for the streak.</string>
     <string name="goal_less">Lower the daily goal</string>
@@ -178,6 +181,14 @@
     <string name="reject">Count it as wrong</string>
     <string name="no_hidden_tasks">No hidden tasks.</string>
     <string name="show_again">Show again</string>
+
+    <!-- Previous versions -->
+    <string name="previous_versions">Previous versions</string>
+    <string name="no_versions">There are no previous versions yet. The app saves one before every import.</string>
+    <string name="versions_note">Tasks and theory as they were before your last imports. Your answers do not change, and tasks that came later stay.</string>
+    <string name="version_until">Until %s</string>
+    <string name="version_content">Tasks: %1$d · Theory pages: %2$d</string>
+    <string name="bring_back">Bring back</string>
 
     <!-- Reminders -->
     <string name="reminders">Reminders</string>
