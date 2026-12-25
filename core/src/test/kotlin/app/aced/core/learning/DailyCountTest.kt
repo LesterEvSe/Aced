@@ -1,5 +1,6 @@
 package app.aced.core.learning
 
+import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -36,10 +37,28 @@ class DailyCountTest {
     }
 
     @Test
-    fun `the attempts at a hidden task are left out`() {
+    fun `an answer at a hidden task counts for the daily goal, but is not solved`() {
         val log = listOf(attempt(1, correct = true))
 
-        assertCounts(solved = 0, answers = 0, log, hiddenTasks = setOf("task-1"))
+        assertCounts(solved = 0, answers = 1, log, hiddenTasks = setOf("task-1"))
+    }
+
+    @Test
+    fun `the week starts on Monday and ends today`() {
+        // 4 March 2027 is a Thursday.
+        val thursday = LocalDate.of(2027, 3, 4)
+        val log = listOf(
+            attempt(1, correct = true, date = thursday.minusDays(4)),
+            attempt(2, correct = true, date = thursday.minusDays(3)),
+            attempt(3, correct = true, date = thursday.minusDays(3)),
+            attempt(4, correct = false, date = thursday.minusDays(1)),
+            attempt(5, correct = true, date = thursday),
+        )
+        val judged = judgeAttempts(log, emptyMap(), emptySet())
+
+        assertEquals(listOf(2, 0, 0, 1), countSolvedThisWeek(judged, thursday))
+        assertEquals(listOf(2), countSolvedThisWeek(judged, thursday.minusDays(3)))
+        assertEquals(7, countSolvedThisWeek(judged, thursday.plusDays(3)).size)
     }
 
     private fun assertCounts(
@@ -52,6 +71,6 @@ class DailyCountTest {
         val judged = judgeAttempts(log, disputes, hiddenTasks)
 
         assertEquals(solved, countSolved(judged, TODAY))
-        assertEquals(answers, countAnswers(judged, TODAY))
+        assertEquals(answers, countAnswers(log, TODAY))
     }
 }

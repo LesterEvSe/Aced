@@ -10,6 +10,8 @@ internal object ChoiceFormat : TaskFormat {
     override val id = "choice"
     override val fields = setOf("options", "answer")
 
+    override val canDispute = false
+
     private val optionCount = 2..5
 
     override fun check(task: Task, module: ExamModule) {
@@ -32,6 +34,12 @@ internal object ChoiceFormat : TaskFormat {
             throw BadContentException("\"answer\" is not one of the options")
         }
     }
+
+    override fun question(task: Task, module: ExamModule) = Question.Choice(
+        prompt = splitPrompt(task.prompt),
+        options = JsonFields(task.details).texts("options"),
+        text = questionText(task),
+    )
 
     override fun correctAnswers(task: Task): List<String> = listOf(JsonFields(task.details).text("answer"))
 

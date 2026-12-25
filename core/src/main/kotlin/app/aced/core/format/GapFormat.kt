@@ -8,6 +8,7 @@ import app.aced.core.content.Task
 internal object GapFormat : TaskFormat {
     override val id = "gap"
     override val fields = setOf("accepted")
+    override val canDispute = true
 
     override fun check(task: Task, module: ExamModule) {
         if (task.textGap == null) {
@@ -18,6 +19,9 @@ internal object GapFormat : TaskFormat {
 
         correctAnswers(task)
     }
+
+    override fun question(task: Task, module: ExamModule) =
+        Question.Gap(prompt = splitPrompt(task.prompt), text = questionText(task))
 
     override fun correctAnswers(task: Task): List<String> = JsonFields(task.details).texts("accepted")
 }

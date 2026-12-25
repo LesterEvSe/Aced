@@ -12,11 +12,17 @@ interface TaskFormat {
     /** The fields of a task file that only this format uses. They are kept in [Task.details]. */
     val fields: Set<String>
 
+    /** True if a wrong answer may be correct too, so the user can object. */
+    val canDispute: Boolean
+
     /** Throws [BadContentException] with the reason if the task breaks the rules of this format. */
     fun check(task: Task, module: ExamModule)
 
     /** All correct answers, the main one first. Never show them before the user answers. */
     fun correctAnswers(task: Task): List<String>
+
+    /** What a screen shows before the answer. */
+    fun question(task: Task, module: ExamModule): Question
 
     fun isCorrect(task: Task, answer: String): Boolean = matchesAny(answer, correctAnswers(task))
 

@@ -26,7 +26,7 @@ internal fun historyOf(
 ): TopicHistory {
     val judged = judgeAttempts(attempts, disputes, hiddenTasks)
 
-    return readTopicHistory(judged, MODULE, TOPIC)
+    return readTopicHistories(judged, MODULE)[TOPIC] ?: TopicHistory(emptyList(), lastCorrect = null)
 }
 
 /** Up to 120 answers to 40 tasks. The last one is at most 30 days before [TODAY]. */

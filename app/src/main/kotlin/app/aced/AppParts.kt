@@ -2,14 +2,29 @@ package app.aced
 
 import android.content.Context
 import app.aced.core.content.ContentReader
+import app.aced.core.practice.Practice
+import app.aced.core.practice.PracticeRequest
 import app.aced.data.AcedDatabase
 import app.aced.data.AssetModules
 import app.aced.data.Importer
+import app.aced.data.LearningStore
 import app.aced.data.PickedFiles
+import java.time.ZonedDateTime
+import kotlin.random.Random
+import kotlin.time.TimeSource
 
 /** Creates the parts of the app and connects them. There is one object for the whole app. */
 class AppParts(context: Context) {
+    // Asked every time, because the user can travel to another time zone.
+    private val now: () -> ZonedDateTime = { ZonedDateTime.now() }
+
+    private val modules = AssetModules(context.assets)
+
     val database = AcedDatabase.open(context)
     val files = PickedFiles(context.contentResolver)
-    val importer = Importer(ContentReader(AssetModules(context.assets)), database)
+    val importer = Importer(ContentReader(modules), database)
+    val learning = LearningStore(database, modules.findFirst(), now)
+
+    fun newPractice(request: PracticeRequest) =
+        Practice(request, learning, now, TimeSource.Monotonic, Random.Default)
 }

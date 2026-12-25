@@ -18,17 +18,24 @@ data class TaskInfo(
 class TaskPool(
     val module: ExamModule,
     allTasks: List<TaskInfo>,
-    log: List<Attempt>,
+    /** The whole log, also with the attempts at hidden tasks. */
+    val log: List<Attempt>,
     disputes: Map<Long, Dispute>,
     hiddenTasks: Set<String>,
 ) {
     val tasks: List<TaskInfo> = allTasks.filter { it.module == module.id && it.id !in hiddenTasks }
 
+    /** The log without hidden tasks and with the disputes applied. */
     val attempts: List<JudgedAttempt> = judgeAttempts(log, disputes, hiddenTasks)
 
     /** The place of the last attempt in the log. A bigger number is a newer attempt. */
     private val lastSeen: Map<String, Int> =
         attempts.withIndex().associate { (place, judged) -> judged.attempt.taskId to place }
+
+    private val histories: Map<String, TopicHistory> by lazy { readTopicHistories(attempts, module.id) }
+
+    fun historyOf(topic: String): TopicHistory =
+        histories[topic] ?: TopicHistory(rated = emptyList(), lastCorrect = null)
 
     fun isUnseen(task: TaskInfo): Boolean = task.id !in lastSeen
 

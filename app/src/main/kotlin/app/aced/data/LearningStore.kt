@@ -1,0 +1,156 @@
+package app.aced.data
+
+import androidx.room.withTransaction
+import app.aced.core.content.ExamModule
+import app.aced.core.content.Task
+import app.aced.core.content.findPlace
+import app.aced.core.format.findFormat
+import app.aced.core.format.withUserAnswers
+import app.aced.core.learning.Dispute
+import app.aced.core.learning.Overview
+import app.aced.core.learning.TaskPool
+import app.aced.core.learning.readOverview
+import app.aced.core.practice.NewAttempt
+import app.aced.core.practice.PracticeStore
+import java.time.ZonedDateTime
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+const val DEFAULT_DAILY_GOAL = 10
+
+private const val DAILY_GOAL = "daily_goal"
+
+/**
+ * Everything that the screens read and change, except the import and a running practice.
+ * Nothing here watches the database: a screen reads again when it is shown and after a change.
+ */
+class LearningStore(
+    private val database: AcedDatabase,
+    override val module: ExamModule,
+    private val now: () -> ZonedDateTime,
+) : PracticeStore {
+    private val decisions = database.decisions()
+
+    /** For Today and Topics. It is true only for today, so read it again when the app is shown. */
+    suspend fun readOverview(): Overview {
+        val pool = readPool()
+        val openTopics = readOpenTopics()
+        val goal = readDailyGoal()
+        val today = now().toLocalDate()
+
+        return withContext(Dispatchers.Default) { readOverview(pool, openTopics, goal, today) }
+    }
+
+    suspend fun readTheory(topicId: String): TopicTheory {
+        val topic = module.topics.first { it.id == topicId }
+        val page = database.theory().find(module.id, topicId)
+
+        return TopicTheory(
+            topic = topic,
+            sections = page?.readSections().orEmpty(),
+            places = topic.sources.map(module::findPlace),
+        )
+    }
+
+    suspend fun setTopicOpen(topicId: String, isOpen: Boolean) = database.withTransaction {
+        openTopicsAtFirstStart()
+        decisions.saveSwitches(listOf(TopicSwitchRow(module.id, topicId, isOpen)))
+    }
+
+    suspend fun readDailyGoal(): Int = decisions.readSetting(DAILY_GOAL)?.toIntOrNull() ?: DEFAULT_DAILY_GOAL
+
+    suspend fun setDailyGoal(goal: Int) {
+        require(goal > 0) { "The goal must be at least 1" }
+
+        decisions.saveSetting(SettingRow(DAILY_GOAL, goal.toString()))
+    }
+
+    /** The disputes that the user has not decided yet, the oldest first. */
+    suspend fun readOpenDisputes(): List<OpenDispute> = database.withTransaction {
+        val attempts = decisions.readOpenDisputes()
+        val tasks = findTasks(attempts.map { it.taskId })
+
+        attempts.mapNotNull { attempt -> tasks[attempt.taskId]?.let { showDispute(attempt, it) } }
+    }
+
+    /** The attempt counts as correct, and the answer is correct from now on. */
+    suspend fun acceptDispute(attemptId: Long) = decisions.decideDispute(attemptId, Dispute.ACCEPTED)
+
+    /** The attempt counts as wrong. */
+    suspend fun rejectDispute(attemptId: Long) = decisions.decideDispute(attemptId, Dispute.REJECTED)
+
+    /** The newest first. */
+    suspend fun readHiddenTasks(): List<HiddenTask> = database.withTransaction {
+        val hidden = decisions.readHiddenTasks().map { it.taskId }
+        val tasks = findTasks(hidden)
+
+        hidden.mapNotNull { id -> tasks[id]?.let(::showHidden) }
+    }
+
+    /** Undoes [hideTask]. The attempts at the task count again. */
+    suspend fun showTask(taskId: String) = decisions.showTask(taskId)
+
+    override suspend fun readPool(): TaskPool {
+        val tasks = database.tasks().readInfos(module.id)
+        val log = database.attempts().readAll().map { it.toAttempt() }
+        val disputes = decisions.readDisputes().associate { it.attemptId to it.state }
+        val hidden = decisions.readHiddenTasks().map { it.taskId }.toSet()
+
+        return withContext(Dispatchers.Default) { TaskPool(module, tasks, log, disputes, hidden) }
+    }
+
+    override suspend fun readOpenTopics(): Set<String> = database.withTransaction {
+        openTopicsAtFirstStart()
+
+        val open = decisions.readSwitches(module.id).filter { it.isOpen }
+        open.map { it.topic }.toSet()
+    }
+
+    override suspend fun readTasks(ids: List<String>): List<Task> = database.withTransaction {
+        val accepted = decisions.readAcceptedAnswers(ids).groupBy({ it.taskId }, { it.answer })
+        val tasks = findTasks(ids).values
+
+        tasks.map { it.withUserAnswers(accepted[it.id].orEmpty()) }
+    }
+
+    override suspend fun saveAttempt(attempt: NewAttempt): Long = database.attempts().add(attempt.toRow())
+
+    override suspend fun dispute(attemptId: Long) =
+        decisions.addDispute(DisputeRow(attemptId, Dispute.OPEN, currentMillis()))
+
+    override suspend fun hideTask(taskId: String) = decisions.hideTask(HiddenTaskRow(taskId, currentMillis()))
+
+    /** Later the user decides, so topics that come with an update of the app stay closed. */
+    private suspend fun openTopicsAtFirstStart() {
+        if (decisions.readSwitches(module.id).isNotEmpty()) return
+
+        val switches = module.topics.map { TopicSwitchRow(module.id, it.id, it.id in module.openAtStart) }
+        decisions.saveSwitches(switches)
+    }
+
+    private suspend fun findTasks(ids: List<String>): Map<String, Task> {
+        val rows = ids.distinct().mapNotNull { database.tasks().find(it) }
+
+        return rows.map { it.toTask() }.associateBy { it.id }
+    }
+
+    private fun showDispute(attempt: AttemptRow, task: Task): OpenDispute {
+        val format = checkNotNull(findFormat(task.type))
+
+        return OpenDispute(
+            attemptId = attempt.id,
+            question = format.question(task, module),
+            answer = attempt.answer,
+            correctAnswers = format.correctAnswers(task),
+            rule = task.rule,
+        )
+    }
+
+    private fun showHidden(task: Task): HiddenTask {
+        val format = checkNotNull(findFormat(task.type))
+
+        return HiddenTask(task.id, format.question(task, module))
+    }
+
+    private fun currentMillis(): Long = now().toInstant().toEpochMilli()
+}

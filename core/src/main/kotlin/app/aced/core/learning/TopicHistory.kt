@@ -10,18 +10,22 @@ data class TopicHistory(
     val lastCorrect: LocalDate?,
 )
 
-/** [attempts] are the whole log, because an import can move a task to another topic. */
-fun readTopicHistory(attempts: List<JudgedAttempt>, module: String, topic: String): TopicHistory {
-    val rated = findRated(attempts).filter { it.attempt.isIn(module, topic) }
+/**
+ * The history of every topic that has attempts, by the id of the topic.
+ * [attempts] are the whole log, because an import can move a task to another topic.
+ */
+fun readTopicHistories(attempts: List<JudgedAttempt>, module: String): Map<String, TopicHistory> {
+    val inModule = attempts.filter { it.attempt.module == module }.groupBy { it.attempt.topic }
+    val rated = findRated(attempts).filter { it.attempt.module == module }.groupBy { it.attempt.topic }
 
-    val inTopic = attempts.filter { it.attempt.isIn(module, topic) }
-    val correct = inTopic.filter { it.verdict == Verdict.CORRECT }
+    return inModule.mapValues { (topic, inTopic) -> readHistory(rated[topic].orEmpty(), inTopic) }
+}
+
+private fun readHistory(rated: List<JudgedAttempt>, all: List<JudgedAttempt>): TopicHistory {
+    val correct = all.filter { it.verdict == Verdict.CORRECT }
 
     return TopicHistory(
         rated = rated.map { it.verdict == Verdict.CORRECT },
         lastCorrect = correct.maxOfOrNull { it.attempt.date },
     )
 }
-
-private fun Attempt.isIn(module: String, topic: String): Boolean =
-    this.module == module && this.topic == topic

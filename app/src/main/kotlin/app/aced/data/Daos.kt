@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Upsert
+import app.aced.core.learning.TaskInfo
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -19,6 +20,10 @@ interface TaskDao {
 
     @Query("SELECT * FROM tasks WHERE id = :id")
     suspend fun find(id: String): TaskRow?
+
+    /** Only what the choice of tasks needs, because there can be thousands of tasks. */
+    @Query("SELECT id, module, topic, type FROM tasks WHERE module = :module ORDER BY id")
+    suspend fun readInfos(module: String): List<TaskInfo>
 }
 
 @Dao

@@ -2,7 +2,7 @@ package app.aced.core.format
 
 import app.aced.core.content.BadContentException
 
-private const val GAP = "____"
+internal const val GAP = "____"
 
 // [[words]], with at least one character that is not a space
 private val MISTAKE = Regex("""\[\[[^\[\]]*[^\[\]\s][^\[\]]*]]""")

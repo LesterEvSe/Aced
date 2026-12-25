@@ -9,6 +9,7 @@ import app.aced.core.content.Task
 internal object KwtFormat : TaskFormat {
     override val id = "kwt"
     override val fields = setOf("keyword", "gap", "accepted")
+    override val canDispute = true
 
     override fun check(task: Task, module: ExamModule) {
         if (task.textGap != null) {
@@ -27,6 +28,17 @@ internal object KwtFormat : TaskFormat {
         for (answer in correctAnswers(task)) {
             checkAnswer(answer, keyword, module.kwtWords)
         }
+    }
+
+    override fun question(task: Task, module: ExamModule): Question {
+        val details = JsonFields(task.details)
+
+        return Question.KeyWord(
+            sentence = task.prompt,
+            keyWord = details.text("keyword"),
+            prompt = splitPrompt(details.text("gap")),
+            words = module.kwtWords,
+        )
     }
 
     override fun correctAnswers(task: Task): List<String> = JsonFields(task.details).texts("accepted")

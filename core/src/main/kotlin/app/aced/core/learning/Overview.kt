@@ -1,0 +1,57 @@
+package app.aced.core.learning
+
+import app.aced.core.content.Topic
+import java.time.LocalDate
+
+// The strength is a decimal number, so 0.29 * 100 can be a little less than 29.
+private const val ROUNDING_ERROR = 1e-9
+
+/** What the screens Today and Topics show. It is true for one day and one state of the log. */
+data class Overview(
+    val answersToday: Int,
+    val dailyGoal: Int,
+    val streak: Int,
+    /** From Monday to today. */
+    val solvedThisWeek: List<Int>,
+    /** In the order of the exam. */
+    val topics: List<TopicStatus>,
+) {
+    /** Null if no topic is open. */
+    val weakestOpen: TopicStatus? get() = topics.filter { it.isOpen }.minByOrNull { it.strength }
+}
+
+data class TopicStatus(
+    val topic: Topic,
+    val isOpen: Boolean,
+    val strength: Double,
+    val grade: TopicGrade,
+    /** Also true for a topic that has no grade yet. */
+    val isFading: Boolean,
+    val unseen: Int,
+    val needsNewTasks: Boolean,
+) {
+    /** Rounded down, like every percentage in the app. */
+    val strengthPercent: Int get() = (strength * 100 + ROUNDING_ERROR).toInt()
+}
+
+fun readOverview(pool: TaskPool, openTopics: Set<String>, dailyGoal: Int, today: LocalDate) = Overview(
+    answersToday = countAnswers(pool.log, today),
+    dailyGoal = dailyGoal,
+    streak = countStreak(pool.log, dailyGoal, today),
+    solvedThisWeek = countSolvedThisWeek(pool.attempts, today),
+    topics = pool.module.topics.map { topic -> readStatus(topic, pool, topic.id in openTopics, today) },
+)
+
+private fun readStatus(topic: Topic, pool: TaskPool, isOpen: Boolean, today: LocalDate): TopicStatus {
+    val history = pool.historyOf(topic.id)
+
+    return TopicStatus(
+        topic = topic,
+        isOpen = isOpen,
+        strength = strength(history, topic.start, today),
+        grade = gradeTopic(history, today),
+        isFading = isFading(history, today),
+        unseen = pool.countUnseen(topic.id),
+        needsNewTasks = pool.needsNewTasks(topic.id),
+    )
+}

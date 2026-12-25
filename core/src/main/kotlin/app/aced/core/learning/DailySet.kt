@@ -34,7 +34,7 @@ fun chooseDailySet(
     chosen += due.take((size * REPETITION_SHARE).roundToInt())
     chosen += findNew(allowed, topics, pool).shuffled(random).take((size * NEW_SHARE).roundToInt())
 
-    val strengths = topics.associate { topic -> topic.id to strengthOf(topic, pool, today) }
+    val strengths = topics.associate { topic -> topic.id to strength(pool.historyOf(topic.id), topic.start, today) }
     val others = pool.unseenFirst(allowed - chosen, random)
     chosen += chooseWeak(size - chosen.size, others, strengths, random)
 
@@ -48,10 +48,4 @@ private fun findNew(tasks: List<TaskInfo>, topics: List<Topic>, pool: TaskPool):
     val highest = unseen.maxOfOrNull { blocks.getValue(it.topic) }
 
     return unseen.filter { blocks.getValue(it.topic) == highest }
-}
-
-private fun strengthOf(topic: Topic, pool: TaskPool, today: LocalDate): Double {
-    val history = readTopicHistory(pool.attempts, pool.module.id, topic.id)
-
-    return strength(history, topic.start, today)
 }
