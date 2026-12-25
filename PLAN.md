@@ -14,7 +14,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 - [x] Step 1. Project skeleton, scripts, data, import
 - [x] Step 2. Answer checking
 - [x] Step 3. Topic strength, grades, repetition, choice of tasks
-- [ ] Step 4. Books: theory and tasks for block 1. *Made and checked, 344 tasks. Left: the user reads both theory pages next to the books*
+- [x] Step 4. Books: theory and tasks for block 1. *The user reads the theory while learning and reports anything that looks wrong*
 - [x] Step 5. Screens for learning
 - [x] Step 6. New tasks with a language model
 - [ ] Step 7. Backup and restore. *Built and tested. Left: the user looks at the pictures*
