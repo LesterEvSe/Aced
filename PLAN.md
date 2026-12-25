@@ -485,12 +485,14 @@ For 1,000 random histories: one more correct answer never lowers the strength, o
 
 - **Other exams**, for example the Ukrainian ЄВІ: a new folder in `bank/` with its topics, a screen for choosing the module, and new formats if the exam needs them. Read the current official programme before planning it. Its theory also comes only from books.
 - **More formats**: open cloze, word formation with a given word, a text with several choices.
+- **Tasks without one fixed answer**: exercises of the books that need a picture or your own ideas. They need a new format, because the app cannot compare the answer with a list. Until then they are left out and counted.
+- **Checking of own texts with AI**: a model reads a sentence or a longer text and explains the mistakes. The app has no internet, so the first way to try is the same as in 4.4: copy a prompt, paste the reply.
 - **Report for a model**: export recent mistakes and disputed answers, import advice.
 - **Results from other places**, such as 8/10 on a website.
 - **Mixed series** from two or three topics, and series of 20.
 - **A rest day** that protects the streak.
 
-Not planned at all: speaking, listening, flashcards, essay marking, network calls in the app.
+Not planned at all: speaking, listening, flashcards, network calls in the app.
 
 ## 13. Risks
 

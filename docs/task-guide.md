@@ -139,6 +139,7 @@ This example is also the test fixture `core/src/test/resources/sample-bank.json`
 
 - `choice` and `gap` without a text: exactly one `____`, or for `gap` exactly one `[[...]]`.
 - `[[...]]` marks a mistake. The user types the replacement for the marked words.
+- Words in brackets are put into the right form: `(break)` becomes *breaking* or *to break*. The user does not add a subject.
 - With a text: `prompt` is a short hint and has no marker.
 - `kwt`: `prompt` is the first sentence. Every accepted answer has the key word unchanged and is 2 to 5 words long. A contraction is two words, but `can't` is one.
 
