@@ -18,6 +18,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.SwitchColors
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -124,6 +128,39 @@ fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> U
             .padding(Sizes.cardSpace),
         content = content,
     )
+}
+
+/** One of several options that can be switched on. */
+@Composable
+fun ChoiceChip(text: String, isSelected: Boolean, onClick: () -> Unit) {
+    FilterChip(
+        selected = isSelected,
+        onClick = onClick,
+        label = { Text(text) },
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = Colors.keyBack,
+            selectedLabelColor = Colors.strongText,
+        ),
+    )
+}
+
+@Composable
+fun switchColors(): SwitchColors = SwitchDefaults.colors(
+    checkedThumbColor = Colors.strongText,
+    checkedTrackColor = Colors.switchOn,
+    uncheckedThumbColor = Colors.strongText,
+    uncheckedTrackColor = Colors.switchOff,
+    uncheckedBorderColor = Color.Transparent,
+)
+
+/** The name of a format. Null stands for any format. */
+@Composable
+fun typeName(type: String?): String = when (type) {
+    null -> stringResource(R.string.type_any)
+    "choice" -> stringResource(R.string.type_choice)
+    "gap" -> stringResource(R.string.type_gap)
+    "kwt" -> stringResource(R.string.type_kwt)
+    else -> type
 }
 
 /** A short word on a coloured background, for example a grade or "needs tasks". */

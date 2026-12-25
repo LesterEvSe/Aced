@@ -15,12 +15,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -50,6 +48,14 @@ fun TopicsScreen(parts: AppParts, navigator: Navigator) {
 
         if (reading.isFailed) {
             item { DatabaseProblem(reading::readAgain) }
+        }
+
+        if (reading.value != null) {
+            item {
+                val needing = reading.value.orEmpty().count { it.needsNewTasks }
+
+                NewTasksCard(needing, onOpen = { navigator.open(Screen.NewTasks) })
+            }
         }
 
         for ((block, topics) in blocks) {
@@ -95,15 +101,24 @@ private fun TopicRow(status: TopicStatus, onOpen: () -> Unit, onSwitch: (Boolean
         Switch(
             checked = status.isOpen,
             onCheckedChange = onSwitch,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = Colors.strongText,
-                checkedTrackColor = Colors.switchOn,
-                uncheckedThumbColor = Colors.strongText,
-                uncheckedTrackColor = Colors.switchOff,
-                uncheckedBorderColor = Color.Transparent,
-            ),
+            colors = switchColors(),
             modifier = Modifier.semantics { contentDescription = switchLabel },
         )
+    }
+}
+
+@Composable
+private fun NewTasksCard(topicsNeedingTasks: Int, onOpen: () -> Unit) {
+    val title = if (topicsNeedingTasks == 0) {
+        stringResource(R.string.new_tasks_title)
+    } else {
+        pluralStringResource(R.plurals.topics_need_tasks, topicsNeedingTasks, topicsNeedingTasks)
+    }
+
+    Card(Modifier.padding(top = 16.dp)) {
+        Heading(title, style = Type.cardTitle)
+        Note(stringResource(R.string.new_tasks_card))
+        MainButton(stringResource(R.string.make_new_tasks), onClick = onOpen)
     }
 }
 

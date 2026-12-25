@@ -121,6 +121,51 @@
     <string name="next_set_failed">The next set could not be opened. Please press again.</string>
     <string name="finish">Finish</string>
 
+    <!-- New tasks -->
+    <plurals name="topics_need_tasks">
+        <item quantity="one">%d topic needs new tasks</item>
+        <item quantity="other">%d topics need new tasks</item>
+    </plurals>
+    <string name="new_tasks_card">Make tasks in a chat with a language model and bring them back here.</string>
+    <string name="make_new_tasks">Make new tasks</string>
+    <string name="new_tasks_title">New tasks</string>
+    <string name="mode_auto">Auto</string>
+    <string name="mode_mine">My choice</string>
+    <string name="mode_auto_note">The app chooses open topics that need tasks, with all formats.</string>
+    <string name="mode_mine_note">Choose at least one topic and one format.</string>
+    <string name="formats">Formats</string>
+    <string name="number_of_tasks">Number of tasks</string>
+    <string name="copy_prompt">Copy prompt</string>
+    <string name="prompt_copied">The prompt is copied. Paste it into a chat with a language model, then copy the reply.</string>
+    <string name="theory_first">Import the theory first: %s</string>
+    <string name="paste_reply">Paste reply</string>
+    <string name="empty_clipboard">The clipboard has no text. Copy the reply first.</string>
+    <string name="reply_too_long">This text is too long to be a reply.</string>
+    <string name="bad_reply">The reply cannot be used. %s</string>
+    <string name="tasks_from_reply">Tasks from the reply</string>
+    <string name="task_number">Task %d</string>
+    <string name="add_this_task">Add task %d</string>
+    <string name="repeated">already exists</string>
+    <string name="options">Options: %s</string>
+    <string name="check_this">check this</string>
+    <string name="not_solved">The other model gave no answer.</string>
+    <string name="other_answers">The other model answered: %s</string>
+    <string name="doubt">Doubt: %s</string>
+    <string name="rejected_tasks">Rejected tasks: %d</string>
+    <string name="rejected_task">%1$s: %2$s</string>
+    <string name="nothing_new">There is no new task in this reply.</string>
+    <string name="copy_check_prompt">Copy checking prompt</string>
+    <string name="check_prompt_copied">The checking prompt is copied. Paste it into a chat with another model, then copy the reply.</string>
+    <string name="paste_check">Paste check</string>
+    <plurals name="add_tasks">
+        <item quantity="one">Add %d task</item>
+        <item quantity="other">Add %d tasks</item>
+    </plurals>
+    <plurals name="tasks_added">
+        <item quantity="one">%d task added.</item>
+        <item quantity="other">%d tasks added.</item>
+    </plurals>
+
     <!-- Settings -->
     <plurals name="tasks_in_app">
         <item quantity="one">%d task in the app</item>

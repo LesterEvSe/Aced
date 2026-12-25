@@ -20,6 +20,7 @@ fun AcedScreens(
     navigator: Navigator,
     importModel: ImportViewModel,
     practiceModel: PracticeViewModel,
+    newTasksModel: NewTasksViewModel,
 ) {
     BackHandler(enabled = navigator.canGoBack, onBack = navigator::back)
 
@@ -55,6 +56,7 @@ fun AcedScreens(
                         Screen.Disputes -> DisputesScreen(parts, navigator)
                         Screen.HiddenTasks -> HiddenTasksScreen(parts, navigator)
                         Screen.Import -> ImportScreen(importModel, navigator)
+                        Screen.NewTasks -> NewTasksScreen(parts, newTasksModel, navigator)
                         is Screen.Theory -> TheoryScreen(screen, parts, navigator)
                         is Screen.Exercise -> ExerciseScreen(screen, practiceModel, navigator, parts)
                     }

@@ -9,7 +9,7 @@ For somebody who sees this code for the first time and wants to change something
 
 ## In short
 
-An offline Android app in Kotlin. It imports files with tasks and theory, checks them, and keeps them in a Room database. It has the screens Today, Topics, Theory, Exercise, Set result and Settings (step 5 of the plan). The logic for new tasks from a language model is there, but not its screen. Statistics, backup and reminders do not exist yet.
+An offline Android app in Kotlin. It imports files with tasks and theory, checks them, and keeps them in a Room database. It has the screens Today, Topics, Theory, Exercise, Set result, Settings and New tasks (steps 5 and 6 of the plan). Statistics, backup and reminders do not exist yet.
 
 ```mermaid
 flowchart LR
@@ -64,7 +64,7 @@ A screen talks only to three classes: `AppParts.learning` (a `LearningStore`), `
 | Theory | `learning.readPool().tasks` for the formats that the topic has, so that a series without tasks cannot be started. `learning.readTheory(topicId)`: `sections`, or `places` in the books if there are no sections. `learning.module.findPlace(section.source)` gives the book and the unit, `section.page` the page | `newPractice(OneTopic(topicId, type))`. `type` is null for "Any" or one of `learning.module.types` |
 | Exercise, Set result | `practice.state` | the functions of `Practice`, see below |
 | Settings | `learning.readDailyGoal()`, `readOpenDisputes()`, `readHiddenTasks()` | `setDailyGoal(goal)`, `acceptDispute(attemptId)`, `rejectDispute(attemptId)`, `showTask(taskId)` |
-| New tasks (not built yet) | `newTasks.chooseTopics()`, `prepare(topicIds, types, count)`, `writePrompt(order)`, `readReply(reply, order)`, `writeCheckPrompt(tasks)`, `readCheck(reply, tasks)` | `newTasks.add(tasks)` |
+| New tasks | `newTasks.chooseTopics()`, `prepare(topicIds, types, count)`, `writePrompt(order)`, `readReply(reply, order)`, `writeCheckPrompt(tasks)`, `readCheck(reply, tasks)` | `newTasks.add(tasks)` |
 
 **Read again.** `LearningStore` does not watch the database. A screen reads again every time it is shown, also after the app comes back from the background, because a new day may have started, and after every own change.
 
@@ -94,7 +94,7 @@ After every call the screen shows `practice.state`:
 
 - **Navigation** has no library. [Navigator](../app/src/main/kotlin/app/aced/ui/Navigator.kt) keeps the open screens as a list of [Screen](../app/src/main/kotlin/app/aced/ui/Screen.kt). `MainActivity` saves them as text, so they survive the end of the process. A new screen needs a line in `Screen.toText`, in `readScreen` and in `AcedScreens`.
 - **Reading screens** use `readWhenShown` in [Reading](../app/src/main/kotlin/app/aced/ui/Reading.kt) and have no view model. They draw their list only when the data is there, otherwise the saved scroll position is lost.
-- **View models** exist only where work must go on while the screen is created again: the import and the running practice.
+- **View models** exist only where work must go on or be kept while the screen is created again: the import, the running practice and New tasks.
 - **A file of another app** (Share, Open with) is read from the intent in [SharedFile](../app/src/main/kotlin/app/aced/SharedFile.kt) and goes to the same `ImportViewModel` as a chosen file.
 - **Text of books and tasks** is drawn by `PiecesText` in [BookText](../app/src/main/kotlin/app/aced/ui/BookText.kt): highlights, and no line break inside them.
 - **The exercise screen** scrolls the gap into the height that is left above the buttons, also above the keyboard.
@@ -119,7 +119,7 @@ If the whole file is unusable, `ContentReader` throws `BadContentException` and 
 4. `writeCheckPrompt` writes prompt 2 with numbers and without answers. `readCheck` gives a `TaskCheck` for every task. `isMarked` means a different answer, a doubt or no answer.
 5. `add` saves the tasks that the user left. It looks for repeated sentences again.
 
-The phone may close the app while the user is in the chat. So the screen has to save the chosen topics, formats, number and the pasted replies. The same reply gives the same numbers again.
+The phone may close the app while the user is in the chat. So [NewTasksViewModel](../app/src/main/kotlin/app/aced/ui/NewTasksViewModel.kt) keeps the choice, the order of the copied prompt, the pasted replies (at most 100,000 characters each) and the switches in the saved state, see `NewTasksSaved`. After a restart it reads the replies again. The same reply gives the same numbers, but new ids. The clipboard is read only after a tap, by `ClipboardText`.
 
 **Tasks of the app.** `BankLoader` imports the task files of `bank/`. `LearningStore.readPool` calls it first, so no screen can be too early. It saves a hash of the files as `bank_version` and imports again only if the hash is different. An update does not remove tasks that are no longer in the files.
 
@@ -230,6 +230,7 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | A new table or column | `Tables.kt` or `DecisionTables.kt`, `Daos.kt` or `DecisionDao.kt`, `AcedDatabase.kt`, commit the new file in `app/schemas` |
 | Answers written to the log | `AttemptRow` in `Tables.kt`, `NewAttempt` in `PracticeStore.kt`, `Rows.kt`, section 6 of the plan |
 | A new screen | `Screen.kt`, `AcedScreens.kt`, the screen itself, a tab also in `BottomBar.kt` |
+| The screen New tasks | `NewTasksScreen.kt`, `NewTasksChoice.kt`, `PastedTaskCard.kt`, `NoticeText.kt`, `NewTasksViewModel.kt` |
 | Exercise, result, set result | `ExerciseScreen.kt`, `AnswerResultView.kt`, `SetResult.kt`, `QuestionView.kt` |
 | How theory looks | `TheoryScreen.kt`, `TheorySectionView.kt`, `BookText.kt` |
 | Text on the screen | `app/src/main/res/values/strings.xml` |
@@ -261,5 +262,6 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 
 | `NavigatorTest`, `BookTextTest`, `SentenceWithGapTest` | Screens saved as text and Back, highlights, the sentence that a list shows |
 | `PracticeViewModelTest` | The typed answer stays when saving fails |
+| `NewTasksViewModelTest` | A pasted reply, marked and repeated tasks, the state after a restart |
 
 The screens themselves have no automatic test. Check them in the emulator.

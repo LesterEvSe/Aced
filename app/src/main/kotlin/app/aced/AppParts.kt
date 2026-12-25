@@ -7,6 +7,7 @@ import app.aced.core.practice.PracticeRequest
 import app.aced.data.AcedDatabase
 import app.aced.data.AssetModules
 import app.aced.data.BankLoader
+import app.aced.data.ClipboardText
 import app.aced.data.Importer
 import app.aced.data.LearningStore
 import app.aced.data.NewTaskStore
@@ -25,6 +26,7 @@ class AppParts(context: Context) {
 
     private val database = AcedDatabase.open(context)
     val files = PickedFiles(context.contentResolver)
+    val clipboard = ClipboardText(context.applicationContext)
     val importer = Importer(ContentReader(modules), database)
 
     private val bank = BankLoader({ modules.readTaskFiles(module.id) }, importer, database)

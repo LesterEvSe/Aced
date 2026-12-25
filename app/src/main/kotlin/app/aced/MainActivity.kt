@@ -12,6 +12,7 @@ import app.aced.ui.AcedScreens
 import app.aced.ui.AppTheme
 import app.aced.ui.ImportViewModel
 import app.aced.ui.Navigator
+import app.aced.ui.NewTasksViewModel
 import app.aced.ui.PracticeViewModel
 import app.aced.ui.Screen
 import app.aced.ui.createViewModels
@@ -22,6 +23,7 @@ class MainActivity : ComponentActivity() {
     private val parts by lazy { (application as AcedApp).parts }
     private val importModel: ImportViewModel by viewModels { createViewModels(parts) }
     private val practiceModel: PracticeViewModel by viewModels { createViewModels(parts) }
+    private val newTasksModel: NewTasksViewModel by viewModels { createViewModels(parts) }
 
     private lateinit var navigator: Navigator
 
@@ -41,7 +43,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             AppTheme {
-                AcedScreens(parts, navigator, importModel, practiceModel)
+                AcedScreens(parts, navigator, importModel, practiceModel, newTasksModel)
             }
         }
     }

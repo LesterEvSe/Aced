@@ -17,8 +17,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -212,15 +210,7 @@ private fun Ending(data: TheoryData, module: ExamModule, screen: Screen.Theory, 
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (option in listOf(null) + module.types) {
-                FilterChip(
-                    selected = type == option,
-                    onClick = { type = option },
-                    label = { Text(typeName(option)) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = Colors.keyBack,
-                        selectedLabelColor = Colors.strongText,
-                    ),
-                )
+                ChoiceChip(typeName(option), isSelected = type == option) { type = option }
             }
         }
 
@@ -238,15 +228,6 @@ private fun Ending(data: TheoryData, module: ExamModule, screen: Screen.Theory, 
             onClick = { navigator.startPractice(PracticeRequest.OneTopic(screen.topic, type)) },
         )
     }
-}
-
-@Composable
-private fun typeName(type: String?): String = when (type) {
-    null -> stringResource(R.string.type_any)
-    "choice" -> stringResource(R.string.type_choice)
-    "gap" -> stringResource(R.string.type_gap)
-    "kwt" -> stringResource(R.string.type_kwt)
-    else -> type
 }
 
 @Composable

@@ -8,7 +8,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 
 ## Progress
 
-**Next:** the screen "New tasks" of step 6. The logic behind it is done. Step 4 is nearly done: theory and 389 tasks from Murphy and Destination B2 for block 1 are made and solved by other models. The user still has to read the theory next to the books.
+**Next:** step 7, backup and restore. Step 4 is nearly done: theory and 389 tasks from Murphy and Destination B2 for block 1 are made and solved by other models. The user still has to read the theory next to the books.
 
 - [x] Step 0. Plan, design, guides, work rules
 - [x] Step 1. Project skeleton, scripts, data, import
@@ -16,7 +16,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 - [x] Step 3. Topic strength, grades, repetition, choice of tasks
 - [ ] Step 4. Books: theory and tasks for block 1
 - [x] Step 5. Screens for learning
-- [ ] Step 6. New tasks with a language model
+- [x] Step 6. New tasks with a language model
 - [ ] Step 7. Backup and restore
 - [ ] Step 8. Statistics
 - [ ] Step 9. Reminders
