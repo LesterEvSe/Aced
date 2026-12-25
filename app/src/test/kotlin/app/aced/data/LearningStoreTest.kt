@@ -172,6 +172,20 @@ class LearningStoreTest {
     }
 
     @Test
+    fun `a new goal changes today and not yesterday`() = runBlocking {
+        import("sample-bank.json")
+        store.setDailyGoal(1)
+        answerKwt("wrong")
+
+        now = now.plusDays(1)
+        store.setDailyGoal(50)
+        store.setDailyGoal(40)
+
+        assertEquals(40, store.readDailyGoal())
+        assertEquals(1, store.readOverview().streak)
+    }
+
+    @Test
     fun `a topic has its theory, or only the places in the books`() = runBlocking {
         val before = store.readTheory("verb-patterns")
         assertEquals(emptyList(), before.sections)

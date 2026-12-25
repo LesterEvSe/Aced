@@ -34,10 +34,10 @@ data class TopicStatus(
     val strengthPercent: Int get() = (strength * 100 + ROUNDING_ERROR).toInt()
 }
 
-fun readOverview(pool: TaskPool, openTopics: Set<String>, dailyGoal: Int, today: LocalDate) = Overview(
+fun readOverview(pool: TaskPool, openTopics: Set<String>, goals: DailyGoals, today: LocalDate) = Overview(
     answersToday = countAnswers(pool.log, today),
-    dailyGoal = dailyGoal,
-    streak = countStreak(pool.log, dailyGoal, today),
+    dailyGoal = goals.goalOf(today),
+    streak = countStreak(pool.log, goals, today),
     solvedThisWeek = countSolvedThisWeek(pool.attempts, today),
     topics = pool.module.topics.map { topic -> readStatus(topic, pool, topic.id in openTopics, today) },
 )

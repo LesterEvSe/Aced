@@ -6,19 +6,17 @@ import app.aced.core.content.Task
 import app.aced.core.content.findPlace
 import app.aced.core.format.findFormat
 import app.aced.core.format.withUserAnswers
+import app.aced.core.learning.DailyGoals
 import app.aced.core.learning.Dispute
 import app.aced.core.learning.Overview
 import app.aced.core.learning.TaskPool
 import app.aced.core.learning.readOverview
 import app.aced.core.practice.NewAttempt
 import app.aced.core.practice.PracticeStore
+import java.time.LocalDate
 import java.time.ZonedDateTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-
-const val DEFAULT_DAILY_GOAL = 10
-
-private const val DAILY_GOAL = "daily_goal"
 
 /**
  * Everything that the screens read and change, except the import and a running practice.
@@ -27,6 +25,8 @@ private const val DAILY_GOAL = "daily_goal"
 class LearningStore(
     private val database: AcedDatabase,
     override val module: ExamModule,
+    /** Called before the tasks are read, so the first screen already has the tasks of the app. */
+    private val loadBank: suspend () -> Unit = {},
     private val now: () -> ZonedDateTime,
 ) : PracticeStore {
     private val decisions = database.decisions()
@@ -35,10 +35,10 @@ class LearningStore(
     suspend fun readOverview(): Overview {
         val pool = readPool()
         val openTopics = readOpenTopics()
-        val goal = readDailyGoal()
+        val goals = readGoals()
         val today = now().toLocalDate()
 
-        return withContext(Dispatchers.Default) { readOverview(pool, openTopics, goal, today) }
+        return withContext(Dispatchers.Default) { readOverview(pool, openTopics, goals, today) }
     }
 
     suspend fun readTheory(topicId: String): TopicTheory {
@@ -57,12 +57,15 @@ class LearningStore(
         decisions.saveSwitches(listOf(TopicSwitchRow(module.id, topicId, isOpen)))
     }
 
-    suspend fun readDailyGoal(): Int = decisions.readSetting(DAILY_GOAL)?.toIntOrNull() ?: DEFAULT_DAILY_GOAL
+    /** The goal of today. */
+    suspend fun readDailyGoal(): Int = readGoals().goalOf(now().toLocalDate())
 
+    /** Counts from today. Old days keep the goal that they had. */
     suspend fun setDailyGoal(goal: Int) {
         require(goal > 0) { "The goal must be at least 1" }
 
-        decisions.saveSetting(SettingRow(DAILY_GOAL, goal.toString()))
+        val today = now().toLocalDate()
+        decisions.saveDailyGoal(DailyGoalRow(today.toString(), goal))
     }
 
     /** The disputes that the user has not decided yet, the oldest first. */
@@ -91,6 +94,8 @@ class LearningStore(
     suspend fun showTask(taskId: String) = decisions.showTask(taskId)
 
     override suspend fun readPool(): TaskPool {
+        loadBank()
+
         val tasks = database.tasks().readInfos(module.id)
         val log = database.attempts().readAll().map { it.toAttempt() }
         val disputes = decisions.readDisputes().associate { it.attemptId to it.state }
@@ -126,6 +131,12 @@ class LearningStore(
 
         val switches = module.topics.map { TopicSwitchRow(module.id, it.id, it.id in module.openAtStart) }
         decisions.saveSwitches(switches)
+    }
+
+    private suspend fun readGoals(): DailyGoals {
+        val rows = decisions.readDailyGoals()
+
+        return DailyGoals(rows.associate { LocalDate.parse(it.fromDate) to it.goal })
     }
 
     private suspend fun findTasks(ids: List<String>): Map<String, Task> {

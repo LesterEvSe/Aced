@@ -24,6 +24,9 @@ interface TaskFormat {
     /** What a screen shows before the answer. */
     fun question(task: Task, module: ExamModule): Question
 
+    /** For the prompts, see section 4.4 of the plan. */
+    fun guide(module: ExamModule): FormatGuide
+
     fun isCorrect(task: Task, answer: String): Boolean = matchesAny(answer, correctAnswers(task))
 
     /** Only for an answer that is not correct. */

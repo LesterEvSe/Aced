@@ -61,7 +61,7 @@ private fun decodeText(bytes: ByteArray): String {
     return text.removePrefix("\uFEFF")
 }
 
-private fun parseJson(text: String): JsonElement =
+internal fun parseJson(text: String): JsonElement =
     try {
         Json.parseToJsonElement(text)
     } catch (error: SerializationException) {

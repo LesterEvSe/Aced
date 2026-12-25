@@ -9,7 +9,7 @@ For somebody who sees this code for the first time and wants to change something
 
 ## In short
 
-An offline Android app in Kotlin. It imports files with tasks and theory, checks them, and keeps them in a Room database. It has the screens Today, Topics, Theory, Exercise, Set result and Settings (step 5 of the plan). Statistics, backup and reminders do not exist yet.
+An offline Android app in Kotlin. It imports files with tasks and theory, checks them, and keeps them in a Room database. It has the screens Today, Topics, Theory, Exercise, Set result and Settings (step 5 of the plan). The logic for new tasks from a language model is there, but not its screen. Statistics, backup and reminders do not exist yet.
 
 ```mermaid
 flowchart LR
@@ -38,6 +38,7 @@ In `core/src/main/kotlin/app/aced/core`:
 | `content` | Reads the JSON files and checks them | [ContentReader](../core/src/main/kotlin/app/aced/core/content/ContentReader.kt) |
 | `format` | The formats of tasks (`choice`, `gap`, `kwt`), what a screen shows of a task, the comparison of answers and the counting of words | [TaskFormat](../core/src/main/kotlin/app/aced/core/format/TaskFormat.kt) |
 | `learning` | Calculates the strength and the grade of a topic from the log, and chooses the tasks to practise | [TaskPool](../core/src/main/kotlin/app/aced/core/learning/TaskPool.kt), [TopicHistory](../core/src/main/kotlin/app/aced/core/learning/TopicHistory.kt) |
+| `newtasks` | The two prompts for a language model, and reading its replies | [TaskPrompt](../core/src/main/kotlin/app/aced/core/newtasks/TaskPrompt.kt), [TaskReply](../core/src/main/kotlin/app/aced/core/newtasks/TaskReply.kt) |
 | `practice` | A running daily session or series: question, answer, result, next set | [Practice](../core/src/main/kotlin/app/aced/core/practice/Practice.kt) |
 
 In `app/src/main/kotlin/app/aced`:
@@ -54,7 +55,7 @@ Outside the code: `bank/<module>/module.json` describes an exam, `app/schemas` h
 
 ## What a screen uses
 
-A screen talks only to two classes: `AppParts.learning` (a `LearningStore`) and a `Practice` from `AppParts.newPractice(request)`. The import has its own `Importer`. A screen never uses the database or a DAO, and never calculates a strength, a grade or a date itself.
+A screen talks only to three classes: `AppParts.learning` (a `LearningStore`), `AppParts.newTasks` (a `NewTaskStore`) and a `Practice` from `AppParts.newPractice(request)`. The import has its own `Importer`. A screen never uses the database or a DAO, and never calculates a strength, a grade or a date itself.
 
 | Screen | Reads | Changes |
 |---|---|---|
@@ -63,6 +64,7 @@ A screen talks only to two classes: `AppParts.learning` (a `LearningStore`) and 
 | Theory | `learning.readPool().tasks` for the formats that the topic has, so that a series without tasks cannot be started. `learning.readTheory(topicId)`: `sections`, or `places` in the books if there are no sections. `learning.module.findPlace(section.source)` gives the book and the unit, `section.page` the page | `newPractice(OneTopic(topicId, type))`. `type` is null for "Any" or one of `learning.module.types` |
 | Exercise, Set result | `practice.state` | the functions of `Practice`, see below |
 | Settings | `learning.readDailyGoal()`, `readOpenDisputes()`, `readHiddenTasks()` | `setDailyGoal(goal)`, `acceptDispute(attemptId)`, `rejectDispute(attemptId)`, `showTask(taskId)` |
+| New tasks (not built yet) | `newTasks.chooseTopics()`, `prepare(topicIds, types, count)`, `writePrompt(order)`, `readReply(reply, order)`, `writeCheckPrompt(tasks)`, `readCheck(reply, tasks)` | `newTasks.add(tasks)` |
 
 **Read again.** `LearningStore` does not watch the database. A screen reads again every time it is shown, also after the app comes back from the background, because a new day may have started, and after every own change.
 
@@ -109,6 +111,18 @@ After every call the screen shows `practice.state`:
 
 If the whole file is unusable, `ContentReader` throws `BadContentException` and nothing is saved. `FileTooBigException` comes from `PickedFiles`.
 
+**New tasks from a language model.** The app has no internet, so the user carries the texts between the app and a chat.
+
+1. `chooseTopics` gives the topics for "Auto". `prepare` puts the theory of the chosen topics into a `TaskOrder` and names the topics without theory. If none has theory, there is no order and no prompt.
+2. `writePrompt` writes prompt 1. The rules and the example of every format come from `TaskFormat.guide`.
+3. `readReply` finds the JSON with `findJson`, gives every task a new id and lets `ContentReader` check it. A task also needs a topic, format and source of the order. Every good one is a `PastedTask` with a number, and `isRepeated` if its sentence exists.
+4. `writeCheckPrompt` writes prompt 2 with numbers and without answers. `readCheck` gives a `TaskCheck` for every task. `isMarked` means a different answer, a doubt or no answer.
+5. `add` saves the tasks that the user left. It looks for repeated sentences again.
+
+The phone may close the app while the user is in the chat. So the screen has to save the chosen topics, formats, number and the pasted replies. The same reply gives the same numbers again.
+
+**Tasks of the app.** `BankLoader` imports the task files of `bank/`. `LearningStore.readPool` calls it first, so no screen can be too early. It saves a hash of the files as `bank_version` and imports again only if the hash is different. An update does not remove tasks that are no longer in the files.
+
 **Exams.** Gradle puts the folder `bank/` into the assets of the app. `AssetModules` looks for `<module>/module.json` with the name that stands in the imported file, and `readModule` reads it. So no exam or topic is named in the code. In tests of `core`, `bankModules` reads the same files from the disk.
 
 **Checking an answer.** `findFormat(task.type)` gives the format. `isCorrect` compares the answer with `correctAnswers`: `choice` exactly, `gap` and `kwt` after `normalise`. For a wrong answer `explainWrong` gives a `WrongReason`. `Practice` does this.
@@ -141,7 +155,8 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | `disputes` | "My answer is also correct" for one attempt: `OPEN`, `ACCEPTED` or `REJECTED` |
 | `hidden_tasks` | "This exercise is broken" for one task. Undo deletes the row |
 | `topic_switches` | A topic that is open or closed |
-| `settings` | A name and a value. Now only `daily_goal`, and without a row it is 10 |
+| `daily_goals` | A daily goal and the first day on which it counts. Before the first row the goal is 10 |
+| `settings` | A name and a value. Now only `bank_version` |
 
 - `details` in `tasks` is JSON with the fields that only this format has, for example `accepted`. Read it with `JsonFields`. A new format needs no new column.
 - `sections` in `theory` is JSON as in the theory guide. `readSections` turns it into `TheorySection` objects. The import uses the same function as the check.
@@ -177,7 +192,10 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 - **A daily set can be shorter than asked, or empty.** This happens if the open topics have few tasks, or if all others are over the limit of 30 repetitions per day.
 - **The order of the log decides which task was seen longest ago**, not the dates. So a wrong clock on the phone changes nothing there.
 - **The id of a task can name its topic**, so never show or log it on the exercise screen.
-- **A changed daily goal counts for old days too.** Only the current goal is saved, so a higher one can shorten the streak.
+- **Old daily goals are needed.** `DailyGoals` gives the goal of any day, and the streak uses it. Never replace the old rows by the current goal.
+- **An id from a language model is never used.** It could be the id of a task that exists, and an import would replace that task. `TaskDao.add` also fails if an id exists.
+- **Prompts have text of books.** They go only to the clipboard, never into a log or an error message.
+- **A pasted task keeps its number** when others are removed, otherwise the check would be compared with a wrong task.
 - **The names in `Dispute` are saved in the database.** Do not rename them.
 - **The clock is asked every time** (`now()`), because a `Clock` object would keep the old time zone of a traveller.
 - **`suspend` without a library.** `core` has no coroutines library. Its tests use the small helper `await` in `Suspending.kt`.
@@ -193,7 +211,7 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 |---|---|
 | A new topic, or a changed name or starting value | `bank/<module>/module.json`, and the table in section 9 of the plan |
 | A new exam | A new folder in `bank/` with `module.json`. A screen for choosing it is planned for later |
-| A new format of tasks | A new class next to `GapFormat`, one entry in `TaskFormat.kt`, `types` in `module.json`, the task guide |
+| A new format of tasks | A new class next to `GapFormat`, one entry in `TaskFormat.kt`, its `guide` for the prompts, `types` in `module.json`, the task guide |
 | A new rule for all tasks | `TaskReader.kt`, `TaskFileTest.kt`, the task guide |
 | A new kind of theory block | `Theory.kt`, `readBlock` in `TheoryReader.kt`, the theory guide |
 | How answers are compared | `Normalise.kt`, `AnswerTest.kt`, section 5.1 of the plan, and the same rules in `tools/compare_answers.py` |
@@ -205,7 +223,10 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | What happens in a practice | `Practice.kt`, `PracticeState.kt`, `PracticeTest.kt` |
 | What is shown before the answer | `Question.kt`, `PromptPart.kt`, `question` in each format, `QuestionTest.kt` |
 | Numbers on Today or Topics | `Overview.kt`, `DailyCount.kt` and their tests |
-| A new setting | A name in `LearningStore.kt`, no new column |
+| The prompts for a language model | `TaskPrompt.kt`, `CheckingPrompt.kt`, `guide` in each format, the prompts in the task guide |
+| What is accepted from a language model | `TaskReply.kt`, `CheckingReply.kt`, `FindJson.kt` and their tests |
+| Tasks that are part of the app | A file next to `module.json`, see the task guide |
+| A new setting | A name for `saveSetting` in `DecisionDao.kt`, no new column |
 | A new table or column | `Tables.kt` or `DecisionTables.kt`, `Daos.kt` or `DecisionDao.kt`, `AcedDatabase.kt`, commit the new file in `app/schemas` |
 | Answers written to the log | `AttemptRow` in `Tables.kt`, `NewAttempt` in `PracticeStore.kt`, `Rows.kt`, section 6 of the plan |
 | A new screen | `Screen.kt`, `AcedScreens.kt`, the screen itself, a tab also in `BottomBar.kt` |
@@ -228,11 +249,14 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | `DailySetTest`, `WeakTopicsTest`, `SeriesTest`, `TaskPoolTest` | Which tasks are chosen, with many fixed seeds, and what happens with too few tasks |
 | `DailyCountTest`, `StreakTest`, `OverviewTest` | Solved tasks, the daily goal, the week, the streak, the numbers of Today and Topics |
 | `PracticeTest` | A practice with a store that can fail or wait: saved before the result, pressed twice, closed in the middle, time |
+| `AutoTopicsTest`, `TaskPromptTest` | Which topics "Auto" takes, what stands in the prompt, and that its example can be imported |
+| `TaskReplyTest`, `CheckingTest` | Replies with text around them, broken, cut off, with known ids or sentences, and what marks a task |
 | `QuestionTest`, `BookPlaceTest` | What is shown of a task and that it has no hints, the name of a book |
 | `LearningStoreTest` | Disputes, hidden tasks, open topics, settings and theory in the real database, with Robolectric |
 | `AnswerTest` | Correct and wrong answers, the reason for a wrong one |
 | `WordsTest` | Counting of words, the key word |
 | `ImporterTest` | The database: no duplicates, attempts stay, a rejected page changes nothing. It runs with Robolectric, without an emulator |
+| `NewTaskStoreTest`, `BankLoaderTest` | New tasks in the real database, and the tasks of the app at the first start and after an update |
 | `PickedFilesTest` | The size limit |
 
 | `NavigatorTest`, `BookTextTest`, `SentenceWithGapTest` | Screens saved as text and Back, highlights, the sentence that a list shows |

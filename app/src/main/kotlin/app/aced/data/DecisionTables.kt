@@ -31,5 +31,13 @@ data class TopicSwitchRow(
     @ColumnInfo(name = "is_open") val isOpen: Boolean,
 )
 
+/** Old goals stay, because the streak counts every day with the goal that it had. */
+@Entity(tableName = "daily_goals")
+data class DailyGoalRow(
+    /** The first day with this goal, for example 2027-01-31. */
+    @PrimaryKey @ColumnInfo(name = "from_date") val fromDate: String,
+    val goal: Int,
+)
+
 @Entity(tableName = "settings")
 data class SettingRow(@PrimaryKey val name: String, val value: String)

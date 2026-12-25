@@ -4,6 +4,10 @@ import app.aced.core.content.BadContentException
 import app.aced.core.content.ExamModule
 import app.aced.core.content.JsonFields
 import app.aced.core.content.Task
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 
 /** Key word transformation: say the same with a given word that must not change. */
 internal object KwtFormat : TaskFormat {
@@ -38,6 +42,34 @@ internal object KwtFormat : TaskFormat {
             keyWord = details.text("keyword"),
             prompt = splitPrompt(details.text("gap")),
             words = module.kwtWords,
+        )
+    }
+
+    override fun guide(module: ExamModule): FormatGuide {
+        val words = "${module.kwtWords.first} to ${module.kwtWords.last} words"
+
+        return FormatGuide(
+            makingRules = """
+                - "prompt" is the first sentence. "gap" is a second sentence with the same meaning and exactly one ____.
+                - "keyword" is one word. The student must use it without changing it.
+                - "accepted" lists all correct answers for the gap, the best one first.
+                - Every accepted answer has the key word unchanged and is $words long. A contraction is two words, but "can't" is one.
+                - Nothing is added or lost between the two sentences, including time, negation and who does it.
+            """.trimIndent(),
+            solvingRules = """
+                Complete "gap" so that it means the same as "prompt". An answer has only the words for the gap.
+                Use "keyword" unchanged and $words.
+            """.trimIndent(),
+            shownFields = setOf("keyword", "gap"),
+            example = buildJsonObject {
+                put("prompt", "I am excited about seeing you soon.")
+                put("keyword", "FORWARD")
+                put("gap", "I am ____ you soon.")
+                putJsonArray("accepted") {
+                    add("looking forward to seeing")
+                }
+                put("rule", "look forward to + -ing: here \"to\" is a preposition")
+            },
         )
     }
 

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "881f30ad1942f755e4670cb08f195507",
+    "identityHash": "5416af346a53d9ac7463a2bae1148be5",
     "entities": [
       {
         "tableName": "tasks",
@@ -290,6 +290,30 @@
         }
       },
       {
+        "tableName": "daily_goals",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`from_date` TEXT NOT NULL, `goal` INTEGER NOT NULL, PRIMARY KEY(`from_date`))",
+        "fields": [
+          {
+            "fieldPath": "fromDate",
+            "columnName": "from_date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "goal",
+            "columnName": "goal",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "from_date"
+          ]
+        }
+      },
+      {
         "tableName": "settings",
         "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`name` TEXT NOT NULL, `value` TEXT NOT NULL, PRIMARY KEY(`name`))",
         "fields": [
@@ -316,7 +340,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '881f30ad1942f755e4670cb08f195507')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '5416af346a53d9ac7463a2bae1148be5')"
     ]
   }
 }

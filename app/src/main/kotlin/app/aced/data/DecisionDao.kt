@@ -61,6 +61,13 @@ interface DecisionDao {
     @Query("SELECT * FROM topic_switches WHERE module = :module")
     suspend fun readSwitches(module: String): List<TopicSwitchRow>
 
+    /** A second goal on the same day replaces the first one. */
+    @Upsert
+    suspend fun saveDailyGoal(goal: DailyGoalRow)
+
+    @Query("SELECT * FROM daily_goals")
+    suspend fun readDailyGoals(): List<DailyGoalRow>
+
     @Upsert
     suspend fun saveSetting(setting: SettingRow)
 

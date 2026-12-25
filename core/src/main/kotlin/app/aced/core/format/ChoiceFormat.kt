@@ -4,6 +4,10 @@ import app.aced.core.content.BadContentException
 import app.aced.core.content.ExamModule
 import app.aced.core.content.JsonFields
 import app.aced.core.content.Task
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 
 /** Choose one of 2 to 5 options. */
 internal object ChoiceFormat : TaskFormat {
@@ -39,6 +43,27 @@ internal object ChoiceFormat : TaskFormat {
         prompt = splitPrompt(task.prompt),
         options = JsonFields(task.details).texts("options"),
         text = questionText(task),
+    )
+
+    override fun guide(module: ExamModule) = FormatGuide(
+        makingRules = """
+            - "prompt" is a sentence with exactly one ____.
+            - "options" has 2 to 5 different options, usually 4. "answer" is the exact text of one of them.
+            - Every other option breaks a rule that you can name.
+        """.trimIndent(),
+        solvingRules = "An answer is the exact text of an option.",
+        shownFields = setOf("options"),
+        example = buildJsonObject {
+            put("prompt", "We can't afford ____ another car this year.")
+            putJsonArray("options") {
+                add("to buy")
+                add("buying")
+                add("buy")
+                add("to buying")
+            }
+            put("answer", "to buy")
+            put("rule", "afford + to + infinitive")
+        },
     )
 
     override fun correctAnswers(task: Task): List<String> = listOf(JsonFields(task.details).text("answer"))

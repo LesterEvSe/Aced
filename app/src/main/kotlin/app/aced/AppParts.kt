@@ -6,8 +6,10 @@ import app.aced.core.practice.Practice
 import app.aced.core.practice.PracticeRequest
 import app.aced.data.AcedDatabase
 import app.aced.data.AssetModules
+import app.aced.data.BankLoader
 import app.aced.data.Importer
 import app.aced.data.LearningStore
+import app.aced.data.NewTaskStore
 import app.aced.data.PickedFiles
 import java.time.ZonedDateTime
 import kotlin.random.Random
@@ -19,11 +21,15 @@ class AppParts(context: Context) {
     private val now: () -> ZonedDateTime = { ZonedDateTime.now() }
 
     private val modules = AssetModules(context.assets)
+    private val module = modules.findFirst()
 
     private val database = AcedDatabase.open(context)
     val files = PickedFiles(context.contentResolver)
     val importer = Importer(ContentReader(modules), database)
-    val learning = LearningStore(database, modules.findFirst(), now)
+
+    private val bank = BankLoader({ modules.readTaskFiles(module.id) }, importer, database)
+    val learning = LearningStore(database, module, bank::load, now)
+    val newTasks = NewTaskStore(database, learning, Random.Default)
 
     /** Changes by itself after an import. */
     val taskCount = database.tasks().watchCount()

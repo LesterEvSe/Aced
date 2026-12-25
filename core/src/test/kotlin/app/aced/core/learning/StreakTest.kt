@@ -34,21 +34,40 @@ class StreakTest {
     fun `wrong answers count, so a hard day does not break it`() {
         val log = List(GOAL) { attempt(it + 1L, correct = false) }
 
-        assertEquals(1, countStreak(log, GOAL, TODAY))
+        assertEquals(1, countStreak(log, DailyGoals(), TODAY))
     }
 
     @Test
     fun `a goal of 0 is refused, because every day would meet it`() {
-        assertFailsWith<IllegalArgumentException> { countStreak(emptyList(), goal = 0, TODAY) }
+        assertFailsWith<IllegalArgumentException> { DailyGoals(mapOf(TODAY to 0)) }
+    }
+
+    @Test
+    fun `a new goal counts from today, and old days keep the goal that they had`() {
+        val higher = DailyGoals(mapOf(TODAY to 30))
+        assertEquals(2, streak(0 to 10, 1 to 10, 2 to 10, goals = higher))
+        assertEquals(3, streak(0 to 30, 1 to 10, 2 to 10, goals = higher))
+
+        val lower = DailyGoals(mapOf(TODAY to 5))
+        assertEquals(1, streak(0 to 5, 1 to 5, 2 to 5, goals = lower))
+    }
+
+    @Test
+    fun `a goal counts until the day of the next one`() {
+        val goals = DailyGoals(mapOf(TODAY.minusDays(3) to 20, TODAY.minusDays(1) to 5))
+        val days = (0L..4L).map { goals.goalOf(TODAY.minusDays(it)) }
+
+        assertEquals(listOf(5, 5, 20, 20, 10), days)
+        assertEquals(10, DailyGoals().goalOf(TODAY))
     }
 
     /** Pairs of "days ago" and "number of answers". */
-    private fun streak(vararg days: Pair<Long, Int>): Int {
+    private fun streak(vararg days: Pair<Long, Int>, goals: DailyGoals = DailyGoals()): Int {
         val log = days.flatMap { (daysAgo, answers) ->
             List(answers) { attempt(1, correct = true, date = TODAY.minusDays(daysAgo)) }
         }
 
-        return countStreak(log, GOAL, TODAY)
+        return countStreak(log, goals, TODAY)
     }
 
     private infix fun Int.to(answers: Int): Pair<Long, Int> = Pair(toLong(), answers)

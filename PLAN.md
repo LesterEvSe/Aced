@@ -8,7 +8,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 
 ## Progress
 
-**Next:** step 6, new tasks with a language model. Step 4 is nearly done: theory and 389 tasks from Murphy and Destination B2 for block 1 are made and solved by other models. The user still has to read the theory next to the books.
+**Next:** the screen "New tasks" of step 6. The logic behind it is done. Step 4 is nearly done: theory and 389 tasks from Murphy and Destination B2 for block 1 are made and solved by other models. The user still has to read the theory next to the books.
 
 - [x] Step 0. Plan, design, guides, work rules
 - [x] Step 1. Project skeleton, scripts, data, import

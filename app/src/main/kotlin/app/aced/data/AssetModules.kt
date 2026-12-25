@@ -6,6 +6,8 @@ import app.aced.core.content.ExamModules
 import app.aced.core.content.readModule
 import java.io.FileNotFoundException
 
+private const val MODULE_FILE = "module.json"
+
 /** The exams that are built into the app. Gradle puts the folder bank/ into the assets. */
 class AssetModules(private val assets: AssetManager) : ExamModules {
     /** The exam that the user learns for. Version 1 has only one, so there is no choice yet. */
@@ -19,11 +21,22 @@ class AssetModules(private val assets: AssetManager) : ExamModules {
 
     override fun find(id: String): ExamModule? {
         val bytes = try {
-            assets.open("$id/module.json").use { it.readBytes() }
+            readFile("$id/$MODULE_FILE")
         } catch (_: FileNotFoundException) {
             return null
         }
 
         return readModule(bytes)
     }
+
+    /** The files with tasks of this exam, in the order of their names. */
+    fun readTaskFiles(id: String): List<ByteArray> {
+        // Robolectric gives whole paths here too.
+        val names = assets.list(id).orEmpty().map { it.substringAfterLast("/") }
+        val taskFiles = names.filter { it.endsWith(".json") && it != MODULE_FILE }
+
+        return taskFiles.distinct().sorted().map { readFile("$id/$it") }
+    }
+
+    private fun readFile(path: String): ByteArray = assets.open(path).use { it.readBytes() }
 }

@@ -19,6 +19,7 @@ import androidx.room.RoomDatabase
         DisputeRow::class,
         HiddenTaskRow::class,
         TopicSwitchRow::class,
+        DailyGoalRow::class,
         SettingRow::class,
     ],
     version = 1,

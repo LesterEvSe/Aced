@@ -41,7 +41,7 @@ private fun findRepeated(items: JsonArray, idField: String): Set<String> {
     return counts.filterValues { it > 1 }.keys
 }
 
-private fun findId(item: JsonElement, idField: String): String? {
+internal fun findId(item: JsonElement, idField: String): String? {
     val id = (item as? JsonObject)?.get(idField) as? JsonPrimitive
 
     return id?.takeIf { it.isString && it.content.isNotBlank() }?.content

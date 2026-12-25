@@ -26,17 +26,19 @@ fun countSolvedThisWeek(attempts: List<JudgedAttempt>, today: LocalDate): List<I
  */
 fun countAnswers(log: List<Attempt>, date: LocalDate): Int = log.count { it.date == date }
 
-/** The days in a row with enough answers. Today does not break the streak until the day is over. */
-fun countStreak(log: List<Attempt>, goal: Int, today: LocalDate): Int {
-    require(goal > 0) { "The goal must be at least 1" }
-
+/**
+ * The days in a row with enough answers. Every day has the goal that it had then.
+ * Today does not break the streak until the day is over.
+ */
+fun countStreak(log: List<Attempt>, goals: DailyGoals, today: LocalDate): Int {
     val answers = log.groupingBy { it.date }.eachCount()
-    val isMetToday = answers.getOrDefault(today, 0) >= goal
 
-    var day = if (isMetToday) today else today.minusDays(1)
+    fun isMet(day: LocalDate): Boolean = answers.getOrDefault(day, 0) >= goals.goalOf(day)
+
+    var day = if (isMet(today)) today else today.minusDays(1)
     var streak = 0
 
-    while (answers.getOrDefault(day, 0) >= goal) {
+    while (isMet(day)) {
         streak++
         day = day.minusDays(1)
     }
