@@ -1,0 +1,69 @@
+package app.aced.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.Modifier
+import app.aced.AppParts
+
+/** The open screen, and the bottom bar below the tabs. */
+@Composable
+fun AcedScreens(
+    parts: AppParts,
+    navigator: Navigator,
+    importModel: ImportViewModel,
+    practiceModel: PracticeViewModel,
+) {
+    BackHandler(enabled = navigator.canGoBack, onBack = navigator::back)
+
+    val screen = navigator.current
+    val keys = navigator.keys
+
+    // Every screen keeps its scroll position while another one is above it.
+    val kept = rememberSaveableStateHolder()
+    val shownBefore = remember { mutableStateOf(keys) }
+
+    LaunchedEffect(keys) {
+        val closed = shownBefore.value - keys.toSet()
+
+        closed.forEach(kept::removeState)
+        shownBefore.value = keys
+    }
+
+    Surface(Modifier.fillMaxSize(), color = Colors.ground, contentColor = Colors.text) {
+        Column {
+            Box(Modifier.weight(1f)) {
+                kept.SaveableStateProvider(keys.last()) {
+                    when (screen) {
+                        Screen.Today -> TodayScreen(parts, navigator)
+                        Screen.Topics -> TopicsScreen(parts, navigator)
+                        Screen.Settings -> SettingsScreen(
+                            parts = parts,
+                            navigator = navigator,
+                            onImport = { file ->
+                                importModel.import(file)
+                                navigator.open(Screen.Import)
+                            },
+                        )
+                        Screen.Disputes -> DisputesScreen(parts, navigator)
+                        Screen.HiddenTasks -> HiddenTasksScreen(parts, navigator)
+                        Screen.Import -> ImportScreen(importModel, navigator)
+                        is Screen.Theory -> TheoryScreen(screen, parts, navigator)
+                        is Screen.Exercise -> ExerciseScreen(screen, practiceModel, navigator, parts)
+                    }
+                }
+            }
+
+            if (isTab(screen)) {
+                BottomBar(screen, onOpen = navigator::openTab)
+            }
+        }
+    }
+}

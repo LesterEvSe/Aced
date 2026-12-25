@@ -14,7 +14,7 @@ The app is used every day, often for a long time. So it is dark and calm: few br
 | `docs/screens.png` | A picture of the screens |
 | `content/design/Theory.html` | The full theory page. It uses sentences from the books, so it is in the private repository |
 
-`Exercise.html?preset=regret to tell` shows the exercise after a wrong answer. All numbers in the screens are sample data. The Settings screen is not drawn yet: use the same cards, rows and switches.
+`Exercise.html?preset=regret to tell` shows the exercise after a wrong answer. All numbers in the screens are sample data. The Settings screen is not drawn: it uses the same cards and rows.
 
 If the app and these files differ, the app is right. Update this document when a colour or a rule changes.
 
@@ -27,6 +27,10 @@ The pages show an earlier state. These points of [PLAN.md](../PLAN.md) are newer
 - **Topics:** the mark "fading" uses the Attention colour, like "needs tasks", and stands in the place of the grade.
 - **New tasks** is a new screen without a picture. It has a switch between "Auto" and "My choice", chips for topics and formats like the ones on the theory page, and the buttons "Copy prompt" and "Paste reply".
 - Texts in the app say "tasks" and "theory".
+- **Theory header:** no list of main patterns, because theory files have none. The links to the sections are one line that scrolls, because a page can have more than 20.
+- **Theory blocks:** a list of words is one text with commas. A table of three or more columns is one small block for each row, with the first cell as its title.
+- **Exercise:** the answer field and the button stand at the bottom, above the keyboard. The label "Your answer" is inside the field.
+- **Long text:** only the text scrolls. The hint and the options stay above the button, and the current gap has a box like a highlighted form. After the answer the verdict comes before the text. Lists show only the sentence with the gap.
 
 ## Logo
 
@@ -114,6 +118,7 @@ The number of answers today is the largest thing in the app: 76.
 ## Sizes
 
 - Screen margin 20, space between sections 24–28 (36 on a grammar page), space inside a card 16.
+- The fonts are Onest and Literata from github.com/google/fonts, upright styles only, with their licences in `app/src/main/assets/licenses`.
 - Main button 56 high, other buttons 44–48, corners 12. Cards have corners of 14.
 - Highlight: corners 3, and it never breaks across two lines.
 

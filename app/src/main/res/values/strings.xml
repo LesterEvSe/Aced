@@ -2,14 +2,149 @@
 <resources>
     <string name="app_name">Aced</string>
 
+    <!-- Common -->
+    <string name="today">Today</string>
+    <string name="topics">Topics</string>
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+    <string name="try_again">Try again</string>
+    <string name="percent">%d%%</string>
+    <string name="two_facts">%1$s · %2$s</string>
+    <string name="database_problem">The app could not read or save its data.</string>
+    <string name="open_settings">Open Settings</string>
+    <string name="open_topics">Open Topics</string>
+    <string name="no_tasks_in_app">There are no tasks yet. Import a file with tasks in Settings.</string>
+    <string name="no_open_topic">No topic is open. Switch on a topic in Topics.</string>
+
+    <!-- Today -->
+    <string name="of_goal">of %d</string>
+    <string name="answers_today_spoken">Answers today: %1$d, the daily goal is %2$d</string>
+    <plurals name="days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="in_a_row">in a row</string>
+    <string name="daily_session">Daily session</string>
+    <string name="start_tasks">Start %d tasks</string>
+    <string name="big_set">%d tasks</string>
+    <string name="no_limit">No limit</string>
+    <string name="weakest_topic">Your weakest open topic</string>
+    <string name="read_rule">Read the rule</string>
+    <string name="series">Series 10/10</string>
+    <string name="solved_this_week">Solved this week</string>
+    <plurals name="day_solved">
+        <item quantity="one">%1$s: %2$d task solved</item>
+        <item quantity="other">%1$s: %2$d tasks solved</item>
+    </plurals>
+    <string name="day_to_come">%s: not yet</string>
+
+    <!-- Topics -->
+    <string name="block">Block %d</string>
+    <string name="use_in_daily">Use in daily sessions: %s</string>
+    <string name="open_theory">Open the theory</string>
+    <string name="grade">%1$s %2$d</string>
+    <string name="not_started">Not started</string>
+    <string name="answers_for_grade">%1$d of %2$d answers</string>
+    <string name="fading">fading</string>
+    <plurals name="new_count">
+        <item quantity="one">%d new</item>
+        <item quantity="other">%d new</item>
+    </plurals>
+    <string name="needs_tasks">needs tasks</string>
+
+    <!-- Theory -->
+    <plurals name="new_tasks_count">
+        <item quantity="one">%d new task</item>
+        <item quantity="other">%d new tasks</item>
+    </plurals>
+    <string name="unit">Unit %s</string>
+    <string name="page">page %s</string>
+    <string name="typical_mistake">Typical mistake</string>
+    <string name="in_simple_words">In simple words</string>
+    <string name="no_theory">The theory of this topic is not imported yet. Read it in the books.</string>
+    <string name="in_the_books">In the books</string>
+    <string name="series_title">Series of 10 tasks</string>
+    <string name="type_any">Any format</string>
+    <string name="type_choice">Choice</string>
+    <string name="type_gap">Gaps</string>
+    <string name="type_kwt">Key word</string>
+    <string name="start_series">Start a series</string>
+    <string name="topic_has_no_tasks">This topic has no tasks yet. Import a file with tasks.</string>
+    <string name="format_has_no_tasks">This topic has no tasks of this format. Choose another one.</string>
+
+    <!-- Exercise -->
+    <string name="leave_session">Leave the session</string>
+    <string name="progress">%1$d of %2$d</string>
+    <plurals name="short_set">
+        <item quantity="one">This set has %1$d task, not %2$d: there are no more for now.</item>
+        <item quantity="other">This set has %1$d tasks, not %2$d: there are no more for now.</item>
+    </plurals>
+    <string name="title_choice">Choose the answer</string>
+    <string name="title_gap">Fill the gap</string>
+    <string name="title_mistake">Correct the marked words</string>
+    <string name="title_key_word">Rewrite the sentence</string>
+    <string name="key_word_rules">Use %1$d to %2$d words. Do not change the key word.</string>
+    <string name="key_word_spoken">Key word: %s</string>
+    <string name="gap_spoken">gap</string>
+    <string name="other_gap_spoken">gap number %d</string>
+    <string name="marked_spoken">marked words: %s</string>
+    <string name="your_answer">Your answer</string>
+    <string name="check">Check</string>
+    <string name="answer_not_saved">The answer could not be saved. It is still here, press Check again.</string>
+    <string name="correct">Correct</string>
+    <string name="wrong">Wrong</string>
+    <string name="reason_key_word">The key word is missing or was changed.</string>
+    <string name="reason_length">Use between %1$d and %2$d words.</string>
+    <string name="reason_no_match">The key word is there, but the answer does not match.</string>
+    <string name="accepted">Accepted</string>
+    <string name="rule">Rule</string>
+    <string name="open_in_theory">Open in the theory page</string>
+    <string name="also_correct">My answer is also correct</string>
+    <string name="disputed_saved">Saved as disputed. You can decide in Settings.</string>
+    <string name="task_broken">This task is broken</string>
+    <string name="hidden_saved">The task is hidden. You can undo this in Settings.</string>
+    <string name="not_saved">That could not be saved. Please press again.</string>
+    <string name="next">Next</string>
+    <string name="no_tasks_in_series">There are no tasks for this series. Choose another format or import more tasks.</string>
+    <string name="no_tasks_today">There are no tasks for today. Switch on more topics or import more tasks.</string>
+
+    <!-- Set result -->
+    <string name="set_result">Set result</string>
+    <string name="score">%1$d of %2$d correct</string>
+    <string name="all_hidden">All tasks of this set are hidden now.</string>
+    <string name="series_complete">All solved. The series is complete.</string>
+    <string name="offer_theory">Three sets in a row had mistakes. Read the theory before the next set.</string>
+    <string name="read_theory">Read the theory</string>
+    <string name="mistakes">Mistakes</string>
+    <string name="you_wrote">You wrote: %s</string>
+    <string name="next_set">Next set</string>
+    <string name="next_set_failed">The next set could not be opened. Please press again.</string>
+    <string name="finish">Finish</string>
+
+    <!-- Settings -->
     <plurals name="tasks_in_app">
         <item quantity="one">%d task in the app</item>
         <item quantity="other">%d tasks in the app</item>
     </plurals>
-
+    <string name="import_note">Files with tasks or theory. You can also share a file to Aced from another app.</string>
     <string name="import_file">Import a file</string>
-    <string name="importing">Importing…</string>
+    <string name="daily_goal">Daily goal</string>
+    <string name="daily_goal_note">Answers per day. It counts for the streak.</string>
+    <string name="goal_less">Lower the daily goal</string>
+    <string name="goal_more">Raise the daily goal</string>
+    <string name="disputed_answers">Disputed answers</string>
+    <string name="hidden_tasks">Hidden tasks</string>
+    <string name="no_disputes">No disputed answers.</string>
+    <string name="accepted_answers">Accepted: %s</string>
+    <string name="accept">Accept my answer</string>
+    <string name="reject">Count it as wrong</string>
+    <string name="no_hidden_tasks">No hidden tasks.</string>
+    <string name="show_again">Show again</string>
 
+    <!-- Import -->
+    <string name="import_title">Import</string>
+    <string name="importing">Importing…</string>
+    <string name="no_import">No file is being imported. Choose a file in Settings.</string>
     <string name="new_tasks">New tasks: %d</string>
     <string name="updated_tasks">Updated tasks: %d</string>
     <string name="theory_pages">Theory pages: %d</string>
@@ -17,5 +152,6 @@
     <string name="nothing_imported">Nothing was imported</string>
     <string name="file_not_read">The file could not be read.</string>
     <string name="file_too_big">The file is too big.</string>
+    <string name="shared_no_file">The other app shared a text and no file.</string>
     <string name="import_failed">The file could not be saved in the app.</string>
 </resources>

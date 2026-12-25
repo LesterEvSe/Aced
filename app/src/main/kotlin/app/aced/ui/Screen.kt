@@ -1,0 +1,66 @@
+package app.aced.ui
+
+import app.aced.core.practice.PracticeRequest
+
+private const val SEPARATOR = "|"
+
+/** The screens of the app. Each one can be written as text, to survive the end of the process. */
+sealed interface Screen {
+    data object Today : Screen
+    data object Topics : Screen
+    data object Settings : Screen
+    data object Disputes : Screen
+    data object HiddenTasks : Screen
+    data object Import : Screen
+
+    /**
+     * [source] is the section to scroll to.
+     * A page opened from a running practice has no button for a new series.
+     */
+    data class Theory(val topic: String, val source: String? = null, val isFromPractice: Boolean = false) : Screen
+
+    /** [session] is different for every start, so an old practice is never shown again. */
+    data class Exercise(val session: Long, val request: PracticeRequest) : Screen
+
+    fun toText(): String = when (this) {
+        Today -> "today"
+        Topics -> "topics"
+        Settings -> "settings"
+        Disputes -> "disputes"
+        HiddenTasks -> "hidden"
+        Import -> "import"
+        is Theory -> join("theory", topic, source.orEmpty(), isFromPractice.toString())
+        is Exercise -> join("exercise", session.toString(), request.toText())
+    }
+}
+
+/** Gives null for a text that is not a screen, for example one of an older app. */
+fun readScreen(text: String): Screen? {
+    val parts = text.split(SEPARATOR)
+
+    return when (parts[0]) {
+        "today" -> Screen.Today
+        "topics" -> Screen.Topics
+        "settings" -> Screen.Settings
+        "disputes" -> Screen.Disputes
+        "hidden" -> Screen.HiddenTasks
+        "import" -> Screen.Import
+        "theory" -> Screen.Theory(parts[1], parts[2].ifEmpty { null }, parts[3].toBoolean())
+        "exercise" -> Screen.Exercise(parts[1].toLong(), readRequest(parts.drop(2)))
+        else -> null
+    }
+}
+
+private fun PracticeRequest.toText(): String = when (this) {
+    is PracticeRequest.Daily -> join("daily", size.toString(), isEndless.toString())
+    is PracticeRequest.OneTopic -> join("topic", topic, type.orEmpty())
+}
+
+private fun readRequest(parts: List<String>): PracticeRequest =
+    if (parts[0] == "daily") {
+        PracticeRequest.Daily(parts[1].toInt(), parts[2].toBoolean())
+    } else {
+        PracticeRequest.OneTopic(parts[1], parts[2].ifEmpty { null })
+    }
+
+private fun join(vararg parts: String): String = parts.joinToString(SEPARATOR)

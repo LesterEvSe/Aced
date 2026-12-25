@@ -10,10 +10,8 @@ import app.aced.data.FileTooBigException
 import app.aced.data.ImportResult
 import app.aced.data.Importer
 import app.aced.data.PickedFiles
-import app.aced.data.TaskDao
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -30,14 +28,18 @@ sealed interface ImportState {
 }
 
 class ImportViewModel(
-    tasks: TaskDao,
     private val files: PickedFiles,
     private val importer: Importer,
 ) : ViewModel() {
-    val taskCount: Flow<Int> = tasks.watchCount()
-
     private val currentState = MutableStateFlow<ImportState>(ImportState.Ready)
     val state: StateFlow<ImportState> = currentState
+
+    /** Another app shared a text and no file. */
+    fun showNoFile() {
+        if (currentState.value != ImportState.Working) {
+            currentState.value = ImportState.Failed(R.string.shared_no_file)
+        }
+    }
 
     fun import(file: Uri) {
         if (currentState.value == ImportState.Working) {

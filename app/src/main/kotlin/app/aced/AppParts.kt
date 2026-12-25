@@ -20,10 +20,13 @@ class AppParts(context: Context) {
 
     private val modules = AssetModules(context.assets)
 
-    val database = AcedDatabase.open(context)
+    private val database = AcedDatabase.open(context)
     val files = PickedFiles(context.contentResolver)
     val importer = Importer(ContentReader(modules), database)
     val learning = LearningStore(database, modules.findFirst(), now)
+
+    /** Changes by itself after an import. */
+    val taskCount = database.tasks().watchCount()
 
     fun newPractice(request: PracticeRequest) =
         Practice(request, learning, now, TimeSource.Monotonic, Random.Default)

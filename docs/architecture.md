@@ -9,7 +9,7 @@ For somebody who sees this code for the first time and wants to change something
 
 ## In short
 
-An offline Android app in Kotlin. It imports files with tasks and theory, checks them, and keeps them in a Room database. It has one plain screen with the import. Everything behind the screens for learning is ready (step 5a of the plan), but the screens themselves do not exist yet. Statistics, backup and reminders do not exist at all.
+An offline Android app in Kotlin. It imports files with tasks and theory, checks them, and keeps them in a Room database. It has the screens Today, Topics, Theory, Exercise, Set result and Settings (step 5 of the plan). Statistics, backup and reminders do not exist yet.
 
 ```mermaid
 flowchart LR
@@ -19,9 +19,9 @@ flowchart LR
   CORE -->|rejected, with reasons| UI[Screen]
   DB -->|number of tasks| UI
   DB <--> STORE[LearningStore]
-  STORE -.->|overview, theory, disputes| NEXT[Screens of step 5b]
+  STORE -->|overview, theory, disputes| LEARN[Screens]
   STORE <--> PRACTICE[core: Practice]
-  PRACTICE -.->|question, result| NEXT
+  PRACTICE -->|question, result| LEARN
 ```
 
 Two modules:
@@ -46,7 +46,7 @@ In `app/src/main/kotlin/app/aced`:
 |---|---|---|
 | (root) | Creates all objects and connects them, by hand | [AppParts](../app/src/main/kotlin/app/aced/AppParts.kt) |
 | `data` | Tables, import into the database, everything that the screens read and change, exams from the assets, files of other apps | [LearningStore](../app/src/main/kotlin/app/aced/data/LearningStore.kt), [Importer](../app/src/main/kotlin/app/aced/data/Importer.kt), [Tables](../app/src/main/kotlin/app/aced/data/Tables.kt) |
-| `ui` | Compose screens. A screen has a view model with its state | [ImportScreen](../app/src/main/kotlin/app/aced/ui/ImportScreen.kt) |
+| `ui` | Compose screens, navigation and the theme | [AcedScreens](../app/src/main/kotlin/app/aced/ui/AcedScreens.kt), [ExerciseScreen](../app/src/main/kotlin/app/aced/ui/ExerciseScreen.kt), [AppTheme](../app/src/main/kotlin/app/aced/ui/AppTheme.kt) |
 
 There is no library for dependency injection. A class gets what it needs in its constructor. New objects are created in `AppParts` and, for screens, in `ui/ViewModels.kt`.
 
@@ -60,7 +60,7 @@ A screen talks only to two classes: `AppParts.learning` (a `LearningStore`) and 
 |---|---|---|
 | Today | `learning.readOverview()`: `answersToday`, `dailyGoal`, `streak`, `solvedThisWeek`, `weakestOpen` | `newPractice(Daily(10))`, `Daily(30)`, `Daily(10, isEndless = true)` for "No limit", `OneTopic(topicId)` for a series |
 | Topics | `learning.readOverview().topics`: `topic` with name and block, `grade`, `isFading`, `unseen`, `needsNewTasks`, `isOpen` | `learning.setTopicOpen(topicId, isOpen)` |
-| Theory | `learning.readTheory(topicId)`: `sections`, or `places` in the books if there are no sections. `learning.module.findPlace(section.source)` gives the book and the unit, `section.page` the page | `newPractice(OneTopic(topicId, type))`. `type` is null for "Any" or one of `learning.module.types` |
+| Theory | `learning.readPool().tasks` for the formats that the topic has, so that a series without tasks cannot be started. `learning.readTheory(topicId)`: `sections`, or `places` in the books if there are no sections. `learning.module.findPlace(section.source)` gives the book and the unit, `section.page` the page | `newPractice(OneTopic(topicId, type))`. `type` is null for "Any" or one of `learning.module.types` |
 | Exercise, Set result | `practice.state` | the functions of `Practice`, see below |
 | Settings | `learning.readDailyGoal()`, `readOpenDisputes()`, `readHiddenTasks()` | `setDailyGoal(goal)`, `acceptDispute(attemptId)`, `rejectDispute(attemptId)`, `showTask(taskId)` |
 
@@ -88,11 +88,20 @@ After every call the screen shows `practice.state`:
 - **After the answer** `result.correctAnswers.first()` belongs in the gap. "Open in the theory page" goes to the topic `result.topic`, to the section whose `source` is equal to `result.source`. If there is none, open the page from the start.
 - **Reason of a wrong answer:** `result.wrongReason`. `NO_MATCH` in a `choice` or `gap` needs no text.
 
+### Inside `ui`
+
+- **Navigation** has no library. [Navigator](../app/src/main/kotlin/app/aced/ui/Navigator.kt) keeps the open screens as a list of [Screen](../app/src/main/kotlin/app/aced/ui/Screen.kt). `MainActivity` saves them as text, so they survive the end of the process. A new screen needs a line in `Screen.toText`, in `readScreen` and in `AcedScreens`.
+- **Reading screens** use `readWhenShown` in [Reading](../app/src/main/kotlin/app/aced/ui/Reading.kt) and have no view model. They draw their list only when the data is there, otherwise the saved scroll position is lost.
+- **View models** exist only where work must go on while the screen is created again: the import and the running practice.
+- **A file of another app** (Share, Open with) is read from the intent in [SharedFile](../app/src/main/kotlin/app/aced/SharedFile.kt) and goes to the same `ImportViewModel` as a chosen file.
+- **Text of books and tasks** is drawn by `PiecesText` in [BookText](../app/src/main/kotlin/app/aced/ui/BookText.kt): highlights, and no line break inside them.
+- **The exercise screen** scrolls the gap into the height that is left above the buttons, also above the keyboard.
+
 ## Main flows
 
 **Import.**
 
-1. `ImportScreen` opens the system file picker and gives the chosen file to `ImportViewModel`.
+1. `SettingsScreen` opens the system file picker, or another app sends a file. `ImportViewModel` gets it, and `ImportScreen` shows the result.
 2. `PickedFiles` reads it, up to 20 MB.
 3. `ContentReader` checks the outer object and sees by its fields if it has tasks (`exercises`) or theory (`theory`).
 4. `readTasks` or `readTheory` reads every item on its own (`readEach`). A bad one becomes `Rejected` with its id and the reason, the others go on. For a task, `TaskReader` checks the common fields, then its `TaskFormat` checks the rest.
@@ -120,7 +129,7 @@ If the whole file is unusable, `ContentReader` throws `BadContentException` and 
 
 Nothing saves a `Series`: the log does not know where a set begins. If the app is closed, the answers stay and the series starts again.
 
-**Number of tasks.** `TaskDao.watchCount` is a Flow, so the screen changes by itself after an import.
+**Number of tasks.** `AppParts.taskCount` is a Flow, so Settings changes by itself after an import.
 
 ## Data
 
@@ -172,6 +181,7 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 - **The names in `Dispute` are saved in the database.** Do not rename them.
 - **The clock is asked every time** (`now()`), because a `Clock` object would keep the old time zone of a traveller.
 - **`suspend` without a library.** `core` has no coroutines library. Its tests use the small helper `await` in `Suspending.kt`.
+- **Android reads regular expressions more strictly than the computer.** A `}` that is not part of a repetition must be written `\}`. The tests run on the JVM, so only the emulator shows such a mistake.
 - **Robolectric lists assets differently** from Android, see `AssetModules.findFirst`.
 - **The database has version 1 and no migrations.** Until the first release (step 10) the tables may change without one: then uninstall the app from the emulator. After the release every change needs a migration.
 - **Several emulators.** `scripts/install.sh` uses only the virtual device `aced` and never a phone.
@@ -198,8 +208,11 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | A new setting | A name in `LearningStore.kt`, no new column |
 | A new table or column | `Tables.kt` or `DecisionTables.kt`, `Daos.kt` or `DecisionDao.kt`, `AcedDatabase.kt`, commit the new file in `app/schemas` |
 | Answers written to the log | `AttemptRow` in `Tables.kt`, `NewAttempt` in `PracticeStore.kt`, `Rows.kt`, section 6 of the plan |
+| A new screen | `Screen.kt`, `AcedScreens.kt`, the screen itself, a tab also in `BottomBar.kt` |
+| Exercise, result, set result | `ExerciseScreen.kt`, `AnswerResultView.kt`, `SetResult.kt`, `QuestionView.kt` |
+| How theory looks | `TheoryScreen.kt`, `TheorySectionView.kt`, `BookText.kt` |
 | Text on the screen | `app/src/main/res/values/strings.xml` |
-| Colours | `AppTheme.kt`, `colors.xml` for the icon and the start, [design.md](design.md) |
+| Colours, fonts, sizes | `AppTheme.kt`, `colors.xml` for the icon and the start, [design.md](design.md) |
 | Icon | [logo.svg](logo.svg), then `ic_launcher_foreground.xml` and `ic_launcher_one_color.xml` |
 | Versions of libraries | `gradle/libs.versions.toml` |
 | Versions of the SDK and tools | `scripts/env.sh`, `scripts/setup.sh`, `app/build.gradle.kts` |
@@ -222,4 +235,7 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | `ImporterTest` | The database: no duplicates, attempts stay, a rejected page changes nothing. It runs with Robolectric, without an emulator |
 | `PickedFilesTest` | The size limit |
 
-The screen has no automatic test. Check it in the emulator.
+| `NavigatorTest`, `BookTextTest`, `SentenceWithGapTest` | Screens saved as text and Back, highlights, the sentence that a list shows |
+| `PracticeViewModelTest` | The typed answer stays when saving fails |
+
+The screens themselves have no automatic test. Check them in the emulator.
