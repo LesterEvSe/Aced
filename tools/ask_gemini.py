@@ -36,6 +36,7 @@ For each task give:
 Do not guess what the author wanted. If two answers are correct, list both.
 
 ____ is the gap. An answer has only the words for the gap.
+[[...]] marks a mistake. An answer has the words that replace the marked words.
 Words in brackets are a hint: put a verb in brackets into the right form and do not add a subject.
 A task with "text" belongs to the gap {{gap_no}} in this text.
 In a "kwt" task complete "gap" so that it means the same as "prompt". Use "keyword" unchanged and 2 to 5 words.
