@@ -23,7 +23,7 @@ The goal is the paper *Reading and Use of English* up to a confident C1. Now Ace
 
 **[How to use Aced](docs/how-to-use.md)** explains every screen.
 
-All of this works, but there is no release yet, because the tests on a real phone are not finished. The state of the work is in [PLAN.md](PLAN.md).
+Download the app from [Releases](https://github.com/LesterEvSe/Aced/releases). It needs Android 8 or newer. The state of the work is in [PLAN.md](PLAN.md).
 
 The theory and most tasks come from books, so they are not in this repository. With only the public files you have the app and a few sample tasks. You can add your own files in the [task format](docs/task-guide.md) and the [theory format](docs/theory-guide.md).
 
