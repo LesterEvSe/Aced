@@ -225,4 +225,40 @@
     <string name="nothing_restored">Nothing was changed.</string>
     <string name="bad_backup">There is a problem with the file:</string>
     <string name="backup_problem">The file could not be read or written, or the phone has no free space.</string>
+
+    <string name="statistics">Statistics</string>
+    <string name="days_in_a_row">days in a row</string>
+    <string name="longest_streak">longest streak</string>
+    <string name="tasks_solved">tasks solved</string>
+    <string name="last_weeks">Last %1$d weeks</string>
+    <string name="calendar_day">%1$s, solved tasks: %2$d, answers: %3$d</string>
+    <string name="level_none">0</string>
+    <string name="level_few">1–9</string>
+    <string name="level_some">10–29</string>
+    <string name="level_many">30+</string>
+    <string name="level_unit">solved a day</string>
+    <string name="previous_day">Previous day</string>
+    <string name="next_day">Next day</string>
+    <plurals name="tasks_solved_on_day">
+        <item quantity="one">%1$d task solved</item>
+        <item quantity="other">%1$d tasks solved</item>
+    </plurals>
+    <plurals name="answers_on_day">
+        <item quantity="one">%1$d answer in all</item>
+        <item quantity="other">%1$d answers in all</item>
+    </plurals>
+    <string name="goal_met">Daily goal of %1$d met</string>
+    <string name="goal_not_met">Below the daily goal of %1$d</string>
+    <string name="goal_not_met_yet">Daily goal of %1$d not met yet</string>
+    <string name="no_statistics">No answers yet. Your statistics start with your first task.</string>
+    <string name="go_to_today">Go to Today</string>
+    <string name="change_title">Change in %1$d days</string>
+    <string name="change_note">Strength %1$d days ago and now</string>
+    <string name="no_started_topics">No started topics.</string>
+    <string name="strength_change">%1$d → %2$d%%</string>
+    <string name="strength_change_spoken">strength %1$d percent %2$d days ago, %3$d percent now</string>
+    <string name="first_try_title">Correct at the first try</string>
+    <string name="first_try_note">Tasks that you answered for the first time in the last %1$d days</string>
+    <string name="first_try_value">%1$d%% (%2$d of %3$d)</string>
+    <string name="no_first_tries">no new tasks answered</string>
 </resources>

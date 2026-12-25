@@ -31,17 +31,39 @@ fun countAnswers(log: List<Attempt>, date: LocalDate): Int = log.count { it.date
  * Today does not break the streak until the day is over.
  */
 fun countStreak(log: List<Attempt>, goals: DailyGoals, today: LocalDate): Int {
-    val answers = log.groupingBy { it.date }.eachCount()
+    val metDays = findMetDays(log, goals)
 
-    fun isMet(day: LocalDate): Boolean = answers.getOrDefault(day, 0) >= goals.goalOf(day)
-
-    var day = if (isMet(today)) today else today.minusDays(1)
+    var day = if (today in metDays) today else today.minusDays(1)
     var streak = 0
 
-    while (isMet(day)) {
+    while (day in metDays) {
         streak++
         day = day.minusDays(1)
     }
 
     return streak
+}
+
+/** The most days in a row that ever met their goal, up to [today]. */
+fun countLongestStreak(log: List<Attempt>, goals: DailyGoals, today: LocalDate): Int {
+    val metDays = findMetDays(log, goals).filter { it <= today }.sorted()
+
+    var longest = 0
+    var streak = 0
+    var previous: LocalDate? = null
+
+    for (day in metDays) {
+        streak = if (day.minusDays(1) == previous) streak + 1 else 1
+        longest = maxOf(longest, streak)
+        previous = day
+    }
+
+    return longest
+}
+
+/** The days whose number of answers reached the goal of that day. */
+private fun findMetDays(log: List<Attempt>, goals: DailyGoals): Set<LocalDate> {
+    val answers = log.groupingBy { it.date }.eachCount()
+
+    return answers.filter { (day, count) -> count >= goals.goalOf(day) }.keys
 }

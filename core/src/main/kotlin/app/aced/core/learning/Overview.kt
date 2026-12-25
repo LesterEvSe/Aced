@@ -30,9 +30,11 @@ data class TopicStatus(
     val unseen: Int,
     val needsNewTasks: Boolean,
 ) {
-    /** Rounded down, like every percentage in the app. */
-    val strengthPercent: Int get() = (strength * 100 + ROUNDING_ERROR).toInt()
+    val strengthPercent: Int get() = strengthPercent(strength)
 }
+
+/** Rounded down, like every percentage in the app. */
+internal fun strengthPercent(strength: Double): Int = (strength * 100 + ROUNDING_ERROR).toInt()
 
 fun readOverview(pool: TaskPool, openTopics: Set<String>, goals: DailyGoals, today: LocalDate) = Overview(
     answersToday = countAnswers(pool.log, today),

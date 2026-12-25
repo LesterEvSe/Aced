@@ -46,6 +46,7 @@ fun AcedScreens(
                     when (screen) {
                         Screen.Today -> TodayScreen(parts, navigator)
                         Screen.Topics -> TopicsScreen(parts, navigator)
+                        Screen.Statistics -> StatisticsScreen(parts, navigator)
                         Screen.Settings -> SettingsScreen(
                             parts = parts,
                             navigator = navigator,

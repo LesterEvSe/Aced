@@ -308,13 +308,7 @@ private fun Day(day: DayOfWeek, solved: Int?, modifier: Modifier) {
         pluralStringResource(R.plurals.day_solved, solved, fullName, solved)
     }
 
-    val back = when {
-        solved == null -> Colors.ground
-        solved == 0 -> Colors.noTasks
-        solved < 10 -> Colors.fewTasks
-        solved < 30 -> Colors.someTasks
-        else -> Colors.manyTasks
-    }
+    val back = if (solved == null) Colors.ground else solvedColor(solved)
     val textColor = if (solved != null && solved >= 10) Colors.ground else Colors.text
     val outline = if (solved == null) Modifier.border(1.dp, Colors.comingDay, shape) else Modifier
 

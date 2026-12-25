@@ -9,8 +9,10 @@ import app.aced.core.format.withUserAnswers
 import app.aced.core.learning.DailyGoals
 import app.aced.core.learning.Dispute
 import app.aced.core.learning.Overview
+import app.aced.core.learning.Statistics
 import app.aced.core.learning.TaskPool
 import app.aced.core.learning.readOverview
+import app.aced.core.learning.readStatistics
 import app.aced.core.practice.NewAttempt
 import app.aced.core.practice.PracticeStore
 import java.time.LocalDate
@@ -39,6 +41,15 @@ class LearningStore(
         val today = now().toLocalDate()
 
         return withContext(Dispatchers.Default) { readOverview(pool, openTopics, goals, today) }
+    }
+
+    /** Like the overview, true only for today. */
+    suspend fun readStatistics(): Statistics {
+        val pool = readPool()
+        val goals = readGoals()
+        val today = now().toLocalDate()
+
+        return withContext(Dispatchers.Default) { readStatistics(pool, goals, today) }
     }
 
     suspend fun readTheory(topicId: String): TopicTheory {
@@ -97,11 +108,16 @@ class LearningStore(
         loadBank()
 
         val tasks = database.tasks().readInfos(module.id)
-        val log = database.attempts().readAll().map { it.toAttempt() }
+        val rows = database.attempts().readAll()
         val disputes = decisions.readDisputes().associate { it.attemptId to it.state }
         val hidden = decisions.readHiddenTasks().map { it.taskId }.toSet()
 
-        return withContext(Dispatchers.Default) { TaskPool(module, tasks, log, disputes, hidden) }
+        // A long log is also turned into attempts outside the main thread.
+        return withContext(Dispatchers.Default) {
+            val log = rows.map { it.toAttempt() }
+
+            TaskPool(module, tasks, log, disputes, hidden)
+        }
     }
 
     override suspend fun readOpenTopics(): Set<String> = database.withTransaction {

@@ -17,6 +17,7 @@ class NavigatorTest {
             Screen.Import,
             Screen.NewTasks,
             Screen.Backup,
+            Screen.Statistics,
             Screen.Theory("used-to"),
             Screen.Theory("prep-ing", "murphy5:60A", isFromPractice = true),
             Screen.Exercise(5, PracticeRequest.Daily(10, isEndless = true)),

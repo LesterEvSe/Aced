@@ -57,6 +57,14 @@ object Colors {
     val manyTasks = Color(0xFF62C09B)
 }
 
+/** The colour of a day by the number of its solved tasks: 0, 1-9, 10-29, 30 or more. */
+fun solvedColor(solved: Int): Color = when {
+    solved == 0 -> Colors.noTasks
+    solved < 10 -> Colors.fewTasks
+    solved < 30 -> Colors.someTasks
+    else -> Colors.manyTasks
+}
+
 data class GradeColors(val text: Color, val back: Color)
 
 fun gradeColors(letter: Letter): GradeColors = when (letter) {
@@ -111,6 +119,7 @@ private fun serif(size: Int) =
 object Type {
     val todayNumber = sans(76, FontWeight.Bold, 1.0)
     val todayGoal = sans(30, FontWeight.Medium, 1.1)
+    val totalNumber = sans(30, FontWeight.Bold, 1.1)
     val pageTitle = sans(32, FontWeight.Bold, 1.15)
     val screenTitle = sans(26, FontWeight.Bold, 1.15)
     val taskTitle = sans(22, FontWeight.Bold, 1.25)
@@ -123,6 +132,7 @@ object Type {
     val text = sans(16)
     val note = sans(15)
     val label = sans(13)
+    val axis = sans(12, lineHeight = 1.0)
     val smallMark = sans(13, FontWeight.SemiBold, 1.3)
     val keyWord = sans(16, FontWeight.Bold, 1.3).copy(letterSpacing = 1.sp)
 

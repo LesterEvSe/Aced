@@ -8,6 +8,7 @@ private const val SEPARATOR = "|"
 sealed interface Screen {
     data object Today : Screen
     data object Topics : Screen
+    data object Statistics : Screen
     data object Settings : Screen
     data object Disputes : Screen
     data object HiddenTasks : Screen
@@ -27,6 +28,7 @@ sealed interface Screen {
     fun toText(): String = when (this) {
         Today -> "today"
         Topics -> "topics"
+        Statistics -> "statistics"
         Settings -> "settings"
         Disputes -> "disputes"
         HiddenTasks -> "hidden"
@@ -45,6 +47,7 @@ fun readScreen(text: String): Screen? {
     return when (parts[0]) {
         "today" -> Screen.Today
         "topics" -> Screen.Topics
+        "statistics" -> Screen.Statistics
         "settings" -> Screen.Settings
         "disputes" -> Screen.Disputes
         "hidden" -> Screen.HiddenTasks

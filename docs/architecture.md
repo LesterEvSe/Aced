@@ -9,7 +9,7 @@ For somebody who sees this code for the first time and wants to change something
 
 ## In short
 
-An offline Android app in Kotlin. It imports files with tasks and theory, checks them, and keeps them in a Room database. It has the screens Today, Topics, Theory, Exercise, Set result, Settings and New tasks, and it saves and restores a backup (steps 5 to 7 of the plan). Statistics and reminders do not exist yet.
+An offline Android app in Kotlin. It imports files with tasks and theory, checks them, and keeps them in a Room database. It has the screens Today, Topics, Theory, Exercise, Set result, Statistics, Settings and New tasks, and it saves and restores a backup (steps 5 to 8 of the plan). Reminders do not exist yet.
 
 ```mermaid
 flowchart LR
@@ -64,6 +64,7 @@ A screen talks only to three classes: `AppParts.learning` (a `LearningStore`), `
 | Topics | `learning.readOverview().topics`: `topic` with name and block, `grade`, `isFading`, `unseen`, `needsNewTasks`, `isOpen` | `learning.setTopicOpen(topicId, isOpen)` |
 | Theory | `learning.readPool().tasks` for the formats that the topic has, so that a series without tasks cannot be started. `learning.readTheory(topicId)`: `sections`, or `places` in the books if there are no sections. `learning.module.findPlace(section.source)` gives the book and the unit, `section.page` the page | `newPractice(OneTopic(topicId, type))`. `type` is null for "Any" or one of `learning.module.types` |
 | Exercise, Set result | `practice.state` | the functions of `Practice`, see below |
+| Statistics | `learning.readStatistics()`: the streaks, the different tasks solved, `calendar` for 20 weeks, `topics` with strength now and 30 days ago, `formats` with first attempts | Nothing |
 | Settings | `learning.readDailyGoal()`, `readOpenDisputes()`, `readHiddenTasks()` | `setDailyGoal(goal)`, `acceptDispute(attemptId)`, `rejectDispute(attemptId)`, `showTask(taskId)` |
 | Backup | `backups.check`, `countAnswers` | `save`, `restore` |
 | New tasks | `newTasks.chooseTopics()`, `prepare(topicIds, types, count)`, `writePrompt(order)`, `readReply(reply, order)`, `writeCheckPrompt(tasks)`, `readCheck(reply, tasks)` | `newTasks.add(tasks)` |
@@ -149,6 +150,7 @@ The phone may close the app while the user is in the chat. So [NewTasksViewModel
 - `chooseDailySet` gives the tasks of a daily session: repetitions, new ones from the highest block, and the others from topics drawn by `chooseWeak`. "No limit" is only one set of 10 after another.
 - `Series` is one series 10/10. `chooseSet` gives the next tasks. `afterSet` gives the series with its mistakes and failed sets, or marks it as complete.
 - `countSolved` counts one day from the judged log, without hidden tasks. `countAnswers` and `countStreak` take the whole log, because the daily goal counts all answers. `readOverview` puts everything for Today and Topics together.
+- `readStatistics` does the same for Statistics, with these functions. The strength of 30 days ago is calculated from the attempts until that day, with the disputes and hidden tasks of today.
 
 Nothing saves a `Series`: the log does not know where a set begins. If the app is closed, the answers stay and the series starts again.
 
@@ -237,6 +239,8 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | What happens in a practice | `Practice.kt`, `PracticeState.kt`, `PracticeTest.kt` |
 | What is shown before the answer | `Question.kt`, `PromptPart.kt`, `question` in each format, `QuestionTest.kt` |
 | Numbers on Today or Topics | `Overview.kt`, `DailyCount.kt` and their tests |
+| Numbers on Statistics | `Statistics.kt`, `StatisticsTest.kt`, section 8.1 of the plan |
+| How Statistics looks | `StatisticsScreen.kt`, `ActivityCalendar.kt`, `DayDetails.kt`, `ChangeViews.kt` |
 | The prompts for a language model | `TaskPrompt.kt`, `CheckingPrompt.kt`, `guide` in each format, the prompts in the task guide |
 | What is accepted from a language model | `TaskReply.kt`, `CheckingReply.kt`, `FindJson.kt` and their tests |
 | Tasks that are part of the app | A file next to `module.json`, see the task guide |
@@ -264,6 +268,7 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | `BankTest`, `ModuleReaderTest` | The real files in `bank/` |
 | `RatedAttemptsTest`, `StrengthTest`, `GradeTest`, `RepetitionTest` | The numbers of section 10.1 of the plan, and 1,000 random histories |
 | `DailySetTest`, `WeakTopicsTest`, `SeriesTest`, `TaskPoolTest` | Which tasks are chosen, with many fixed seeds, and what happens with too few tasks |
+| `StatisticsTest`, `BigStatisticsTest`, `BigStatisticsStoreTest` | The numbers of Statistics from a history counted by hand, and the time with 50,000 answers |
 | `DailyCountTest`, `StreakTest`, `OverviewTest` | Solved tasks, the daily goal, the week, the streak, the numbers of Today and Topics |
 | `PracticeTest` | A practice with a store that can fail or wait: saved before the result, pressed twice, closed in the middle, time |
 | `AutoTopicsTest`, `TaskPromptTest` | Which topics "Auto" takes, what stands in the prompt, and that its example can be imported |
