@@ -8,20 +8,20 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 
 ## Progress
 
-**Next:** step 7, backup and restore. Step 4 is nearly done: theory and 389 tasks from Murphy and Destination B2 for block 1 are made and solved by other models. The user still has to read the theory next to the books.
+**Next:** finish step 9, then the phone tests of step 10. The book topics of step 11 go on next to it.
 
 - [x] Step 0. Plan, design, guides, work rules
 - [x] Step 1. Project skeleton, scripts, data, import
 - [x] Step 2. Answer checking
 - [x] Step 3. Topic strength, grades, repetition, choice of tasks
-- [ ] Step 4. Books: theory and tasks for block 1
+- [ ] Step 4. Books: theory and tasks for block 1. *Made and checked, 344 tasks. Left: the user reads both theory pages next to the books*
 - [x] Step 5. Screens for learning
 - [x] Step 6. New tasks with a language model
-- [ ] Step 7. Backup and restore
-- [ ] Step 8. Statistics
-- [ ] Step 9. Reminders
-- [ ] Step 10. Phone and first release
-- [ ] Step 11. Books: all other topics
+- [ ] Step 7. Backup and restore. *Built and tested. Left: the user looks at the pictures*
+- [ ] Step 8. Statistics. *Built and tested. Left: the user looks at the pictures*
+- [ ] Step 9. Reminders. *In work*
+- [ ] Step 10. Phone and first release. *A test version is on the phone, all files import there*
+- [ ] Step 11. Books: all other topics. *All grammar topics from Murphy are made and checked, 20 topics with 2,635 tasks. Left: four topics about words, Destination B2, Evans*
 
 Update this section at the end of every step.
 
