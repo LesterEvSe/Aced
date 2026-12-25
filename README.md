@@ -11,7 +11,19 @@ First you read the rule, then you practise it until you get an A.
 
 The name means "got a top mark", and *ace* is also the Ukrainian word «ас», an expert.
 
-The app is not ready yet: it can import tasks and theory, but not practise them. [PLAN.md](PLAN.md) says what it will do and what is done.
+## What it does
+
+- **Theory and tasks for 25 topics of B2 First**, without internet. All data stays on the phone.
+- **Daily sessions:** the app repeats your mistakes and chooses the topics that you know worst.
+- **Series 10/10:** one topic, until all ten answers of a set are correct.
+- **Honest grades** from F to A+, a calendar and reminders.
+- **New tasks** with any language model: copy a prompt, paste the reply, and the app checks it.
+
+**[How to use Aced](docs/how-to-use.md)** explains every screen.
+
+All of this works, but there is no release yet, because the tests on a real phone are not finished. The state of the work is in [PLAN.md](PLAN.md).
+
+The theory and most tasks come from books, so they are not in this repository. With only the public files you have the app and a few sample tasks. You can add your own files in the [task format](docs/task-guide.md) and the [theory format](docs/theory-guide.md).
 
 ## Prepare a computer
 
@@ -31,7 +43,7 @@ scripts/install.sh
 
 It builds the app, starts the emulator if needed, installs the app and opens it. The emulator needs about 4 GB of free memory.
 
-To try the import, copy the sample files to the emulator. Then press **Import a file** in the app.
+To try the import, copy the sample files to the emulator. Then press **Import a file** in **Settings**.
 
 ```sh
 ~/Android/Sdk/platform-tools/adb -s emulator-5554 push core/src/test/resources/. /sdcard/Download
@@ -54,7 +66,7 @@ It runs the unit tests and Android lint, checks the files in `bank/`, and makes 
 | `bank` | Exams with their topics, and our own tasks |
 | `scripts` | The scripts above |
 | `tools` | Python scripts for books and checks. They run on the computer, not in the app |
-| `docs` | [Architecture](docs/architecture.md), [design](docs/design.md), guides for [tasks](docs/task-guide.md) and [theory](docs/theory-guide.md) |
+| `docs` | [How to use the app](docs/how-to-use.md), [architecture](docs/architecture.md), [design](docs/design.md), guides for [tasks](docs/task-guide.md) and [theory](docs/theory-guide.md) |
 
 `content/` is not here. It has text from books, which is copyrighted, so it is a private repository.
 

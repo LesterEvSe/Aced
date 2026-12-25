@@ -3,6 +3,7 @@
 For somebody who sees this code for the first time and wants to change something. It says where things are, what must stay true, what is fragile, and which files a change touches.
 
 - What the app will do, and the reasons: [PLAN.md](../PLAN.md)
+- How to use the app: [how-to-use.md](how-to-use.md)
 - Formats of the files: [task-guide.md](task-guide.md), [theory-guide.md](theory-guide.md)
 
 **Find your task in [Where to change what](#where-to-change-what), then read [What must stay true](#what-must-stay-true) and [Traps](#traps).**
