@@ -317,7 +317,7 @@ The look, sizes and colours are in [docs/design.md](docs/design.md). The bottom 
 2. **Topics.** By block: name, grade or the number of answers so far, unseen tasks, the marks "fading" and "needs new tasks", a switch for open or closed. the number of learned parts. A tap opens the **parts** of the topic: name, minutes to read, how much is read, result, tasks. There the user reads or practises one part, chooses several, or takes the whole topic. A card opens **New tasks**.
 3. **Theory.** One part, or the whole topic. A line at the top shows how much is read, and the page opens where the user stopped. For each section: the exact text with the name of the book, unit and page, and below it, clearly different, "In simple words". Links to the sections at the top, a button for a series at the end. If a topic has no theory yet, show where to read it in the books.
 4. **Exercise.** See 5.3. Shows the progress within the set. Before the first task of a format the app explains once how it works, with an invented example. A **?** on every task shows this again.
-5. **Set result.** Score, the wrong answers with their rules, and "Next set" or "Finish".
+5. **Set result.** Score, and "Next set" or "Finish". Every wrong answer shows the same as the answer screen: all accepted answers, the rule, a link to the theory section and "My answer is also correct", which makes the answer disputed (5.4).
 6. **New tasks.** See 4.4.
 7. **Statistics.** See 8.1.
 8. **Settings.** Import, backup and restore, daily goal, reminder times, disputed answers, hidden tasks.
