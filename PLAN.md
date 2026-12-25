@@ -8,7 +8,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 
 ## Progress
 
-**Next:** step 10, the tests on the phone: keyboard, reminders, backup. The book topics of step 11 go on next to it.
+**Next:** step 9b, small parts and automatic learning. After it the tests on the phone and the release.
 
 - [x] Step 0. Plan, design, guides, work rules
 - [x] Step 1. Project skeleton, scripts, data, import
@@ -20,6 +20,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 - [x] Step 7. Backup and restore
 - [x] Step 8. Statistics
 - [x] Step 9. Reminders
+- [ ] Step 9b. Small parts and automatic learning. *Wished by the user after the first test on the phone, before the release*
 - [ ] Step 10. Phone and first release. *A test version is on the phone, all files import there*
 - [ ] Step 11. Books: all other topics. *All 25 topics have theory and tasks, 4,103 tasks, all solved by a second model without the answers. Done: everything from Murphy, and from Destination B2 units 2, 3, 4, 6, 8, 10, 12, 15 and 17 with reviews 1 to 6. The user stopped the books here on 25 December. Left for later: the other units of Destination B2, Evans, the check with Gemini*
 
@@ -258,33 +259,64 @@ The user switches topics on and off in the topic list. Only open topics are used
 
 ### 7.6 Daily session
 
-Here the app decides what to learn. The user chooses only the size: 10 (default), 30, or no limit. "No limit" gives sets of 10 until the user stops.
+Only tasks, without theory. The app decides which ones. The user chooses only the size: 10 (default), 30, or no limit. "No limit" gives sets of 10 until the user stops.
 
 For a set of N tasks:
 
 1. *Repetition*: `round(0.2 * N)` tasks that are due.
 2. *New*: `round(0.2 * N)` unseen tasks from the open topics with the highest block number that has any unseen tasks.
-3. *Weak*: all other places. For each place draw an open topic with a probability proportional to `1 - strength`, then take an unseen task from it. So a forgotten topic comes back by itself.
+3. *Weak*: all other places. For each place draw a part of an open topic with a probability proportional to `1 - strength` of the part, then take an unseen task from it. So a forgotten part comes back by itself, and a learned one comes rarely.
 
 If a part cannot be filled, *weak* takes its places. If no unseen tasks are left, use the tasks seen longest ago. No task appears twice in a set. Shuffle the set.
 
 ### 7.7 Series 10/10
 
-Here the user decides. They pick any topic, open or not, and a format: "Any" (default) or one of them.
+Here the user decides. They pick the whole topic, open or not, or one or more of its parts, and a format: "Any" (default) or one of them.
 
 - The set has 10 tasks: unseen first, then those seen longest ago. If there are fewer than 10, use all of them.
 - If every answer is correct, the series is complete.
 - Otherwise the next set has the tasks answered wrongly, filled up to 10 with unseen ones, then with those seen longest ago.
 - After three unsuccessful sets in a row, offer the theory page before the next set.
 
+### 7.8 Parts
+
+A topic is too big for one sitting, so its theory is divided into *parts*. One part is about 5 minutes of reading and has its own tasks.
+
+- The theory file lists the parts, see the theory guide. Each section belongs to exactly one part, and a task belongs to the part that has the section with the task's `source`.
+- A theory page without a list of parts, or a topic without theory, is one part.
+- Usually a part is one unit of Murphy: 300 to 900 words and at least 10 tasks. Smaller pieces are joined with a neighbour.
+- A part is *started* when its theory was read to the end or a task of it was answered. A new part is one that is not started.
+- The *result* of a part is the share of correct answers in its last 20 rated attempts, shown as in 7.3. Before that the app shows the number, for example "12 of 20 answers". A part with fewer than 20 tasks needs only as many answers as it has tasks.
+- A part is *learned* while its result is 90% or more and it is not fading. The strength of 7.2 is not used for this: with 20 correct answers in a row it is only 81%.
+- To choose what is weak, the strength of 7.2 is calculated for the part from the attempts at its tasks, with the starting value of its topic.
+- The app saves how far each part was read, as a percentage. It never goes down. The progress of a topic is the number of its learned parts, for example "4 of 9 parts".
+
+### 7.9 Learning session
+
+The main button on Today. The app decides everything, and the session takes about 15 minutes.
+
+1. *Repeat*: up to 5 tasks. First those that are due (7.4), then tasks from started parts, drawn by `1 - strength` of the part. A learned part gets a place only if no other started part has tasks. At the first start there is nothing to repeat, and this step is skipped.
+2. *Read*: one part.
+3. *Practise*: 10 tasks of this part, chosen as in 7.7.
+
+Which part is read:
+
+1. A started part of the current topic whose last 10 rated answers have fewer than 7 correct, if it still has 5 unseen tasks. So nobody gets stuck in one part.
+2. Otherwise the next new part of the current topic.
+3. If the current topic has no new part, one *mixed set* of 10 tasks from all its parts instead of reading and practice. After it the next topic becomes current.
+
+The current topic is the first topic, in the order of the module, that is open and does not have its mixed set yet. If there is none, the app opens the next closed topic that has theory and tasks. When every topic is finished, a session has 15 tasks from the weakest parts.
+
+The user can stop after any step, and every answer counts. The next session starts with a new choice.
+
 ## 8. Screens
 
 The look, sizes and colours are in [docs/design.md](docs/design.md). The bottom bar has Today, Topics, Statistics and Settings.
 
-1. **Today.** Answers today out of the daily goal (default 10), the streak, buttons for a daily session (10, 30, no limit), the weakest open topic with its theory and a series, solved tasks of this week.
-2. **Topics.** By block: name, grade or the number of answers so far, unseen tasks, the marks "fading" and "needs new tasks", a switch for open or closed. A tap opens the theory. A card opens **New tasks**.
-3. **Theory.** For each section: the exact text with the name of the book, unit and page, and below it, clearly different, "In simple words". Links to the sections at the top, a button for a series at the end. If a topic has no theory yet, show where to read it in the books.
-4. **Exercise.** See 5.3. Shows the progress within the set.
+1. **Today.** Answers today out of the daily goal (default 10), the streak, the main button for a learning session (7.9) with its three steps and the name of the part, smaller buttons for only tasks (10, 30, no limit), solved tasks of this week.
+2. **Topics.** By block: name, grade or the number of answers so far, unseen tasks, the marks "fading" and "needs new tasks", a switch for open or closed. the number of learned parts. A tap opens the **parts** of the topic: name, minutes to read, how much is read, result, tasks. There the user reads or practises one part, chooses several, or takes the whole topic. A card opens **New tasks**.
+3. **Theory.** One part, or the whole topic. A line at the top shows how much is read, and the page opens where the user stopped. For each section: the exact text with the name of the book, unit and page, and below it, clearly different, "In simple words". Links to the sections at the top, a button for a series at the end. If a topic has no theory yet, show where to read it in the books.
+4. **Exercise.** See 5.3. Shows the progress within the set. Before the first task of a format the app explains once how it works, with an invented example. A **?** on every task shows this again.
 5. **Set result.** Score, the wrong answers with their rules, and "Next set" or "Finish".
 6. **New tasks.** See 4.4.
 7. **Statistics.** See 8.1.
@@ -421,6 +453,11 @@ For 1,000 random histories: one more correct answer never lowers the strength, o
 - With 80 tasks due, at most 30 are given in one day.
 - A daily set of 10 with enough material has 2 repetitions, 2 new and 6 weak tasks, without duplicates. With nothing due it still has 10.
 - A series with the format `kwt` has only `kwt` tasks.
+- A part with 40 tasks and 20 rated attempts, 18 correct, is learned. With 17 correct, or with 19 attempts, it is not. After 17 days without a correct answer it is not learned until the next correct one.
+- A part with 12 tasks and 12 rated attempts, 11 correct, is learned.
+- The first session has no repetition, then the first part and 10 tasks of it. With 7 correct the second session has the second part, with 6 correct the first part again.
+- After the last part comes the mixed set, and after that the first part of the next open topic. If no open topic is left, the next closed one with theory and tasks is opened.
+- In the repetition of a session a learned part gets a place only if nothing else is left.
 - The same task solved three times in one day counts as one solved task and as three answers for the daily goal.
 
 **Files**
@@ -476,6 +513,9 @@ For 1,000 random histories: one more correct answer never lowers the strength, o
 
 **Step 9. Reminders.** Section 8.2. If time runs out, only this step may be left out.
 *Done when:* check 6 works in the emulator, also after a restart.
+
+**Step 9b. Small parts and automatic learning.** Sections 7.8 and 7.9, the changed screens of section 8, the parts of all 25 topics in `content/`. The database gets a migration, so the answers from the test version stay.
+*Done when:* the tests pass, an old database and an old backup open without a loss, and a first session, a second one and the mixed set at the end of a topic work in the emulator with the real files.
 
 **Step 10. Phone and first release.** Signing key, release file, the checks of 10.2 on the user's phone. A check on GitHub that runs the tests for every pull request.
 *Done when:* the user has used the app for one day.

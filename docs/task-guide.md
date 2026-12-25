@@ -131,7 +131,7 @@ This example is also the test fixture `core/src/test/resources/sample-bank.json`
 | `keyword`, `gap` | `kwt` | The key word, and the second sentence with one `____` |
 | `context_id`, `gap_no` | no | Link to a text and to its `{{n}}` marker. Always used together |
 | `rule` | yes | One line on why the answer is right, in your own words. English, or Ukrainian where a difference is easy to miss |
-| `source` | yes | The place in a book that proves the answer: `<book>:<unit><part>`, for example `murphy5:53A`, `destination-b2:17`, or `<book>:p<page>` for lists, for example `destination-b2:p198` |
+| `source` | yes | The place in a book that proves the answer: `<book>:<unit><part>`, for example `murphy5:53A`, `destination-b2:17`, or `<book>:p<page>` for lists, for example `destination-b2:p198`. If the page has several sections in the theory, `#2` or `#3` names the second or third one: `destination-b2:p198#2` |
 | `origin` | yes | `book`, `generated` or `manual` |
 | `copied_from` | `book` | The exercise in the book, for example `murphy5:53.2/4` |
 

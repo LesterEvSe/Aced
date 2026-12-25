@@ -51,10 +51,27 @@ One file for one topic: `content/<module>/theory/<topic>.json`. The sentences in
 | `title` | A short label for the list of sections. It may be your own |
 | `source`, `page` | Where the text is. `page` is the number printed on the page |
 | `blocks` | Only exact text of the book, in the order of the book. `**` marks the grammar form and is the only thing that may be added |
+| `parts` | Optional, next to `sections`. See below |
 | `simple`, `simple_uk` | Your own words, optional. `simple_uk` only where a difference is easy to miss |
 
 - A part may be left out, for example a caption of a picture. Then the text before and after it are separate blocks. Never join them or repair the grammar between them.
 - Do not mix two books in one section. Make two sections.
+
+### Parts
+
+A big topic is divided into parts of about 5 minutes. `parts` stands next to `sections`:
+
+```json
+"parts": [
+  { "title": "Verbs that take -ing", "sources": ["example-book:12A", "example-book:12B"] }
+]
+```
+
+- Every section belongs to exactly one part. The order of the parts is the order of learning, and inside a part the sections keep the order of the page.
+- A part has 300 to 900 words and at least 10 tasks where this is possible. Usually it is one unit of the book. Join smaller pieces with the neighbour that fits best.
+- `title` is a short name in your own words. It says what the user will be able to use, not the number of the unit.
+- The first `source` of a part is its name in the database, so do not change it later.
+- Every `source` stands only once in a topic. If a page has several sections, the second one gets `#2`, the third one `#3`: `example-book:p34`, `example-book:p34#2`. The app does not show this number. Tasks use the same `source` as the section that proves them.
 
 ## How to be sure that it is exact
 
