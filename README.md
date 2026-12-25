@@ -80,7 +80,7 @@ To try a finished app in the emulator without a release, use `scripts/try-app.sh
 | `bank` | Exams with their topics, and our own tasks |
 | `scripts` | The scripts above |
 | `tools` | Python scripts for books and checks. They run on the computer, not in the app |
-| `docs` | [How to use the app](docs/how-to-use.md), [architecture](docs/architecture.md), [design](docs/design.md), guides for [tasks](docs/task-guide.md) and [theory](docs/theory-guide.md) |
+| `docs` | [How to use the app](docs/how-to-use.md), [architecture](docs/architecture.md), [design](docs/design.md), guides for [tasks](docs/task-guide.md) and [theory](docs/theory-guide.md), [your own file from books](docs/book-file.md) |
 
 `content/` is not here. It has text from books, which is copyrighted, so it is a private repository.
 
