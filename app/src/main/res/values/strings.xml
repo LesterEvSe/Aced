@@ -164,7 +164,7 @@
         <item quantity="one">%d task in the app</item>
         <item quantity="other">%d tasks in the app</item>
     </plurals>
-    <string name="import_note">Files with tasks or theory. You can also share a file to Aced from another app.</string>
+    <string name="import_note">Files with tasks or theory. You can also open a file in your Files app and choose Aced.</string>
     <string name="import_file">Import a file</string>
     <string name="daily_goal">Daily goal</string>
     <string name="daily_goal_note">Answers per day. It counts for the streak.</string>
