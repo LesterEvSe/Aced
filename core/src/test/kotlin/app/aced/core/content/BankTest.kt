@@ -53,7 +53,7 @@ class BankTest {
         val module = checkNotNull(bankModules.find("b2-first"))
         val starts = module.topics.associate { it.id to it.start }
 
-        assertEquals(24, module.topics.size)
+        assertEquals(25, module.topics.size)
         assertEquals((1..10).toSet(), module.topics.map { it.block }.toSet())
         assertEquals(listOf("choice", "gap", "kwt"), module.types)
         assertEquals(2..5, module.kwtWords)

@@ -21,7 +21,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 - [x] Step 8. Statistics
 - [x] Step 9. Reminders
 - [ ] Step 10. Phone and first release. *A test version is on the phone, all files import there*
-- [ ] Step 11. Books: all other topics. *All topics from Murphy are made and checked, 22 topics with 3,200 tasks. From Destination B2: units 2, 3, 4, 15 and 17, with reviews 1 and 2. All 24 topics have theory and tasks now, 3,598 tasks together. Left: the other units of Destination B2, Evans*
+- [ ] Step 11. Books: all other topics. *All topics from Murphy are made and checked, 22 topics with 3,200 tasks. From Destination B2: units 2, 3, 4, 15 and 17, with reviews 1 and 2. All 24 topics have theory and tasks now, 3,598 tasks together. The user added the topic "Words in contrast" on 25 December, its theory and tasks come next. Left: the other units of Destination B2, Evans*
 
 Update this section at the end of every step.
 
@@ -345,6 +345,7 @@ This table is the source for `bank/b2-first/module.json`. `s` is the starting va
 | `word-formation` | Word formation | 1.5 | 9 | – | p. 210 |
 | `phrasal-verbs` | Phrasal verbs | 1.5 | 10 | 137–145 | p. 198 |
 | `collocations` | Collocations | 1.5 | 10 | – | p. 203 |
+| `word-contrast` | Words in contrast | 1.5 | 10 | – | p. 186, vocabulary units |
 
 ## 10. Tests
 

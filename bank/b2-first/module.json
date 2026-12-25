@@ -178,6 +178,13 @@
       "block": 10,
       "start": 1.5,
       "sources": ["destination-b2:p203"]
+    },
+    {
+      "id": "word-contrast",
+      "name": "Words in contrast",
+      "block": 10,
+      "start": 1.5,
+      "sources": ["destination-b2:p186"]
     }
   ]
 }
