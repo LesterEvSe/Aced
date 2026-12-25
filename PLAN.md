@@ -21,7 +21,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 - [x] Step 8. Statistics
 - [x] Step 9. Reminders
 - [ ] Step 10. Phone and first release. *A test version is on the phone, all files import there*
-- [ ] Step 11. Books: all other topics. *All grammar topics from Murphy are made and checked, 20 topics with 2,635 tasks. Left: four topics about words, Destination B2, Evans*
+- [ ] Step 11. Books: all other topics. *All topics from Murphy are made and checked, 22 topics with 3,200 tasks. Collocations and word formation have their theory, but no tasks yet. Left: Destination B2, Evans*
 
 Update this section at the end of every step.
 
