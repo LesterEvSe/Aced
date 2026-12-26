@@ -66,12 +66,12 @@ Text of books is protected by copyright. Share a file with such text only betwee
 Open **Today** and press **Start** on **Learning session**. You learn one small part of a topic, not the whole topic. The app decides everything, and it takes about 15 minutes:
 
 1. **Read**: the theory of one part, about 5 minutes. A session always starts with it, so you never have to find out what to learn next.
-2. **Practise**: 10 tasks of this part.
+2. **Practise**: 10 tasks. From the second part on, 3 of them are from earlier parts, so you have to choose between the rules.
 3. **Repeat**: up to 5 tasks from what you learned before. The first time there is nothing to repeat.
 
 **You know the theory already?** Press **Mark this theory as completed** on the card or at the end of the theory. From then on **Start** gives you the tasks at once. In **Topics** you can mark a whole topic, or tick some parts and mark only them. A part with a result of 90% or more is learned: its theory does not come again, only some tasks to repeat. You can take the mark back at any time, and it does not change your results.
 
-With 7 or more correct answers in your last 10 for this part, the next session brings the next part. With fewer you get the same part again with new tasks.
+With 70% or more correct in your last answers for this part (at least 7 answers), the next session brings the next part. With fewer you get the same part again with new tasks.
 
 After the last part of a topic you get a **mixed set** of all its parts, and then the next topic starts. You can stop after any step, every answer counts.
 

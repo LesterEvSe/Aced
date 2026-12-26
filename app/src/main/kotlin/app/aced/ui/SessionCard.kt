@@ -99,7 +99,18 @@ fun stepTitle(step: SessionStep): String = when (step) {
 private fun stepDetail(step: SessionStep, hasRead: Boolean): String? = when (step) {
     is SessionStep.Read -> pluralStringResource(R.plurals.minutes_to_read, step.part.minutes, step.part.minutes)
     // Without a step of reading, the name of the part stands here.
-    is SessionStep.Practise -> step.part.title.takeUnless { hasRead }
+    is SessionStep.Practise -> practiceDetail(step, hasRead)
     is SessionStep.Mixed -> pluralStringResource(R.plurals.mixed_tasks, step.tasks, step.tasks)
     is SessionStep.Repeat, is SessionStep.Weak -> null
+}
+
+@Composable
+private fun practiceDetail(step: SessionStep.Practise, hasRead: Boolean): String? {
+    val title = step.part.title.takeUnless { hasRead }
+
+    if (step.fromEarlier == 0) return title
+
+    val earlier = pluralStringResource(R.plurals.from_earlier_parts, step.fromEarlier, step.fromEarlier)
+
+    return if (title == null) earlier else stringResource(R.string.two_facts, title, earlier)
 }

@@ -343,6 +343,10 @@
         <item quantity="one">Practise %d task</item>
         <item quantity="other">Practise %d tasks</item>
     </plurals>
+    <plurals name="from_earlier_parts">
+        <item quantity="one">%d of them from earlier parts</item>
+        <item quantity="other">%d of them from earlier parts</item>
+    </plurals>
     <string name="step_mixed">Mixed set: %s</string>
     <plurals name="mixed_tasks">
         <item quantity="one">%d task from all its parts</item>

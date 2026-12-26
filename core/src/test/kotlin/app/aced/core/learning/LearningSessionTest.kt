@@ -96,7 +96,44 @@ class LearningSessionTest {
         val log = answers(long.take(50), correct = 50, yesterday)
         val session = planSession(pool(topics, long + partTasks("a", 2, count = 30), log, parts = parts), open, TODAY)
 
-        assertEquals(listOf(SessionStep.Read(parts[1]), SessionStep.Practise(parts[1], 10)), session.steps.take(2))
+        assertEquals(listOf(SessionStep.Read(parts[1]), SessionStep.Practise(parts[1], 10, 3)), session.steps.take(2))
+    }
+
+    @Test
+    fun `3 of the 10 tasks come from earlier parts that the user has started`() {
+        val log = answers(partTasks("a", 1, count = 10), correct = 10, yesterday)
+        val practice = plan(log, open).steps[1]
+
+        assertEquals(SessionStep.Practise(parts[1], tasks = 10, fromEarlier = 3), practice)
+
+        repeat(SEEDS) { seed ->
+            val chosen = choose(practice, log, open, Random(seed))
+
+            assertEquals(10, chosen.toSet().size)
+            assertEquals(mapOf("a:1" to 3, "a:2" to 7), chosen.groupingBy { it.source }.eachCount())
+        }
+    }
+
+    @Test
+    fun `earlier tasks that are due wait for the repetition`() {
+        val answered = partTasks("a", 1, count = 10)
+        val log = answers(answered, correct = 8, TODAY.minusDays(10))
+        val pool = pool(topics, answered + partTasks("a", 2, count = 30), log, parts = parts)
+        val session = planSession(pool, open, TODAY)
+        val chosen = chooseStepTasks(session.steps[1], pool, open, TODAY, Random(1))
+
+        val due = answered.takeLast(2).map { it.id }.toSet()
+        assertFalse(chosen.any { it.id in due })
+        assertEquals(3, chosen.count { it.source == "a:1" })
+    }
+
+    @Test
+    fun `7 answers in a part are enough if 5 of them are correct`() {
+        val first = partTasks("a", 1, count = 7)
+
+        assertEquals("a:2", plan(answers(first, correct = 5, yesterday), open).part?.id)
+        assertEquals("a:1", plan(answers(first, correct = 4, yesterday), open).part?.id)
+        assertEquals("a:1", plan(answers(first.take(6), correct = 6, yesterday), open).part?.id)
     }
 
     @Test

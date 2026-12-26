@@ -5,7 +5,8 @@ import app.aced.core.content.TopicPart
 import java.time.LocalDate
 
 private const val LATEST_ANSWERS = 10
-private const val ENOUGH_CORRECT = 7
+private const val ENOUGH_ANSWERS = 7
+private const val ENOUGH_PERCENT = 70
 private const val ENOUGH_UNSEEN_TO_STAY = 5
 
 /**
@@ -40,7 +41,7 @@ private fun isNew(status: PartStatus): Boolean =
 /** Without unseen tasks the user goes on, so nobody gets stuck in one part. */
 private fun needsMorePractice(status: PartStatus, pool: TaskPool): Boolean {
     val latest = pool.historyOf(status.part).rated.takeLast(LATEST_ANSWERS)
-    val correct = latest.count { it }
+    val isEnough = latest.size >= ENOUGH_ANSWERS && percent(latest.count { it }, latest.size) >= ENOUGH_PERCENT
 
-    return status.isStarted && correct < ENOUGH_CORRECT && status.unseen >= ENOUGH_UNSEEN_TO_STAY
+    return status.isStarted && !isEnough && status.unseen >= ENOUGH_UNSEEN_TO_STAY
 }

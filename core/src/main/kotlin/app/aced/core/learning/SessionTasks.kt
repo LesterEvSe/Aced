@@ -1,6 +1,7 @@
 package app.aced.core.learning
 
 import app.aced.core.content.Topic
+import app.aced.core.content.TopicPart
 import java.time.LocalDate
 import kotlin.random.Random
 
@@ -16,10 +17,7 @@ fun chooseStepTasks(
 
     is SessionStep.Repeat -> chooseRepetition(pool, progress, today, random)
 
-    is SessionStep.Practise -> {
-        val series = Series(step.part.topic, type = null, parts = setOf(step.part.id))
-        series.chooseSet(pool, random)
-    }
+    is SessionStep.Practise -> choosePractice(step, pool, progress, today, random)
 
     is SessionStep.Mixed -> chooseMixed(step.topic, pool, random)
 
@@ -27,6 +25,39 @@ fun chooseStepTasks(
         val allowed = findOpenTasks(pool, progress.openTopics, today).allowed
         chooseWeak(step.tasks, allowed, pool, today, random).shuffled(random)
     }
+}
+
+private fun choosePractice(
+    step: SessionStep.Practise,
+    pool: TaskPool,
+    progress: LearningProgress,
+    today: LocalDate,
+    random: Random,
+): List<TaskInfo> {
+    val series = Series(step.part.topic, type = null, parts = setOf(step.part.id))
+    val ofPart = series.chooseSet(pool, random).take(step.tasks - step.fromEarlier)
+
+    val earlier = findEarlierTasks(step.part, pool, progress, today)
+    val mixedIn = chooseWeak(step.fromEarlier, earlier, pool, today, random)
+
+    return (ofPart + mixedIn).shuffled(random)
+}
+
+/** The tasks of the parts before this one that the user has started. Due tasks wait for the repetition. */
+internal fun findEarlierTasks(
+    part: TopicPart,
+    pool: TaskPool,
+    progress: LearningProgress,
+    today: LocalDate,
+): List<TaskInfo> {
+    // A session can open its topic, so the topic counts as open.
+    val open = findOpenTasks(pool, progress.openTopics + part.topic, today)
+    val notDue = (open.allowed - open.due.toSet()).toSet()
+
+    val before = pool.partsOf(part.topic).takeWhile { it.id != part.id }
+    val started = before.map { readPartStatus(it, pool, progress, today) }.filter { it.isStarted || it.isTheoryDone }
+
+    return tasksOf(started, pool, notDue)
 }
 
 /** The number of tasks that [chooseRepetition] gives. */

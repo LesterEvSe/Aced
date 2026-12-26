@@ -304,12 +304,12 @@ A topic is too big for one sitting, so its theory is divided into *parts*. One p
 The main button on Today. The app decides everything, and the session takes about 15 minutes.
 
 1. *Read*: one part. It always comes first, so the user never has to find out what to learn. It is left out only if the user marked the theory of the part as completed. A part with 90% or more is learned, so it comes back only as repetition. An A in the topic is not enough: it can come from other parts.
-2. *Practise*: 10 tasks of this part, chosen as in 7.7.
+2. *Practise*: 10 tasks. 7 are from this part, chosen as in 7.7, and up to 3 from earlier parts of the topic that the user has started, drawn by `1 - strength`. In one part most answers can have the same form, so without them the user would not have to choose. The first part has 10 tasks of its own.
 3. *Repeat*: up to 5 tasks. First those that are due (7.4), then tasks from started parts, drawn by `1 - strength` of the part. A learned part gets a place only if no other started part has tasks. At the first start there is nothing to repeat, and this step is skipped.
 
 Which part is read:
 
-1. A started part of the current topic whose last 10 rated answers have fewer than 7 correct, if it still has 5 unseen tasks. So nobody gets stuck in one part.
+1. A started part of the current topic whose last 10 rated answers are less than 70% correct, or that has fewer than 7 of them, if it still has 5 unseen tasks. So nobody gets stuck in one part.
 2. Otherwise the next new part of the current topic.
 3. If the current topic has no new part, one *mixed set* of 10 tasks from all its parts instead of reading and practice. After it the next topic becomes current.
 

@@ -5,6 +5,7 @@ import app.aced.core.content.TopicPart
 import java.time.LocalDate
 
 internal const val REPETITION_PLACES = 5
+internal const val EARLIER_PLACES = 3
 private const val WEAK_SESSION_SIZE = 15
 
 /** One piece of a learning session. The numbers are how many tasks it will have. */
@@ -14,7 +15,8 @@ sealed interface SessionStep {
 
     data class Read(val part: TopicPart) : SessionStep
 
-    data class Practise(val part: TopicPart, val tasks: Int) : SessionStep
+    /** Some of the [tasks] are from earlier parts of the topic, so that the user has to choose between the rules. */
+    data class Practise(val part: TopicPart, val tasks: Int, val fromEarlier: Int = 0) : SessionStep
 
     /** Tasks from all parts of a topic. After it the topic is finished. */
     data class Mixed(val topic: Topic, val tasks: Int) : SessionStep
@@ -79,15 +81,16 @@ private fun planTopic(
     }
 
     val steps = mutableListOf<SessionStep>()
-    val tasks = minOf(SET_SIZE, pool.tasksOf(part).size)
+    val fromEarlier = minOf(EARLIER_PLACES, findEarlierTasks(part, pool, progress, today).size)
+    val ofPart = minOf(SET_SIZE - fromEarlier, pool.tasksOf(part).size)
 
     // A learned part does not come here, so only the mark of the user leaves the theory out.
     if (part.hasTheory && !progress.isTheoryDone(part)) {
         steps += SessionStep.Read(part)
     }
 
-    if (tasks > 0) {
-        steps += SessionStep.Practise(part, tasks)
+    if (ofPart > 0) {
+        steps += SessionStep.Practise(part, ofPart + fromEarlier, fromEarlier)
     }
 
     return steps

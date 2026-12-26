@@ -61,7 +61,7 @@ private val session = LearningSession(
     steps = listOf(
         SessionStep.Repeat(5),
         SessionStep.Read(part),
-        SessionStep.Practise(part, 10),
+        SessionStep.Practise(part, 10, fromEarlier = 3),
         SessionStep.Weak(15),
     ),
 )

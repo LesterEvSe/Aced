@@ -61,7 +61,7 @@ class SessionPracticeTest {
 
             now = now.plusDays(1)
             val second = start(phone)
-            val practice = SessionStep.Practise(expected, 10)
+            val practice = SessionStep.Practise(expected, 10, fromEarlier = if (expected == parts[1]) 3 else 0)
             assertEquals(PracticeState.Reading(expected, practice), second.state)
 
             await { second.startSet() }
