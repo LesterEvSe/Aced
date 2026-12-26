@@ -313,9 +313,9 @@ Which part is read:
 
 1. A started part of the current topic whose last 10 rated answers are less than 70% correct, or that has fewer than 7 of them, if it still has 5 unseen tasks. So nobody gets stuck in one part.
 2. Otherwise the next new part of the current topic.
-3. If the current topic has no new part, one *mixed set* of 10 tasks from all its parts instead of reading and practice. After it the next topic becomes current.
+3. If the current topic has no new part, its *topic test* (7.11) instead of reading and practice. After it the next topic becomes current. After the last topic of a group comes the *block test*.
 
-The current topic is the first topic on the *path* (7.10) that has tasks and does not have its mixed set yet. If it is closed, the session opens it. When every topic is finished, a session has 15 tasks: up to 5 to repeat, the others from the weakest parts.
+The current topic is the first topic on the *path* (7.10) that has tasks and is not finished (7.11). If it is closed, the session opens it. When every topic is finished, a session has 15 tasks: up to 5 to repeat, the others from the weakest parts.
 
 The user can stop after any step, and every answer counts. The next session starts with a new choice.
 
@@ -333,12 +333,29 @@ The *level test* finds out what the user knows already. Today offers it until it
 - A topic with both answers correct goes to the end of the path. It is not removed, because two correct answers can be luck. All other topics keep their order.
 - A topic without a result, for example one that came with a later file, stays in its place.
 
+### 7.11 Tests
+
+A part is small, so the user also needs a check of everything together, with a grade.
+
+| Test | Tasks | When |
+|---|---|---|
+| Topic | 20 from all its parts, at least one of each | In a session after the last part, or at any time from the topic |
+| Block (a group of section 9) | 30 from all its topics, at least two of each | In a session after its last topic, or at any time from **Topics** |
+
+- The places are spread evenly over the parts or topics. Unseen tasks first, then those seen longest ago. With fewer tasks, the test has all of them.
+- The result is a letter and a percentage as in 7.3, counted only from this test. Disputed and hidden tasks do not count. The app keeps every result with its date and shows the latest and the best one. A test that was left before the end has no result, but its answers count as always.
+- The set result also shows the correct answers of each part or topic, for example "3 of 4", so the user sees what is weak.
+- A topic test is passed with a B, 82%: 17 of 20. Then the topic is finished.
+- If it is not passed, the parts with mistakes, at most the three weakest, are taught once more, and then comes a second test with other tasks. After the second test the topic is finished in any case, so nobody gets stuck. Its weak parts come back in the repetition.
+- A block test holds nothing up. Its mistakes come back in the repetition.
+- The grade of a topic (7.3) stays: it is the long view of the last 50 answers, and a test is one day.
+
 ## 8. Screens
 
 The look, sizes and colours are in [docs/design.md](docs/design.md). The bottom bar has Today, Topics, Statistics and Settings.
 
 1. **Today.** Answers today out of the daily goal (default 10), the streak, the offer of the level test (7.10), the main button for a learning session (7.9) with its three steps, the name of the part and the checkbox *Completed*, the button *My choice* with the names of the chosen topics and a link to change them, smaller buttons for only tasks (10, 30, no limit) with the names of the open topics and a link to choose them, solved tasks of this week.
-2. **Topics.** The name of the exam as a heading, below it the groups of section 9 with their names, in the order of the path. For each topic: name, grade or the number of answers so far, unseen tasks, the marks "fading" and "needs new tasks", the mark "New" (4.3), a switch for open or closed, the number of learned parts. A tap opens the **parts** of the topic: name, minutes to read, how much is read, result, tasks. There the user reads or practises one part, chooses several, or takes the whole topic. A card opens **New tasks**.
+2. **Topics.** The name of the exam as a heading, below it the groups of section 9 with their names, in the order of the path. For each topic: name, grade or the number of answers so far, unseen tasks, the marks "fading" and "needs new tasks", the mark "New" (4.3), a switch for open or closed, the number of learned parts. Each group has the result of its last test and a button for the test. A tap opens the **parts** of the topic: name, minutes to read, how much is read, result, tasks. There the user reads or practises one part, chooses several, or takes the whole topic. A card opens **New tasks**.
 3. **Theory.** One part, or the whole topic. A line at the top shows how much is read, and the page opens where the user stopped. For each section: the exact text with the name of the book, unit and page, and below it, clearly different, "In simple words". Links to the sections at the top, a button for a series at the end. If a topic has no theory, the page says so and has a button for the import. While the app has no theory and no tasks at all, Today and Topics show one message with this button, and no topic is marked. Otherwise every topic shows what it is missing: "needs theory", "needs tasks" or both.
 4. **Exercise.** See 5.3. Shows the progress within the set. Before the first task of a format the app explains once how it works, with an invented example. A **?** on every task shows this again.
 5. **Set result.** Score, and "Next set" or "Finish". Every wrong answer shows the same as the answer screen: all accepted answers, the rule, a link to the theory section and "My answer is also correct", which makes the answer disputed (5.4).
@@ -490,7 +507,8 @@ For 1,000 random histories: one more correct answer never lowers the strength, o
 - A part with 40 tasks and 20 rated attempts, 18 correct, is learned. With 17 correct, or with 19 attempts, it is not. After 17 days without a correct answer it is not learned until the next correct one.
 - A part with 12 tasks and 12 rated attempts, 11 correct, is learned.
 - The first session has no repetition, then the first part and 10 tasks of it. With 7 correct the second session has the second part, with 6 correct the first part again.
-- After the last part comes the mixed set, and after that the first part of the next open topic. If no open topic is left, the next closed one with theory and tasks is opened.
+- After the last part comes the topic test. With 17 of 20 the next topic on the path comes, with 16 the parts with mistakes, at most three, and then a second test. After the second one the next topic comes with any result.
+- After the topic test of the last topic of a group comes the block test, with at least two tasks of every topic. A test left in the middle gives no result.
 - In the repetition of a session a learned part gets a place only if nothing else is left.
 - The same task solved three times in one day counts as one solved task and as three answers for the daily goal.
 
@@ -588,7 +606,7 @@ What the paper has, from the official pages of Cambridge ([B2 First](https://www
 
 *Done when:* every unit of Murphy is in a topic or has a written reason why not, and the tasks are checked like in step 4.
 
-**Step 12b. A path that fits the user (0.3.0).** Groups with names instead of block numbers, the order from basic to hard, the level test and the path (7.10), *My choice* (7.9), the checkbox *Completed* (7.8), the mark "New" (4.3).
+**Step 12b. A path that fits the user (0.3.0).** Groups with names instead of block numbers, the order from basic to hard, the level test and the path (7.10), the tests with grades (7.11), *My choice* (7.9), the checkbox *Completed* (7.8), the mark "New" (4.3).
 *Done when:* on a phone with answers from 0.2.0 nothing is lost after the update. The level test can be stopped and continued, and it changes the path as in 7.10. *My choice* gives only chosen parts. The user likes the pictures.
 
 **Step 13. Reading and whole exam parts.** New formats: a long text with questions, missing sentences or paragraphs, matching. The present formats inside one whole text, as in the exam. A full paper with a timer and a result for each part. The texts come from practice tests with answer keys. A generated text is allowed only for more practice: another model solves it without the answers, and the app shows that it is generated.
