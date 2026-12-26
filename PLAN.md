@@ -307,7 +307,7 @@ The main button on Today. The app decides everything, and the session takes abou
 
 1. *Read*: one part. It always comes first, so the user never has to find out what to learn. It is left out only if the user marked the theory of the part as completed. A part with 90% or more is learned, so it comes back only as repetition. An A in the topic is not enough: it can come from other parts.
 2. *Practise*: 10 tasks. 7 are from this part, chosen as in 7.7, and up to 3 from earlier parts of the topic that the user has started, drawn by `1 - strength`. In one part most answers can have the same form, so without them the user would not have to choose. The first part has 10 tasks of its own.
-3. *Repeat*: up to 5 tasks. First those that are due (7.4), then tasks from started parts, drawn by `1 - strength` of the part. A learned part gets a place only if no other started part has tasks. At the first start there is nothing to repeat, and this step is skipped.
+3. *Repeat*: up to 5 tasks. First those that are due (7.4), then tasks from started parts, drawn by `1 - strength` of the part. A learned part gets a place only if no other started part has tasks. If learned parts are fading, 2 of the 5 places are kept for them, the longest without a correct answer first, so that many due tasks cannot push them out. At the first start there is nothing to repeat, and this step is skipped.
 
 Which part is read:
 
@@ -347,6 +347,7 @@ A part is small, so the user also needs a check of everything together, with a g
 - The set result also shows the correct answers of each part or topic, for example "3 of 4", so the user sees what is weak.
 - A topic test is passed with a B, 82%: 17 of 20. Then the topic is finished.
 - If it is not passed, the parts with mistakes, at most the three weakest, are taught once more, and then comes a second test with other tasks. After the second test the topic is finished in any case, so nobody gets stuck. Its weak parts come back in the repetition.
+- *Fading.* A test result is never changed, but it can get old. While a topic is fading (7.2), its last test shows "fading" next to the grade and the date. A block shows it while at least one of its topics is fading, with the names of these topics. The app then offers the test again. Correct answers in the new test, or in a repetition, end the fading as always.
 - A block test holds nothing up. Its mistakes come back in the repetition.
 - The grade of a topic (7.3) stays: it is the long view of the last 50 answers, and a test is one day.
 
@@ -508,6 +509,8 @@ For 1,000 random histories: one more correct answer never lowers the strength, o
 - A part with 12 tasks and 12 rated attempts, 11 correct, is learned.
 - The first session has no repetition, then the first part and 10 tasks of it. With 7 correct the second session has the second part, with 6 correct the first part again.
 - After the last part comes the topic test. With 17 of 20 the next topic on the path comes, with 16 the parts with mistakes, at most three, and then a second test. After the second one the next topic comes with any result.
+- With 10 tasks due and one learned part fading, the repetition has 3 due tasks and 2 of the fading part. Without a fading part it has 5 due ones.
+- A block with four topics shows fading from day 17 without a correct answer in one of them, and names it. After one correct answer in that topic it does not. The saved results of the tests stay the same.
 - After the topic test of the last topic of a group comes the block test, with at least two tasks of every topic. A test left in the middle gives no result.
 - In the repetition of a session a learned part gets a place only if nothing else is left.
 - The same task solved three times in one day counts as one solved task and as three answers for the daily goal.
