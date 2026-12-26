@@ -8,7 +8,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 
 ## Progress
 
-**Next:** version 0.2.0: the present place in the theory, marking parts as known, new topics from Murphy (step 12); the rest of step 11 (Destination B2, Evans Unit 12).
+**Next:** the rest of step 11: Destination B2 (grammar units 25, 19, 9, 13, 11, 5, 7, 1, 21, 23, vocabulary units 14 to 28, progress tests) and Evans Unit 12. Version 0.2.0 is published (26 December).
 
 - [x] Step 0. Plan, design, guides, work rules
 - [x] Step 1. Project skeleton, scripts, data, import
@@ -22,8 +22,8 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 - [x] Step 9. Reminders
 - [x] Step 9b. Small parts and automatic learning.
 - [x] Step 10. Phone and first release. *Version 0.1.0 is published and on the phone (26 December)*
-- [ ] Step 11. Books: all other topics. *All 25 topics have theory and tasks, 4,103 tasks, all solved by a second model without the answers. Done: everything from Murphy, and from Destination B2 units 2, 3, 4, 6, 8, 10, 12, 15 and 17 with reviews 1 to 6. The user wants all of it, also after the first release. In work: the other units of Destination B2. Then Evans and the check with Gemini*
-- [ ] Step 12. Close the gaps of B2: 48 more units of Murphy
+- [ ] Step 11. Books: all other topics. *The first 25 topics have theory and tasks, 4,103 tasks, all solved by a second model without the answers. Done: everything from Murphy, and from Destination B2 units 2, 3, 4, 6, 8, 10, 12, 15 and 17 with reviews 1 to 6. The user wants all of it, also after the first release. In work: the other units of Destination B2. Then Evans and the check with Gemini*
+- [x] Step 12. Close the gaps of B2: 48 more units of Murphy. *26 December: 8 new topics and 8 more units in old topics, 1,525 tasks, all solved by a second model without the answers, the key was never wrong. Gemini's check follows*
 - [ ] Step 13. Reading and whole exam parts
 - [ ] Step 14. The exam C1 Advanced
 - [ ] Step 15. Show that it is C1

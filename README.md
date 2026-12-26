@@ -13,7 +13,7 @@ The name means "got a top mark", and *ace* is also the Ukrainian word «ас», 
 
 ## What it does
 
-- **Theory and tasks for 25 topics of B2 First**, without internet. All data stays on the phone.
+- **Theory and tasks for 33 topics of B2 First**, without internet. All data stays on the phone.
 - **Daily sessions:** the app repeats your mistakes and chooses the topics that you know worst.
 - **Series 10/10:** one topic, until all ten answers of a set are correct.
 - **Honest grades** from F to A+, a calendar and reminders.
