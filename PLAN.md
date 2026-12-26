@@ -345,7 +345,7 @@ A part is small, so the user also needs a check of everything together, with a g
 - The places are spread evenly over the parts or topics. Unseen tasks first, then those seen longest ago. With fewer tasks, the test has all of them.
 - The result is a letter and a percentage as in 7.3, counted only from this test. Disputed and hidden tasks do not count. The app keeps every result with its date and shows the latest and the best one. A test that was left before the end has no result, but its answers count as always.
 - The set result also shows the correct answers of each part or topic, for example "3 of 4", so the user sees what is weak.
-- A topic test is passed with a B, 82%: 17 of 20. Then the topic is finished.
+- A topic test is passed with an A, 90%: 18 of 20, the same border as for a learned part. Then the topic is finished.
 - If it is not passed, the parts with mistakes, at most the three weakest, are taught once more, and then comes a second test with other tasks. After the second test the topic is finished in any case, so nobody gets stuck. Its weak parts come back in the repetition.
 - *Fading.* A test result is never changed, but it can get old. While a topic is fading (7.2), its last test shows "fading" next to the grade and the date. A block shows it while at least one of its topics is fading, with the names of these topics. The app then offers the test again. Correct answers in the new test, or in a repetition, end the fading as always.
 - A block test holds nothing up. Its mistakes come back in the repetition.
@@ -508,7 +508,7 @@ For 1,000 random histories: one more correct answer never lowers the strength, o
 - A part with 40 tasks and 20 rated attempts, 18 correct, is learned. With 17 correct, or with 19 attempts, it is not. After 17 days without a correct answer it is not learned until the next correct one.
 - A part with 12 tasks and 12 rated attempts, 11 correct, is learned.
 - The first session has no repetition, then the first part and 10 tasks of it. With 7 correct the second session has the second part, with 6 correct the first part again.
-- After the last part comes the topic test. With 17 of 20 the next topic on the path comes, with 16 the parts with mistakes, at most three, and then a second test. After the second one the next topic comes with any result.
+- After the last part comes the topic test. With 18 of 20 the next topic on the path comes, with 17 the parts with mistakes, at most three, and then a second test. After the second one the next topic comes with any result.
 - With 10 tasks due and one learned part fading, the repetition has 3 due tasks and 2 of the fading part. Without a fading part it has 5 due ones.
 - A block with four topics shows fading from day 17 without a correct answer in one of them, and names it. After one correct answer in that topic it does not. The saved results of the tests stay the same.
 - After the topic test of the last topic of a group comes the block test, with at least two tasks of every topic. A test left in the middle gives no result.
