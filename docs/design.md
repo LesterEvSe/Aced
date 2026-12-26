@@ -1,6 +1,6 @@
 # Design
 
-![Today, Topics, grammar page, exercise and Statistics](screens.png)
+![Today, Topics, theory, a task after a wrong answer, and Statistics](screens.png)
 
 The app is used every day, often for a long time. So it is dark and calm: few bright areas, and warm, slightly cream text instead of white. The background is a very dark green and not black, because light text on black can seem to glow, and cards on black are hard to see. The main colour is the green water of a lagoon, kept deep. Bright green appears only in small places, where it carries information.
 
@@ -11,7 +11,7 @@ The app is used every day, often for a long time. So it is dark and calm: few br
 | `docs/design/*.html` | The screens with exact sizes and working buttons. Open them in a browser, start with `Main.html` |
 | `docs/design/preview.js` | Makes these pages work in a browser. It is not part of the app |
 | `docs/logo.svg`, `docs/logo-name.svg` | The phone icon and the whole name |
-| `docs/screens.png` | A picture of the screens |
+| `docs/screens.png` | The screens of the app, with invented data |
 | `content/design/Theory.html` | The full theory page. It uses sentences from the books, so it is in the private repository |
 
 `Exercise.html?preset=regret to tell` shows the exercise after a wrong answer. All numbers in the screens are sample data. The Settings screen is not drawn: it uses the same cards and rows.
@@ -22,7 +22,7 @@ If the app and these files differ, the app is right. Update this document when a
 
 The pages show an earlier state. These points of [PLAN.md](../PLAN.md) are newer:
 
-- **Theory page:** the text of the book stands first, word for word, on the normal background, with the book, unit and page above it. Below it "In simple words" is a card in the Surface colour, with the Ukrainian note inside it. The page in the picture has only our own words, so it is a model for the look and not for the content.
+- **Theory page:** the text of the book stands first, word for word, on the normal background, with the book, unit and page above it. Below it "In simple words" is a card in the Surface colour, with the Ukrainian note inside it. `docs/design/` and the picture have only our own words, so they are a model for the look and not for the content.
 - **Statistics:** the calendar and the numbers count solved tasks, not all answers. A topic can also go down: then the lost part of its bar uses the Attention colour.
 - **Topics:** the mark "fading" uses the Attention colour, like "needs tasks", and stands in the place of the grade.
 - **New tasks** is a new screen without a picture. It has a switch between "Auto" and "My choice", chips for topics and formats like the ones on the theory page, and the buttons "Copy prompt" and "Paste reply".
