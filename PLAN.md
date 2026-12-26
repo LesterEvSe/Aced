@@ -627,7 +627,8 @@ The app alone does not make a confident C1. It trains the paper, and real readin
 
 - **Other exams**, for example the Ukrainian ЄВІ: a new folder in `bank/` with its topics, a screen for choosing the module, and new formats if the exam needs them. Read the current official programme before planning it. Its theory also comes only from books.
 - **Tasks without one fixed answer**: exercises of the books that need a picture or your own ideas. They need a new format, because the app cannot compare the answer with a list. Until then they are left out and counted.
-- **Checking of own texts with AI**: a model reads a sentence or a longer text and explains the mistakes. The app has no internet, so the first way to try is the same as in 4.4: copy a prompt, paste the reply.
+- **Own sentences** (0.4.0, wish of the user, 26 December): the last step of a session, always optional. The user writes 3 to 5 sentences with the rule of the part. The app saves them with the date and the part, and they are in the backup. It cannot check them, because it has no internet, so they change no grade, goal or streak. **Copy for checking** makes a prompt with the sentences, the name of the rule and the explanation in simple words, without text of a book. The user pastes it into a language model and can paste the reply back, so the corrections stay next to the sentences. A list shows all of them by topic.
+- **Checking of longer texts with AI**: the same way for an essay, when Writing is planned.
 - **Files that overlap**: now the file that is loaded last wins (4.3). A smaller or older theory page can replace a better one without a question, and **Previous versions** brings it back. Later the app shows before the import what is new, the same, changed or smaller, and the user decides about changed tasks and pages.
 - **Report for a model**: export recent mistakes and disputed answers, import advice.
 - **Results from other places**, such as 8/10 on a website.
