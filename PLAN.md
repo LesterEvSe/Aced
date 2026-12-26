@@ -583,6 +583,7 @@ The app alone does not make a confident C1. It trains the paper, and real readin
 
 ## 12. Later
 
+- **A mark for new topics** (0.3.0, wish of the user, 26 December): after an import a topic or part that was not there before shows "New" until it is opened for the first time.
 - **Other exams**, for example the Ukrainian ЄВІ: a new folder in `bank/` with its topics, a screen for choosing the module, and new formats if the exam needs them. Read the current official programme before planning it. Its theory also comes only from books.
 - **Tasks without one fixed answer**: exercises of the books that need a picture or your own ideas. They need a new format, because the app cannot compare the answer with a list. Until then they are left out and counted.
 - **Checking of own texts with AI**: a model reads a sentence or a longer text and explains the mistakes. The app has no internet, so the first way to try is the same as in 4.4: copy a prompt, paste the reply.
