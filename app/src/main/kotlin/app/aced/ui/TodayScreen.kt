@@ -29,6 +29,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import app.aced.AppParts
 import app.aced.R
@@ -94,6 +95,14 @@ fun TodayScreen(parts: AppParts, navigator: Navigator, onImport: (Uri) -> Unit) 
             }
 
             if (data != null) {
+                if (data.hasTasks && data.overview.levelTest.isOffered) {
+                    LevelTestCard(
+                        status = data.overview.levelTest,
+                        onStart = { navigator.startPractice(PracticeRequest.LevelTest) },
+                        onDecline = { reading.change { parts.learning.declineLevelTest() } },
+                    )
+                }
+
                 Session(
                     data = data,
                     navigator = navigator,
@@ -310,6 +319,10 @@ private fun Week(solved: List<Int>) {
 private fun Day(day: DayOfWeek, solved: Int?, modifier: Modifier) {
     val fullName = day.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
     val shortName = day.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
+
+    // Seven names of three letters do not fit side by side with very large text.
+    val isLargeText = LocalDensity.current.fontScale >= LARGE_FONT
+    val label = if (isLargeText) shortName.take(2) else shortName
     val shape = RoundedCornerShape(Sizes.smallCorner)
 
     val spoken = if (solved == null) {
@@ -338,6 +351,6 @@ private fun Day(day: DayOfWeek, solved: Int?, modifier: Modifier) {
             Text(solved?.toString().orEmpty(), color = textColor, style = Type.smallMark, softWrap = false)
         }
 
-        Text(shortName, color = Colors.quietText, style = Type.label, softWrap = false)
+        Text(label, color = Colors.quietText, style = Type.label, softWrap = false)
     }
 }

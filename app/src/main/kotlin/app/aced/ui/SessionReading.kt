@@ -29,6 +29,8 @@ fun ColumnScope.SessionReading(
     val part = state.part
 
     val reading = readWhenShown(part) {
+        parts.learning.markOpened(part.topic, setOf(part.id))
+
         val theory = parts.learning.readTheory(part.topic)
         val progress = parts.learning.readProgress()
 
@@ -69,9 +71,12 @@ fun ColumnScope.SessionReading(
                 },
                 ending = {
                     Box(Modifier.padding(Sizes.margin)) {
-                        TheoryDoneLink(data.isTheoryDone) { isDone ->
-                            reading.change { parts.learning.setTheoryDone(part.topic, setOf(part.id), isDone) }
-                        }
+                        CompletedCheckbox(
+                            isDone = data.isTheoryDone,
+                            onChange = { isDone ->
+                                reading.change { parts.learning.setTheoryDone(part.topic, setOf(part.id), isDone) }
+                            },
+                        )
                     }
                 },
             )

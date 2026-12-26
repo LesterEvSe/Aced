@@ -53,6 +53,9 @@ private suspend fun readPage(screen: Screen.Theory, parts: AppParts): TheoryData
     val part = theory.parts.find { it.id == screen.part }
 
     val shown = if (part != null) listOf(part) else theory.parts
+
+    // The page is open now, so what is on it is not new any more.
+    parts.learning.markOpened(screen.topic, shown.map { it.id }.toSet())
     val types = readTypesOfParts(parts.learning, shown).values.flatten().toSet()
 
     return TheoryData(theory, status, part, types)
@@ -189,7 +192,7 @@ private fun Ending(
         if (data.theory.sections.isEmpty()) {
             MissingContent(R.string.no_theory, onImport)
         } else {
-            TheoryDoneLink(data.shown.all { it.isTheoryDone }, onTheoryDone)
+            CompletedCheckbox(isDone = data.shown.all { it.isTheoryDone }, onChange = onTheoryDone)
             Heading(stringResource(R.string.in_the_books))
 
             for (place in data.theory.places) {

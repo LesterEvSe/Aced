@@ -100,12 +100,12 @@ fun OutlineButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
 
 /** An underlined text that can be pressed. */
 @Composable
-fun LinkButton(text: String, onClick: () -> Unit, color: Color = Colors.quietText) {
+fun LinkButton(text: String, onClick: () -> Unit, color: Color = Colors.quietText, modifier: Modifier = Modifier) {
     TextButton(
         onClick = onClick,
         contentPadding = PaddingValues(0.dp),
         shape = buttonShape,
-        modifier = Modifier.heightIn(min = Sizes.touch),
+        modifier = modifier.heightIn(min = Sizes.touch),
     ) {
         Text(text, color = color, style = Type.note, textDecoration = TextDecoration.Underline)
     }

@@ -19,7 +19,17 @@ import app.aced.core.content.TopicPart
 import app.aced.core.format.PromptPart
 import app.aced.core.format.Question
 import app.aced.core.format.WrongReason
+import app.aced.R
 import app.aced.core.learning.LearningSession
+import app.aced.core.learning.LevelTestState
+import app.aced.core.learning.LevelTestStatus
+import app.aced.core.learning.LevelTestTopic
+import app.aced.core.learning.TestHistory
+import app.aced.core.learning.TestKind
+import app.aced.core.learning.TestResult
+import app.aced.core.learning.TestSection
+import app.aced.core.learning.TestSubject
+import java.time.LocalDate
 import app.aced.core.learning.PartStatus
 import app.aced.core.learning.SessionStep
 import app.aced.core.learning.TopicGrade
@@ -62,12 +72,33 @@ private val session = LearningSession(
         SessionStep.Repeat(5),
         SessionStep.Read(part),
         SessionStep.Practise(part, 10, fromEarlier = 3),
+        SessionStep.Test(TestSubject(TestKind.GROUP, "invented", "An invented block"), 30),
         SessionStep.Weak(15),
     ),
 )
 
 private fun status(result: TopicGrade) =
     PartStatus(part, readPercent = 60, result = result, tasks = 1, unseen = 1)
+
+private val levelTest = LevelTestStatus(
+    state = LevelTestState.FINISHED,
+    answered = 4,
+    all = 4,
+    topics = listOf(
+        LevelTestTopic(session.topic!!, correct = 2, answered = 2, all = 2),
+        LevelTestTopic(session.topic!!, correct = 1, answered = 2, all = 2),
+    ),
+)
+
+private val testResult = TestResult(
+    date = LocalDate.of(2026, 1, 2),
+    correct = 16,
+    all = 20,
+    sections = listOf(
+        TestSection("invented", part, longTitle, correct = 6, all = 10),
+        TestSection("invented", part, "Another part", correct = 10, all = 10),
+    ),
+)
 
 private fun section(source: String) = TheorySection(
     title = "An invented section",
@@ -96,8 +127,19 @@ class ScreenPiecesTest {
                 MistakeCard(mistake.copy(canDispute = false, isDisputed = true), {}, onDispute = null)
 
                 for (result in listOf(TopicGrade.NotEnoughAnswers(12, 20), TopicGrade.Fading)) {
-                    PartRow(status(result), hasTitle = true, isSelected = true, {}, onRead = {}, onPractise = {})
+                    PartRow(status(result), hasTitle = true, isSelected = true, {}, {}, {}, onTheoryDone = {})
                 }
+
+                for (state in listOf(LevelTestState.NOT_STARTED, LevelTestState.RUNNING)) {
+                    LevelTestCard(levelTest.copy(state = state), onStart = {}, onDecline = {})
+                }
+
+                LevelTestSummary(levelTest)
+                TestSummary(testResult, TestKind.TOPIC, next = R.string.next_second_test)
+                TestSummary(testResult, TestKind.GROUP, next = R.string.next_after_block)
+                TestLines(TestHistory(testResult, testResult), isFading = true, showsBest = true)
+                NewMark()
+                CompletedCheckbox(isDone = true, onChange = {})
 
                 for (isTheoryDone in listOf(false, true)) {
                     SessionCard(session, isTheoryDone, onStart = {}, onTheoryDone = {}, onRead = {})

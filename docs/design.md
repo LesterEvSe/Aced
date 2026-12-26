@@ -28,6 +28,12 @@ The pages show an earlier state. These points of [PLAN.md](../PLAN.md) are newer
 - **Topics:** the mark "fading" uses the Attention colour, like "needs tasks", and stands in the place of the grade.
 - **New tasks** is a new screen without a picture. It has a switch between "Auto" and "My choice", chips for topics and formats like the ones on the theory page, and the buttons "Copy prompt" and "Paste reply".
 - Texts in the app say "tasks" and "theory".
+- **Today:** above the learning session a card offers the level test. Its button is outlined, so the session keeps the only main button. With very large text the days of the week have two letters, "Mo".
+- **Topics:** the heading is the name of the exam. Below it the groups have their names, in the order of the path, each with its last block test and the link "Block test" on the same line.
+- **Parts of a topic:** two groups with headings, "Whole topic" and "Parts". The format chips stand with the parts.
+- **Checkbox "Completed":** it marks theory as completed, on Today, at the end of the theory and in the list of parts. It is the only checkbox. Parts are chosen for practice with the chip "Choose".
+- **Mark "New":** Strong text on Main.
+- **Result of a test:** the grade as a mark (a topic test also says "Passed" or "Not passed", a block test does not), one sentence about what comes next, then one row for each part or topic. A row with mistakes has an Attention mark that says how many.
 - **Theory header:** no list of main patterns, because theory files have none. The links to the sections are one line that scrolls, because a page can have more than 20.
 - **Theory blocks:** a list of words is one text with commas. A table of three or more columns is one small block for each row, with the first cell as its title.
 - **Exercise:** the answer field and the button stand at the bottom, above the keyboard. The label "Your answer" is inside the field.
@@ -95,11 +101,11 @@ The green `#7FD48A` is used only for the logo and the grades A+ and A.
 
 ### Calendar and small parts
 
-The calendar has four levels by solved tasks per day:
+The calendar has five levels by solved tasks per day:
 
-| Solved | 0 | 1–9 | 10–29 | 30 or more |
-|---|---|---|---|---|
-| Colour | `#1A2C26` | `#114C3C` | `#1F8E6E` | `#62C09B` |
+| Solved | 0 | 1–9 | 10–29 | 30–59 | 60 or more |
+|---|---|---|---|---|---|
+| Colour | `#1A2C26` | `#114C3C` | `#1F8E6E` | `#62C09B` | `#C4F0D6` |
 
 Outlines of quiet buttons use `#196655`, empty goal cells on Lagoon `#2C7564`, days that have not come yet `#2A4A41`, lines on Lagoon `#155346`. The introduction of a grammar page uses `#CFDCCB`.
 
@@ -126,7 +132,7 @@ The number of answers today is the largest thing in the app: 76.
 ## Screens
 
 1. **Today.** Answers out of the daily goal, the streak, buttons for a session, the weakest open topic, the answers of this week.
-2. **Topics.** A card for topics that need new tasks, then all topics by block with their grade, or with the number of answers until there are 50. A tap opens the grammar page, the switch adds the topic to daily sessions.
+2. **Topics.** A card for topics that need new tasks, then all topics by group with their grade, or with the number of answers until there are 50. A tap opens the grammar page, the switch adds the topic to daily sessions.
 3. **Grammar page.** The main patterns, links to the sections, then for each section: the rule, the words, examples, a typical mistake. At the end the sources and a button for a series.
 4. **Exercise.** The task, the answer field, then the result with the reason, all accepted answers, the rule and a link to the grammar page.
 5. **Statistics.** The streak, the calendar for 20 weeks, details of the chosen day, the change of each topic in 30 days.

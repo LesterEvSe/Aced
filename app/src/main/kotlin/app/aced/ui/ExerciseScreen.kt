@@ -96,7 +96,7 @@ fun ExerciseScreen(
                 }
             }
             is PracticeState.Answered -> key(state.progress) { Answered(state, ui.isFailed, model, navigator) }
-            is PracticeState.SetDone -> SetResult(state, screen.request, ui.isFailed, model, navigator)
+            is PracticeState.SetDone -> SetResult(state, screen.request, ui.isFailed, model, navigator, parts)
         }
     }
 }

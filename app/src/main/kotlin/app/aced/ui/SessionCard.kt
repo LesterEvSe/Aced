@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import app.aced.R
 import app.aced.core.learning.LearningSession
 import app.aced.core.learning.SessionStep
+import app.aced.core.learning.TestKind
 
 /** The main button of Today with the steps that it starts. */
 @Composable
@@ -53,21 +54,12 @@ fun SessionCard(
 @Composable
 private fun Theory(isDone: Boolean, onDone: (Boolean) -> Unit, onRead: () -> Unit) {
     Column {
+        CompletedCheckbox(isDone, onDone)
+
         if (isDone) {
-            Note(stringResource(R.string.only_tasks_completed))
             LinkButton(stringResource(R.string.read_theory_again), onRead, Colors.accent)
         }
-
-        TheoryDoneLink(isDone, onDone)
     }
-}
-
-/** With this mark a session starts with the tasks. */
-@Composable
-fun TheoryDoneLink(isDone: Boolean, onChange: (Boolean) -> Unit) {
-    val text = if (isDone) R.string.theory_not_completed else R.string.theory_completed
-
-    LinkButton(stringResource(text), onClick = { onChange(!isDone) }, color = Colors.accent)
 }
 
 @Composable
@@ -91,7 +83,11 @@ fun stepTitle(step: SessionStep): String = when (step) {
     is SessionStep.Repeat -> pluralStringResource(R.plurals.step_repeat, step.tasks, step.tasks)
     is SessionStep.Read -> stringResource(R.string.step_read, step.part.title)
     is SessionStep.Practise -> pluralStringResource(R.plurals.step_practise, step.tasks, step.tasks)
-    is SessionStep.Test -> stringResource(R.string.step_test, step.subject.name)
+    is SessionStep.Test -> {
+        val text = if (step.subject.kind == TestKind.TOPIC) R.string.step_topic_test else R.string.step_block_test
+
+        stringResource(text, step.subject.name)
+    }
     is SessionStep.Weak -> pluralStringResource(R.plurals.step_weak, step.tasks, step.tasks)
 }
 

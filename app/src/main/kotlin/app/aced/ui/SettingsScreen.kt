@@ -31,6 +31,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.aced.AppParts
 import app.aced.R
+import app.aced.core.learning.LevelTestStatus
+import app.aced.core.practice.PracticeRequest
 import app.aced.data.ContentSharing
 import java.time.LocalDate
 
@@ -40,7 +42,13 @@ private const val GOAL_STEP = 5
 private const val LOWEST_GOAL = 5
 private const val HIGHEST_GOAL = 100
 
-private data class SettingsData(val dailyGoal: Int, val disputes: Int, val hidden: Int, val versions: Int)
+private data class SettingsData(
+    val dailyGoal: Int,
+    val disputes: Int,
+    val hidden: Int,
+    val versions: Int,
+    val levelTest: LevelTestStatus,
+)
 
 @Composable
 fun SettingsScreen(
@@ -57,6 +65,7 @@ fun SettingsScreen(
             disputes = parts.learning.readOpenDisputes().size,
             hidden = parts.learning.readHiddenTasks().size,
             versions = parts.versions.readList().size,
+            levelTest = parts.learning.readOverview().levelTest,
         )
     }
 
@@ -81,6 +90,16 @@ fun SettingsScreen(
         DailyGoal(data.dailyGoal, onChange = { goal -> reading.change { parts.learning.setDailyGoal(goal) } })
 
         RemindersSection(parts.reminders)
+
+        // Without tasks there is nothing to test.
+        if (data.levelTest.all > 0) {
+            LevelTestAgain(data.levelTest) {
+                reading.change {
+                    parts.learning.restartLevelTest()
+                    navigator.startPractice(PracticeRequest.LevelTest)
+                }
+            }
+        }
 
         Column {
             ListRow(stringResource(R.string.disputed_answers), data.disputes) { navigator.open(Screen.Disputes) }
@@ -160,6 +179,18 @@ private fun DailyGoal(goal: Int, onChange: (Int) -> Unit) {
                 modifier = Modifier.semantics { contentDescription = more },
             )
         }
+    }
+}
+
+@Composable
+private fun LevelTestAgain(status: LevelTestStatus, onStart: () -> Unit) {
+    // "Not now" also leaves a test without an answer, and then nothing starts "again".
+    val label = if (status.answered == 0) R.string.level_test_start_full else R.string.level_test_again
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Heading(stringResource(R.string.level_test))
+        Note(stringResource(R.string.level_test_settings_note))
+        QuietButton(stringResource(label), onStart, Modifier.fillMaxWidth())
     }
 }
 

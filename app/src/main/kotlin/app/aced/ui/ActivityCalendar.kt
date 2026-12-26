@@ -181,10 +181,11 @@ private fun Legend() {
         1 to R.string.level_few,
         10 to R.string.level_some,
         30 to R.string.level_many,
+        60 to R.string.level_most,
     )
 
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         for ((solved, name) in levels) {

@@ -4,10 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,8 +23,9 @@ import app.aced.core.learning.PartStatus
 import app.aced.core.learning.TopicGrade
 
 /**
- * A part that can be read, practised or selected. In a topic with one part there is nothing
- * to select, and the button below the list practises it: then [onSelect] and [onPractise] are null.
+ * A part that can be read, practised or chosen. In a topic with one part there is nothing
+ * to choose, and the button below the list practises it: then [onSelect] and [onPractise] are null.
+ * [onTheoryDone] is null for a part without theory. [explainsCompleted] adds the line about the checkbox.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -34,47 +36,73 @@ fun PartRow(
     onSelect: ((Boolean) -> Unit)?,
     onRead: (() -> Unit)?,
     onPractise: (() -> Unit)?,
+    onTheoryDone: ((Boolean) -> Unit)?,
+    explainsCompleted: Boolean = false,
 ) {
     val title = status.part.title
-    val selectLabel = stringResource(R.string.select_part, title)
 
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    Column(
+        verticalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 10.dp),
+            .padding(top = 10.dp, bottom = 2.dp),
     ) {
-        if (onSelect != null) {
-            Checkbox(
-                checked = isSelected,
-                onCheckedChange = onSelect,
-                modifier = Modifier.semantics { contentDescription = selectLabel },
+        if (hasTitle) {
+            Text(title, style = Type.cardTitle)
+        }
+
+        Facts(status)
+
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (onRead != null) {
+                PartButton(R.string.read_part, R.string.read_part_spoken, title, onRead)
+            }
+
+            if (status.tasks == 0) {
+                Note(stringResource(R.string.part_without_tasks))
+            } else if (onPractise != null) {
+                PartButton(R.string.practise_part, R.string.practise_part_spoken, title, onPractise)
+            }
+
+            if (onSelect != null) {
+                ChooseChip(title, isSelected, onSelect)
+            }
+        }
+
+        if (onTheoryDone != null) {
+            val note = stringResource(R.string.completed_note)
+
+            CompletedCheckbox(
+                isDone = status.isTheoryDone,
+                onChange = onTheoryDone,
+                explanation = note.takeIf { explainsCompleted },
+                isSmall = true,
             )
         }
-
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f)) {
-            if (hasTitle) {
-                Text(title, style = Type.cardTitle)
-            }
-
-            Facts(status)
-
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                itemVerticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (onRead != null) {
-                    PartButton(R.string.read_part, R.string.read_part_spoken, title, onRead)
-                }
-
-                if (status.tasks == 0) {
-                    Note(stringResource(R.string.part_without_tasks))
-                } else if (onPractise != null) {
-                    PartButton(R.string.practise_part, R.string.practise_part_spoken, title, onPractise)
-                }
-            }
-        }
     }
+}
+
+/** Puts the part into the set of the button below the list. It is not a checkbox, so it differs from "Completed". */
+@Composable
+private fun ChooseChip(title: String, isSelected: Boolean, onSelect: (Boolean) -> Unit) {
+    val text = if (isSelected) R.string.chosen_part else R.string.choose_part
+    val spoken = stringResource(R.string.select_part, title)
+
+    FilterChip(
+        selected = isSelected,
+        onClick = { onSelect(!isSelected) },
+        label = { Text(stringResource(text)) },
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = Colors.keyBack,
+            selectedLabelColor = Colors.strongText,
+        ),
+        modifier = Modifier
+            .heightIn(min = Sizes.button)
+            .semantics { contentDescription = spoken },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -85,12 +113,12 @@ private fun Facts(status: PartStatus) {
         verticalArrangement = Arrangement.spacedBy(4.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        if (status.isLearned) {
-            Mark(stringResource(R.string.learned), Colors.correct, Colors.correctBack)
+        if (status.isNew) {
+            NewMark()
         }
 
-        if (status.isTheoryDone) {
-            Mark(stringResource(R.string.theory_done), Colors.keyText, Colors.keyBack)
+        if (status.isLearned) {
+            Mark(stringResource(R.string.learned), Colors.correct, Colors.correctBack)
         }
 
         if (status.part.hasTheory) {

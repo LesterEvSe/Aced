@@ -6,8 +6,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import app.aced.AppParts
 import app.aced.R
-import app.aced.core.practice.AnswerResult
+import app.aced.core.learning.SessionStep
+import app.aced.core.learning.TestKind
 import app.aced.core.practice.PracticeRequest
 import app.aced.core.practice.PracticeState
 
@@ -18,14 +20,30 @@ fun ColumnScope.SetResult(
     isFailed: Boolean,
     model: PracticeViewModel,
     navigator: Navigator,
+    parts: AppParts,
 ) {
     CloseBar(navigator)
 
+    val kind = (state.step as? SessionStep.Test)?.subject?.kind ?: (request as? PracticeRequest.Test)?.kind
+    val test = state.test
+    val levelTest = state.levelTest
+
     ScrollingPart {
-        val title = if (state.step != null) R.string.step_done else R.string.set_result
+        val title = when {
+            levelTest != null -> R.string.level_test
+            kind == TestKind.TOPIC -> R.string.topic_test
+            kind == TestKind.GROUP -> R.string.block_test
+            state.step != null -> R.string.step_done
+            else -> R.string.set_result
+        }
 
         Heading(stringResource(title), style = Type.screenTitle)
-        Score(state)
+
+        when {
+            levelTest != null -> LevelTestSummary(levelTest)
+            test != null && kind != null -> TestSummary(test, kind, readWhatComesNext(state, request, kind, parts))
+            else -> Score(state)
+        }
 
         if (state.offersTheory && request is PracticeRequest.OneTopic) {
             Message(
@@ -72,6 +90,33 @@ fun ColumnScope.SetResult(
     }
 }
 
+/** One sentence about what the result of a test changes. Null until the topic is read. */
+@Composable
+private fun readWhatComesNext(
+    state: PracticeState.SetDone,
+    request: PracticeRequest,
+    kind: TestKind,
+    parts: AppParts,
+): Int? {
+    if (kind == TestKind.GROUP) return R.string.next_after_block
+
+    val test = state.test ?: return null
+    val topic = test.sections.firstOrNull()?.topic ?: return null
+
+    // Read again after a dispute, because it can change the result.
+    val reading = readWhenShown(test) {
+        parts.learning.readOverview().topics.first { it.topic.id == topic }.isFinished
+    }
+    val isFinished = reading.value ?: return null
+
+    return when {
+        test.isPassed -> R.string.next_passed
+        isFinished -> R.string.next_finished
+        request == PracticeRequest.Learning -> R.string.next_second_test
+        else -> R.string.next_by_hand
+    }
+}
+
 @Composable
 private fun Score(state: PracticeState.SetDone) {
     // If all answers are disputed, there is no score, and the list below says why.
@@ -82,23 +127,5 @@ private fun Score(state: PracticeState.SetDone) {
 
     if (state.isSeriesComplete) {
         Text(stringResource(R.string.series_complete), color = Colors.correct)
-    }
-}
-
-@Composable
-private fun Mistake(result: AnswerResult) {
-    Card {
-        QuestionView(
-            question = result.question,
-            filled = result.correctAnswers.first(),
-            style = Type.wordList,
-            isShort = true,
-        )
-        Text(stringResource(R.string.you_wrote, result.answer), color = Colors.wrong, style = Type.note)
-        BookText(result.rule, Type.note)
-
-        if (result.isDisputed) {
-            Note(stringResource(R.string.disputed_saved), Modifier.fillMaxWidth())
-        }
     }
 }

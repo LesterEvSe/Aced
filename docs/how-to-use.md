@@ -61,6 +61,16 @@ The file also has the tasks that you made with a language model. It does not hav
 
 Text of books is protected by copyright. Share a file with such text only between your own devices.
 
+## The level test
+
+At the start **Today** offers the **level test**: two tasks of every topic, so that you do not have to learn what you know already. It shows no theory. Press **Start**, stop whenever you want, and later press **Continue**. With **Not now** the offer goes away. **Settings**, **Level test** starts it again at any time.
+
+A topic with both answers correct moves to the end of your path. It is not removed, because two correct answers can be luck.
+
+## Your path
+
+**Start** teaches the topics in one order, from basic to hard: nobody meets the future perfect before the present simple. **Topics** shows the same order, in groups such as **Future** or **Passive**. You can still practise any topic or part by hand.
+
 ## Every day
 
 Open **Today** and press **Start** on **Learning session**. You learn one small part of a topic, not the whole topic. The app decides everything, and it takes about 15 minutes:
@@ -69,11 +79,11 @@ Open **Today** and press **Start** on **Learning session**. You learn one small 
 2. **Practise**: 10 tasks. From the second part on, 3 of them are from earlier parts, so you have to choose between the rules.
 3. **Repeat**: up to 5 tasks from what you learned before. The first time there is nothing to repeat.
 
-**You know the theory already?** Press **Mark this theory as completed** on the card or at the end of the theory. From then on **Start** gives you the tasks at once. In **Topics** you can mark a whole topic, or tick some parts and mark only them. A part with a result of 90% or more is learned: its theory does not come again, only some tasks to repeat. You can take the mark back at any time, and it does not change your results.
+**You know the theory already?** Tick **Completed** on the card or at the end of the theory. From then on **Start** gives you the tasks at once. The list of parts of a topic has the same checkbox for each part and for the whole topic. A part with a result of 90% or more is learned: its theory does not come again, only some tasks to repeat. Untick it at any time. It does not change your results.
 
 With 70% or more correct in your last answers for this part (at least 7 answers), the next session brings the next part. With fewer you get the same part again with new tasks.
 
-After the last part of a topic you get a **mixed set** of all its parts, and then the next topic starts. You can stop after any step, every answer counts.
+After the last part of a topic you get its [topic test](#tests), and then the next topic starts. You can stop after any step, every answer counts.
 
 For days when you only want tasks, there are **10 tasks**, **30 tasks** and **No limit**. In these sets:
 
@@ -91,13 +101,29 @@ A topic is divided into parts that you can learn in one sitting.
 
 1. Open **Topics** and tap the topic. For each part you see the minutes to read, where you stopped reading, your result and the number of tasks.
 2. **Read** opens the theory of the part: the exact text of the book, and below it **In simple words**. **Read the whole topic** shows all parts. The line at the top shows where you are now: 0% at the top, 100% at the end, and less again when you go back. The page opens where you stopped.
-3. Choose a format, then press **Practise** on a part, select several parts, or press **Start a series** for the whole topic.
+3. Choose a format, then press **Practise** on a part, or press **Start a series** for the whole topic. To practise several parts together, press **Choose** on each of them.
 
 A part is **learned** when 90% of your last 20 answers in it are correct. A part with fewer tasks needs fewer answers.
+
+A topic or a part that came with a new file has the mark **New** until you open it.
 
 A series is complete when all answers of a set are correct. Otherwise the next set brings your mistakes again, together with other tasks. After three sets in a row with mistakes the app offers you the theory.
 
 **needs theory** and **needs tasks** next to a topic say what your files do not have yet, or that it has fewer than 10 new tasks.
+
+## Tests
+
+| Test | Tasks | When |
+|---|---|---|
+| Topic test | Up to 20, from all parts of the topic | **Start** gives it after the last part. By hand: in the list of parts |
+| Block test | Up to 30, from all topics of a group | **Start** gives it after the last topic of the group. By hand: in **Topics** |
+
+A test ends with a grade and shows the correct answers of each part or topic. **Topics** and the list of parts show your results with their dates. A test that you leave before the end has no result, but its answers count.
+
+- A topic test is passed with 90%. Then the topic is finished.
+- If you do not pass the test that **Start** gave you, you get the weak parts once more and then a second test. After it the topic is finished in any case.
+- A block test holds nothing up.
+- **fading** next to a result means that you have had no correct answer in the topic for more than two weeks. Take the test again.
 
 ## The tasks
 
@@ -129,7 +155,7 @@ A topic gets a grade after 50 answers. Until then you see, for example, "31 of 5
 
 <img src="grades.png" width="600" alt="The grades with their colours. A+ from 96%, A from 90%, B from 82%, C from 74%, D from 64%, E from 60%, FX from 35%, F below 35%">
 
-The column **Last 50** is the grade of a topic. The topic test and the block test come with version 0.3.0.
+The column **Last 50** is the grade of a topic. A test has the same letters, counted only from its own answers.
 
 - The grade looks at your last 50 answers, so it can go up and down.
 - Only the first answer to a task counts, or an answer after a break of at least 14 days. So you cannot get an A by remembering the answers.

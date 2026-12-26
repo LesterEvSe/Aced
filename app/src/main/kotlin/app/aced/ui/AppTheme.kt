@@ -55,14 +55,16 @@ object Colors {
     val fewTasks = Color(0xFF114C3C)
     val someTasks = Color(0xFF1F8E6E)
     val manyTasks = Color(0xFF62C09B)
+    val mostTasks = Color(0xFFC4F0D6)
 }
 
-/** The colour of a day by the number of its solved tasks: 0, 1-9, 10-29, 30 or more. */
+/** The colour of a day by the number of its solved tasks: 0, 1-9, 10-29, 30-59, 60 or more. */
 fun solvedColor(solved: Int): Color = when {
     solved == 0 -> Colors.noTasks
     solved < 10 -> Colors.fewTasks
     solved < 30 -> Colors.someTasks
-    else -> Colors.manyTasks
+    solved < 60 -> Colors.manyTasks
+    else -> Colors.mostTasks
 }
 
 data class GradeColors(val text: Color, val back: Color)

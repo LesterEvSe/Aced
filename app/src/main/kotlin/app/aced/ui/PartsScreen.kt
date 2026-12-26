@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -25,7 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.aced.AppParts
 import app.aced.R
-import app.aced.core.learning.PartStatus
+import app.aced.core.learning.TestKind
 import app.aced.core.learning.TopicStatus
 import app.aced.core.practice.PracticeRequest
 
@@ -36,6 +37,9 @@ private data class PartsData(
 )
 
 private suspend fun readParts(topic: String, parts: AppParts): PartsData {
+    // The mark "New" of the topic goes. A part keeps it until the part itself is opened.
+    parts.learning.markOpened(topic)
+
     val status = parts.learning.readOverview().topics.first { it.topic.id == topic }
     val types = readTypesOfParts(parts.learning, status.parts.map { it.part })
 
@@ -89,10 +93,24 @@ fun PartsScreen(
         ) {
             item { Missing(data.status, onImport) }
 
+            val withTheory = statuses.filter { it.part.hasTheory }.map { it.part.id }.toSet()
+
+            fun markTheory(ids: Set<String>, isDone: Boolean) {
+                reading.change { parts.learning.setTheoryDone(screen.topic, ids, isDone) }
+            }
+
+            val hasGroups = hasSeveral && (hasTheory || hasAnyTask)
+
+            // A topic with one part has nothing to group.
+            if (hasGroups) {
+                item { Heading(stringResource(R.string.whole_topic)) }
+            }
+
             if (hasAnyTask) {
                 item {
-                    Note(stringResource(R.string.format_of_tasks))
-                    FormatChips(parts.learning.module.types, chosen = type, onChoose = { type = it })
+                    TopicTest(data.status) {
+                        navigator.startPractice(PracticeRequest.Test(TestKind.TOPIC, screen.topic))
+                    }
                 }
             }
 
@@ -103,6 +121,34 @@ fun PartsScreen(
                         onClick = { navigator.open(Screen.Theory(screen.topic)) },
                         modifier = Modifier.fillMaxWidth(),
                     )
+                }
+
+                item {
+                    CompletedCheckbox(
+                        isDone = statuses.filter { it.part.id in withTheory }.all { it.isTheoryDone },
+                        onChange = { markTheory(withTheory, it) },
+                        label = stringResource(R.string.topic_completed),
+                    )
+                }
+            }
+
+            if (hasGroups) {
+                item {
+                    Heading(stringResource(R.string.parts), Modifier.padding(top = Sizes.sectionSpace, bottom = 4.dp))
+                }
+            }
+
+            // The format changes what "Practise" and "Start a series" give, so it stands with the parts.
+            if (hasAnyTask) {
+                item {
+                    Column {
+                        if (hasSeveral) {
+                            Note(stringResource(R.string.choose_parts_note), Modifier.padding(bottom = 8.dp))
+                        }
+
+                        Note(stringResource(R.string.format_of_tasks))
+                        FormatChips(parts.learning.module.types, chosen = type, onChoose = { type = it })
+                    }
                 }
             }
 
@@ -125,6 +171,10 @@ fun PartsScreen(
                     onPractise = {
                         navigator.startPractice(PracticeRequest.OneTopic(screen.topic, type, setOf(id)))
                     }.takeIf { hasSeveral },
+                    onTheoryDone = { isDone: Boolean ->
+                        markTheory(setOf(id), isDone)
+                    }.takeIf { status.part.hasTheory },
+                    explainsCompleted = !hasSeveral,
                 )
                 HorizontalDivider(color = Colors.line)
             }
@@ -138,16 +188,6 @@ fun PartsScreen(
                 val reason = if (available.isEmpty()) R.string.topic_has_no_tasks else R.string.format_has_no_tasks
 
                 Note(stringResource(reason))
-            }
-
-            val marked = statuses.filter { it.part.hasTheory && (selected.isEmpty() || it.part.id in selected) }
-
-            if (marked.isNotEmpty()) {
-                TheoryDoneOfParts(marked, isWholeTopic = selected.isEmpty()) { isTheoryDone ->
-                    val ids = marked.map { it.part.id }.toSet()
-
-                    reading.change { parts.learning.setTheoryDone(screen.topic, ids, isTheoryDone) }
-                }
             }
 
             val label = if (selected.isEmpty()) {
@@ -165,20 +205,15 @@ fun PartsScreen(
     }
 }
 
-/** Marks the theory of these parts as completed, or takes the mark back if all of them have it. */
+/** The test of the whole topic with its last and best result. */
 @Composable
-private fun TheoryDoneOfParts(statuses: List<PartStatus>, isWholeTopic: Boolean, onChange: (Boolean) -> Unit) {
-    val isTheoryDone = statuses.all { it.isTheoryDone }
-    val count = statuses.size
-
-    val text = when {
-        isWholeTopic && isTheoryDone -> stringResource(R.string.topic_not_completed)
-        isWholeTopic -> stringResource(R.string.topic_completed)
-        isTheoryDone -> pluralStringResource(R.plurals.chosen_not_completed, count, count)
-        else -> pluralStringResource(R.plurals.chosen_completed, count, count)
+private fun TopicTest(status: TopicStatus, onStart: () -> Unit) {
+    Card(Modifier.padding(top = 8.dp, bottom = 10.dp)) {
+        Heading(stringResource(R.string.topic_test), style = Type.cardTitle)
+        Note(stringResource(R.string.topic_test_note))
+        TestLines(status.tests, status.isFading, showsBest = true)
+        OutlineButton(stringResource(R.string.start_topic_test), onStart, Modifier.fillMaxWidth())
     }
-
-    LinkButton(text, onClick = { onChange(!isTheoryDone) }, color = Colors.accent)
 }
 
 /** What the topic lacks, and the button for a file if there is nothing at all of one kind. */

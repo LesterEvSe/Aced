@@ -29,8 +29,11 @@ import androidx.compose.ui.unit.dp
 import app.aced.AppParts
 import app.aced.R
 import app.aced.core.learning.ANSWERS_FOR_GRADE
+import app.aced.core.learning.GroupStatus
+import app.aced.core.learning.TestKind
 import app.aced.core.learning.TopicGrade
 import app.aced.core.learning.TopicStatus
+import app.aced.core.practice.PracticeRequest
 
 @Composable
 fun TopicsScreen(parts: AppParts, navigator: Navigator, onImport: (Uri) -> Unit) {
@@ -50,7 +53,7 @@ fun TopicsScreen(parts: AppParts, navigator: Navigator, onImport: (Uri) -> Unit)
             .fillMaxSize()
             .windowInsetsPadding(topInsets()),
     ) {
-        item { Heading(stringResource(R.string.topics), style = Type.screenTitle) }
+        item { Heading(parts.learning.module.name, style = Type.screenTitle) }
 
         if (reading.isFailed) {
             item { DatabaseProblem(reading::readAgain) }
@@ -72,11 +75,9 @@ fun TopicsScreen(parts: AppParts, navigator: Navigator, onImport: (Uri) -> Unit)
 
         for (group in groups) {
             item(key = "group ${group.group.id}") {
-                Heading(
-                    text = group.group.name,
-                    style = Type.note.copy(color = Colors.quietText),
-                    modifier = Modifier.padding(top = 18.dp),
-                )
+                GroupHeader(group) {
+                    navigator.startPractice(PracticeRequest.Test(TestKind.GROUP, group.group.id))
+                }
             }
 
             items(group.topics, key = { it.topic.id }) { status ->
@@ -93,6 +94,52 @@ fun TopicsScreen(parts: AppParts, navigator: Navigator, onImport: (Uri) -> Unit)
         }
     }
 }
+
+/** The name of a group, its last test and the link to a new one. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun GroupHeader(group: GroupStatus, onTest: () -> Unit) {
+    val fading = group.fadingTopics
+    val hasTest = group.tests.latest != null
+
+    Column(Modifier.padding(top = 28.dp, bottom = 4.dp)) {
+        Heading(group.group.name)
+
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            TestLines(group.tests, isFading = hasTest && fading.isNotEmpty(), showsBest = group.hasBetterResult)
+
+            if (group.topics.any { it.hasTasks }) {
+                BlockTestLink(group.group.name, onTest)
+            }
+        }
+
+        if (hasTest && fading.isNotEmpty()) {
+            val names = fading.joinToString(", ") { it.topic.name }
+
+            Note(stringResource(R.string.fading_topics, names))
+        }
+    }
+}
+
+/** A screen reader also says which block the test is of. */
+@Composable
+private fun BlockTestLink(groupName: String, onClick: () -> Unit) {
+    val spoken = stringResource(R.string.block_test_spoken, groupName)
+
+    LinkButton(
+        text = stringResource(R.string.block_test),
+        onClick = onClick,
+        color = Colors.accent,
+        modifier = Modifier.semantics { contentDescription = spoken },
+    )
+}
+
+/** The best result is only worth a line if it is not the last one. */
+private val GroupStatus.hasBetterResult: Boolean
+    get() = (tests.best?.grade?.percent ?: 0) > (tests.latest?.grade?.percent ?: 0)
 
 @Composable
 private fun TopicRow(
@@ -114,6 +161,7 @@ private fun TopicRow(
         ) {
             Text(status.topic.name, style = Type.cardTitle)
             Details(status, hasMarks)
+            TestLines(status.tests, status.isFading, showsBest = false)
         }
 
         Switch(
@@ -149,6 +197,10 @@ private fun Details(status: TopicStatus, hasMarks: Boolean) {
         verticalArrangement = Arrangement.spacedBy(4.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
+        if (status.isNew) {
+            NewMark()
+        }
+
         val grade = status.grade
 
         if (grade is TopicGrade.Graded) {
@@ -157,7 +209,8 @@ private fun Details(status: TopicStatus, hasMarks: Boolean) {
             Mark(stringResource(R.string.grade, grade.letter.text, grade.percent), colors.text, colors.back)
         }
 
-        if (status.isFading) {
+        // After a test the mark stands next to its result.
+        if (status.isFading && status.tests.latest == null) {
             Mark(stringResource(R.string.fading), Colors.attention, Colors.attentionBack)
         }
 

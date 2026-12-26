@@ -253,7 +253,8 @@
     <string name="level_none">0</string>
     <string name="level_few">1–9</string>
     <string name="level_some">10–29</string>
-    <string name="level_many">30+</string>
+    <string name="level_many">30–59</string>
+    <string name="level_most">60+</string>
     <string name="level_unit">solved a day</string>
     <string name="previous_day">Previous day</string>
     <string name="next_day">Next day</string>
@@ -346,27 +347,12 @@
         <item quantity="one">%d of them from earlier parts</item>
         <item quantity="other">%d of them from earlier parts</item>
     </plurals>
-    <string name="step_test">Test: %s</string>
     <plurals name="test_tasks">
         <item quantity="one">%d task with a grade at the end</item>
         <item quantity="other">%d tasks with a grade at the end</item>
     </plurals>
     <string name="start_session">Start</string>
-    <string name="theory_completed">Mark this theory as completed</string>
-    <string name="theory_not_completed">Not completed yet: read it again</string>
     <string name="read_theory_again">Open the theory</string>
-    <string name="only_tasks_completed">You completed the theory of this part, so you start with tasks.</string>
-    <string name="theory_done">theory completed</string>
-    <string name="topic_completed">Mark all theory of this topic as completed</string>
-    <string name="topic_not_completed">Theory of this topic is not completed yet</string>
-    <plurals name="chosen_completed">
-        <item quantity="one">Mark the theory of %d chosen part as completed</item>
-        <item quantity="other">Mark the theory of %d chosen parts as completed</item>
-    </plurals>
-    <plurals name="chosen_not_completed">
-        <item quantity="one">Theory of %d chosen part is not completed yet</item>
-        <item quantity="other">Theory of %d chosen parts is not completed yet</item>
-    </plurals>
     <string name="open_parts">Open the parts</string>
     <string name="parts_learned">%1$d of %2$d parts learned</string>
     <string name="only_tasks">Only tasks</string>
@@ -395,4 +381,63 @@
     <string name="empty_app">No theory and tasks yet. Load your file to start.</string>
     <string name="no_tasks_yet">There are no tasks yet. Load a file with tasks to practise.</string>
     <string name="needs_theory">needs theory</string>
+
+    <!-- Level test -->
+    <string name="level_test">Level test</string>
+    <plurals name="level_test_offer">
+        <item quantity="one">About %d task. It finds what you know already, and those topics move to the end. You can stop at any time, or start it later in Settings.</item>
+        <item quantity="other">About %d tasks. It finds what you know already, and those topics move to the end. You can stop at any time, or start it later in Settings.</item>
+    </plurals>
+    <string name="level_test_answered">%1$d of %2$d</string>
+    <string name="level_test_start">Start</string>
+    <string name="level_test_start_spoken">Start the level test</string>
+    <string name="level_test_continue">Continue</string>
+    <string name="level_test_continue_spoken">Continue the level test</string>
+    <string name="level_test_not_now">Not now</string>
+    <string name="level_test_start_full">Start the level test</string>
+    <string name="level_test_again">Start the level test again</string>
+    <string name="level_test_settings_note">It finds the topics you know. A new test replaces the result of the old one.</string>
+    <string name="level_known_count">You know %1$d of %2$d topics.</string>
+    <string name="level_first">These come first</string>
+    <string name="level_first_note">In the order of your path.</string>
+    <string name="level_known">You know these</string>
+    <string name="level_known_note">They move to the end of your path.</string>
+
+    <!-- Tests -->
+    <string name="topic_test">Topic test</string>
+    <string name="topic_test_note">Up to 20 tasks from all parts, with a grade. 90% passes.</string>
+    <string name="start_topic_test">Start the topic test</string>
+    <string name="block_test">Block test</string>
+    <string name="block_test_spoken">Block test: %s</string>
+    <string name="step_topic_test">Topic test: %s</string>
+    <string name="step_block_test">Block test: %s</string>
+    <string name="last_test">Last test</string>
+    <string name="best_test">Best test</string>
+    <string name="no_grade">no grade</string>
+    <string name="test_passed">Passed</string>
+    <string name="test_not_passed">Not passed: you need 90%</string>
+    <string name="next_passed">This topic is finished, and Start goes on along your path.</string>
+    <string name="next_second_test">Start teaches the weak parts once more, and then comes a second test.</string>
+    <string name="next_finished">The topic is finished, and its weak parts come back in the repetition.</string>
+    <string name="next_by_hand">Your path does not change, and the mistakes come back in the repetition.</string>
+    <string name="next_after_block">You go on in any case. The mistakes come back in the repetition.</string>
+    <string name="by_part">Correct by part</string>
+    <string name="by_topic">Correct by topic</string>
+    <string name="section_score">%1$d of %2$d</string>
+    <plurals name="mistake_count">
+        <item quantity="one">%d mistake</item>
+        <item quantity="other">%d mistakes</item>
+    </plurals>
+    <string name="fading_topics">Fading: %s</string>
+
+    <!-- Marks and checkboxes -->
+    <string name="new_mark">New</string>
+    <string name="completed">Completed</string>
+    <string name="completed_note">Start then goes to the tasks without the theory.</string>
+    <string name="topic_completed">Whole topic completed</string>
+    <string name="choose_part">Choose</string>
+    <string name="chosen_part">Chosen</string>
+    <string name="whole_topic">Whole topic</string>
+    <string name="parts">Parts</string>
+    <string name="choose_parts_note">Choose parts to practise them together.</string>
 </resources>
