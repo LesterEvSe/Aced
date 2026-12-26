@@ -18,15 +18,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.aced.R
-import app.aced.core.format.Question
-
-/** The id of the format of a task, as in a task file. */
-val Question.formatId: String
-    get() = when (this) {
-        is Question.Choice -> "choice"
-        is Question.Gap -> "gap"
-        is Question.KeyWord -> "kwt"
-    }
 
 /**
  * How the tasks of a format work. [kwtWords] is the allowed length of a key word answer.
@@ -54,7 +45,7 @@ fun TaskGuide(
                 Heading(stringResource(R.string.guide_title), style = Type.screenTitle)
             }
 
-            for (block in guideBlocks(type)) {
+            for (block in findTaskType(type)?.guide.orEmpty()) {
                 Block(block, kwtWords)
             }
         }

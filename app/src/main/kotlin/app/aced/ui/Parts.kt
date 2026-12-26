@@ -153,16 +153,6 @@ fun switchColors(): SwitchColors = SwitchDefaults.colors(
     uncheckedBorderColor = Color.Transparent,
 )
 
-/** The name of a format. Null stands for any format. */
-@Composable
-fun typeName(type: String?): String = when (type) {
-    null -> stringResource(R.string.type_any)
-    "choice" -> stringResource(R.string.type_choice)
-    "gap" -> stringResource(R.string.type_gap)
-    "kwt" -> stringResource(R.string.type_kwt)
-    else -> type
-}
-
 /** A short word on a coloured background, for example a grade or "needs tasks". */
 @Composable
 fun Mark(text: String, color: Color, back: Color) {

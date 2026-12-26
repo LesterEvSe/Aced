@@ -269,7 +269,8 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 |---|---|
 | A new topic, or a changed name or starting value | `bank/<module>/module.json`, and the table in section 9 of the plan |
 | A new exam | A new folder in `bank/` with `module.json`. A screen for choosing it is planned for later |
-| A new format of tasks | A new class next to `GapFormat`, one entry in `TaskFormat.kt`, its `guide` for the prompts, `types` in `module.json`, the task guide |
+| A new format of tasks: logic | A new class next to `GapFormat`, one entry in `TaskFormat.kt`, its `guide` for the prompts, `types` in `module.json`, the task guide. If the present kinds of `Question` do not fit, a new one there |
+| A new format of tasks: screens | One entry in `TaskType.kt` with the name and the explanation from `TaskGuideText.kt`. `TaskTypeTest` fails if it is missing. A new kind of `Question` also needs its title and its field in `ExerciseScreen.kt`. One task has one answer as text: a text with many questions is many tasks with the same `context` |
 | A new rule for all tasks | `TaskReader.kt`, `TaskFileTest.kt`, the task guide |
 | A new kind of theory block | `Theory.kt`, `readBlock` in `TheoryReader.kt`, the theory guide |
 | How answers are compared | `Normalise.kt`, `AnswerTest.kt`, section 5.1 of the plan, and the same rules in `tools/compare_answers.py` |
@@ -304,7 +305,7 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | A new screen | `Screen.kt`, `AcedScreens.kt`, the screen itself, a tab also in `BottomBar.kt` |
 | The screen New tasks | `NewTasksScreen.kt`, `NewTasksChoice.kt`, `PastedTaskCard.kt`, `NoticeText.kt`, `NewTasksViewModel.kt` |
 | Exercise, result, set result | `ExerciseScreen.kt`, `AnswerResultView.kt`, `SetResult.kt`, `TestSummary.kt`, `MistakeCard.kt`, `AnswerFacts.kt`, `QuestionView.kt` |
-| The explanation of a format | `TaskGuideText.kt`, `TaskGuide.kt`, the texts `guide_*` |
+| The explanation of a format | `TaskGuideText.kt`, `TaskGuide.kt`, `TaskType.kt`, the texts `guide_*` |
 | The learning session on the screen | `SessionCard.kt` on Today, `SessionReading.kt`, `SetResult.kt` |
 | Level test, test results, "New" and "Completed" on the screen | `LevelTestCard.kt`, `TestViews.kt`, `TestSummary.kt`, `CompletedCheckbox.kt` |
 | The list of the parts of a topic | `PartsScreen.kt`, `PartRow.kt`, `MissingMarks.kt`, `SeriesChoice.kt` |

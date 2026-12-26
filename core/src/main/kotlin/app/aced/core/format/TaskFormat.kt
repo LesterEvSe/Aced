@@ -39,4 +39,6 @@ interface TaskFormat {
 /** A new format is added here. */
 private val formats: List<TaskFormat> = listOf(ChoiceFormat, GapFormat, KwtFormat)
 
+val formatIds: List<String> = formats.map { it.id }
+
 fun findFormat(id: String): TaskFormat? = formats.find { it.id == id }

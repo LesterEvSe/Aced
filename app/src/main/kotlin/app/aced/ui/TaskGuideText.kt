@@ -23,7 +23,7 @@ private val choiceInText = GuideBlock(
     answer = R.string.guide_text_choice_answer,
 )
 
-private val choiceGuide = listOf(
+val choiceGuide = listOf(
     GuideBlock(
         title = null,
         text = R.string.guide_choice,
@@ -34,7 +34,7 @@ private val choiceGuide = listOf(
     choiceInText,
 )
 
-private val gapGuide = listOf(
+val gapGuide = listOf(
     GuideBlock(
         title = null,
         text = R.string.guide_gap,
@@ -62,7 +62,7 @@ private val gapGuide = listOf(
     ),
 )
 
-private val keyWordGuide = listOf(
+val keyWordGuide = listOf(
     GuideBlock(
         title = null,
         text = R.string.guide_kwt,
@@ -71,11 +71,3 @@ private val keyWordGuide = listOf(
         answer = R.string.guide_kwt_answer,
     ),
 )
-
-/** Empty for a format that has no explanation. */
-fun guideBlocks(type: String): List<GuideBlock> = when (type) {
-    "choice" -> choiceGuide
-    "gap" -> gapGuide
-    "kwt" -> keyWordGuide
-    else -> emptyList()
-}
