@@ -24,6 +24,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 - [x] Step 10. Phone and first release. *Version 0.1.0 is published and on the phone (26 December)*
 - [ ] Step 11. Books: all other topics. *The first 25 topics have theory and tasks, 4,103 tasks, all solved by a second model without the answers. Done: everything from Murphy, and from Destination B2 units 2, 3, 4, 6, 8, 10, 12, 15 and 17 with reviews 1 to 6. The user wants all of it, also after the first release. In work: the other units of Destination B2. Then Evans and the check with Gemini*
 - [x] Step 12. Close the gaps of B2: 48 more units of Murphy. *26 December: 8 new topics and 8 more units in old topics, 1,525 tasks, all solved by a second model without the answers, the key was never wrong. Gemini's check follows*
+- [ ] Step 12b. A path that fits the user: level test, own choice, groups with names
 - [ ] Step 13. Reading and whole exam parts
 - [ ] Step 14. The exam C1 Advanced
 - [ ] Step 15. Show that it is C1
@@ -115,9 +116,9 @@ A module is one exam. `bank/b2-first/module.json` describes the first one:
   ],
   "types": ["choice", "gap", "kwt"],
   "kwt_words": { "min": 2, "max": 5 },
-  "open_at_start": ["verb-patterns", "prep-ing"],
+  "open_at_start": ["present-tenses"],
   "topics": [
-    { "id": "verb-patterns", "name": "Verb + -ing / to", "block": 1, "start": 0, "sources": ["murphy5:53", "destination-b2:17"] }
+    { "id": "verb-patterns", "name": "Verb + -ing / to", "group": "ing-to", "start": 0, "sources": ["murphy5:53", "destination-b2:17"] }
   ]
 }
 ```
@@ -140,6 +141,7 @@ Each format is one class in `:core` with one interface: check the fields, check 
 - An existing `id` updates the task and keeps its history. A theory page replaces the old page of that topic.
 - **Share tasks and theory** in Settings makes one file with everything of this exam and opens the share menu of Android. It has tasks from language models too, but no answers, disputes or settings. Another Aced imports it like any file.
 - Before every import from a file the app keeps a copy of all tasks and theory, the last three different ones. **Previous versions** in Settings brings one back with a normal import: replaced tasks and pages return, later tasks and all answers stay.
+- After an import, a topic or a part that was not in the app before has the mark "New" until the user opens it for the first time. The first import into an empty app marks nothing.
 - The tasks of `bank/` are built into the app. They are imported at the first start and again after an update that changed them.
 
 ### 4.4 New tasks with a language model
@@ -271,7 +273,7 @@ Only tasks, without theory. The app decides which ones. The user chooses only th
 For a set of N tasks:
 
 1. *Repetition*: `round(0.2 * N)` tasks that are due.
-2. *New*: `round(0.2 * N)` unseen tasks from the open topics with the highest block number that has any unseen tasks.
+2. *New*: `round(0.2 * N)` unseen tasks from the open topics of the last group (section 9) that has any unseen tasks.
 3. *Weak*: all other places. For each place draw a part of an open topic with a probability proportional to `1 - strength` of the part, then take an unseen task from it. So a forgotten part comes back by itself, and a learned one comes rarely.
 
 If a part cannot be filled, *weak* takes its places. If no unseen tasks are left, use the tasks seen longest ago. No task appears twice in a set. Shuffle the set.
@@ -296,7 +298,7 @@ A topic is too big for one sitting, so its theory is divided into *parts*. One p
 - The *result* of a part is the share of correct answers in its last 20 rated attempts, shown as in 7.3. Before that the app shows the number, for example "12 of 20 answers". A part with fewer than 20 tasks needs only as many answers as it has tasks.
 - A part is *learned* while its result is 90% or more and it is not fading. The strength of 7.2 is not used for this: with 20 correct answers in a row it is only 81%.
 - To choose what is weak, the strength of 7.2 is calculated for the part from the attempts at its tasks, with the starting value of its topic.
-- The user can mark the theory of a part, of several or of a whole topic as *completed*: on Today, at the end of the theory and in the list of parts. The mark can be taken back. Then a session starts with tasks. The mark changes no result: a part is learned only by answers.
+- The user can mark the theory of a part, of several or of a whole topic as *completed* with a checkbox: on Today, at the end of the theory and in the list of parts. Next to it one line says what it does. The same checkbox takes the mark back. Then a session starts with tasks. The mark changes no result: a part is learned only by answers.
 - The app shows and saves the present place in a part, as a percentage: 0% at the top, 100% at the end. It goes down when the user goes back, so a swipe to the end by accident does no harm. The time to read is calculated with 120 words a minute. The progress of a topic is the number of its learned parts, for example "4 of 9 parts".
 
 ### 7.9 Learning session
@@ -313,22 +315,36 @@ Which part is read:
 2. Otherwise the next new part of the current topic.
 3. If the current topic has no new part, one *mixed set* of 10 tasks from all its parts instead of reading and practice. After it the next topic becomes current.
 
-The current topic is the first topic, in the order of the module, that is open and does not have its mixed set yet. If there is none, the app opens the next closed topic that has theory and tasks. When every topic is finished, a session has 15 tasks: up to 5 to repeat, the others from the weakest parts.
+The current topic is the first topic on the *path* (7.10) that has tasks and does not have its mixed set yet. If it is closed, the session opens it. When every topic is finished, a session has 15 tasks: up to 5 to repeat, the others from the weakest parts.
 
 The user can stop after any step, and every answer counts. The next session starts with a new choice.
+
+*My choice* is a second button on Today. The user picks topics or parts, and the app remembers them. The session has the same three steps, but everything comes only from the choice: the next part to learn in the order of the path, its tasks, and the repetition. The user can do as many of these sessions as they like. When every chosen part is learned, a session has 10 tasks from the weakest of them. The choice changes neither the path nor the switches of the topics.
+
+### 7.10 Path and level test
+
+The *path* is the order in which **Start** teaches the topics. Without a level test it is the order of section 9, from basic to hard: nobody meets the future perfect before the present simple.
+
+The *level test* finds out what the user knows already. Today offers it until it is finished or declined, and Settings starts it again.
+
+- It has 2 tasks of every topic with tasks, from two different parts if possible, unseen first, and gaps before choices, because a choice can be guessed. They come in the order of the path. With all topics this is about 60 tasks.
+- It shows no theory. The user can stop at any time and go on later.
+- The answers are normal attempts: they count for the goal, the statistics and the strength. But they do not make a part *started*, so a session still begins with the first part of the topic, and a wrong answer is repeated only after its part was started.
+- A topic with both answers correct goes to the end of the path. It is not removed, because two correct answers can be luck. All other topics keep their order.
+- A topic without a result, for example one that came with a later file, stays in its place.
 
 ## 8. Screens
 
 The look, sizes and colours are in [docs/design.md](docs/design.md). The bottom bar has Today, Topics, Statistics and Settings.
 
-1. **Today.** Answers today out of the daily goal (default 10), the streak, the main button for a learning session (7.9) with its three steps and the name of the part, smaller buttons for only tasks (10, 30, no limit) with the names of the open topics and a link to choose them, solved tasks of this week.
-2. **Topics.** By block: name, grade or the number of answers so far, unseen tasks, the marks "fading" and "needs new tasks", a switch for open or closed. the number of learned parts. A tap opens the **parts** of the topic: name, minutes to read, how much is read, result, tasks. There the user reads or practises one part, chooses several, or takes the whole topic. A card opens **New tasks**.
+1. **Today.** Answers today out of the daily goal (default 10), the streak, the offer of the level test (7.10), the main button for a learning session (7.9) with its three steps, the name of the part and the checkbox *Completed*, the button *My choice* with the names of the chosen topics and a link to change them, smaller buttons for only tasks (10, 30, no limit) with the names of the open topics and a link to choose them, solved tasks of this week.
+2. **Topics.** The name of the exam as a heading, below it the groups of section 9 with their names, in the order of the path. For each topic: name, grade or the number of answers so far, unseen tasks, the marks "fading" and "needs new tasks", the mark "New" (4.3), a switch for open or closed, the number of learned parts. A tap opens the **parts** of the topic: name, minutes to read, how much is read, result, tasks. There the user reads or practises one part, chooses several, or takes the whole topic. A card opens **New tasks**.
 3. **Theory.** One part, or the whole topic. A line at the top shows how much is read, and the page opens where the user stopped. For each section: the exact text with the name of the book, unit and page, and below it, clearly different, "In simple words". Links to the sections at the top, a button for a series at the end. If a topic has no theory, the page says so and has a button for the import. While the app has no theory and no tasks at all, Today and Topics show one message with this button, and no topic is marked. Otherwise every topic shows what it is missing: "needs theory", "needs tasks" or both.
 4. **Exercise.** See 5.3. Shows the progress within the set. Before the first task of a format the app explains once how it works, with an invented example. A **?** on every task shows this again.
 5. **Set result.** Score, and "Next set" or "Finish". Every wrong answer shows the same as the answer screen: all accepted answers, the rule, a link to the theory section and "My answer is also correct", which makes the answer disputed (5.4).
 6. **New tasks.** See 4.4.
 7. **Statistics.** See 8.1.
-8. **Settings.** Import, sharing of tasks and theory, backup and restore, daily goal, reminder times, disputed answers, hidden tasks, previous versions of tasks and theory.
+8. **Settings.** Import, sharing of tasks and theory, backup and restore, daily goal, reminder times, the level test, disputed answers, hidden tasks, previous versions of tasks and theory.
 
 ### 8.1 Statistics
 
@@ -359,41 +375,43 @@ The *streak* is the number of days in a row on which the daily goal was met. The
 
 This table is the source for `bank/b2-first/module.json`. `s` is the starting value for 7.2. Murphy is *English Grammar in Use*, 5th edition. Its unit numbers were checked against the contents page.
 
-| id | Name in the app | s | Block | Murphy units | Destination B2 |
+The rows stand in the order of the path (7.10): the groups from basic to hard, and the topics inside a group too. A second exam, such as C1 Advanced, gets its own section with its own groups.
+
+| id | Name in the app | s | Group | Murphy units | Destination B2 |
 |---|---|---|---|---|---|
-| `verb-patterns` | Verb + -ing / to | 0 | 1 | 53–58, 63, 65, 67–68 | Unit 17, p. 106 |
-| `prep-ing` | Preposition + -ing | 1.5 | 1 | 60–62, 66 | Unit 17, p. 106 |
-| `used-to` | used to / would / be used to | 0 | 2 | 18, 36, 61 | Unit 3, p. 18 |
-| `causative` | have something done | 0 | 2 | 46 | Unit 15, p. 94 |
-| `passive` | Passive | 1 | 2 | 42–45 | Unit 15, p. 94 |
-| `wish-unreal` | wish, it's time, would rather | 0.5 | 3 | 35, 39–41, 59 | Unit 25, p. 154; Unit 17, p. 106 |
-| `conditionals` | Conditionals | 1.5 | 3 | 36, 38–40, 115 | Unit 9, p. 54 |
-| `modals` | can, should, have to, requests | 1.5 | 4 | 26, 31, 33–34, 37 | – |
-| `modal-perfect` | must / can't / needn't have | 1 | 4 | 27–30, 32 | Unit 13, p. 78 |
-| `reported` | Reported speech and questions | 1 | 4 | 47–48, 50 | Unit 21, p. 130 |
-| `future-basics` | will, going to, present for the future | 1.5 | 4 | 19–23 | – |
-| `future` | Future perfect, future in the past | 1 | 4 | 24, 25, 36 | Unit 5, p. 30 |
-| `articles` | Articles | 1 | 5 | 72–78 | Unit 7, p. 42 |
-| `countability` | Countable and uncountable nouns | 1.5 | 5 | 69–71, 79 | Unit 7, p. 42 |
-| `sv-agreement` | Subject and verb agreement | 1 | 5 | 79, 88, 90–91 | – |
-| `pronouns-there-it` | Possessives, myself, there and it | 1.5 | 5 | 80–84 | – |
-| `aux-tags-indirect` | Auxiliaries, tags, indirect questions | 1 | 6 | 49–52 | Unit 19, p. 118 |
-| `negatives-inversion` | hardly, not only, inversion | 1 | 6 | 101 (only *hardly*) | Unit 27, p. 166; also Evans, Unit 12, p. 198 |
-| `linkers` | despite, in case, in order to | 0 | 7 | 64, 113–115 | Unit 25, p. 154; Unit 9, p. 54; Unit 17, p. 106 |
-| `so-such-comparatives` | so / such, comparison | 1 | 7 | 102–103, 105–107 | Unit 11, p. 66 |
-| `adjectives-adverbs` | Adjectives and adverbs | 1.5 | 7 | 98–100, 104, 108 | – |
-| `word-order` | Word order, still, yet, even | 1.5 | 7 | 109–112 | – |
-| `like-as` | as, like, as if | 1 | 7 | 116–118 | – |
-| `quantifiers` | few, little, neither, either | 1 | 7 | 85–91 | Unit 7, p. 42 |
-| `present-tenses` | Present simple and continuous | 2 | 8 | 1–4, 17 | – |
-| `tenses` | Present perfect, past simple, past perfect | 2 | 8 | 5–16 | Unit 1, p. 6; Unit 3, p. 18 |
-| `relative` | Relative clauses | 2 | 8 | 92–97 | Unit 23, p. 142 |
-| `time-place` | Prepositions of time and place | 1.5 | 8 | 119–128 | – |
-| `dep-prepositions` | Dependent prepositions | 2 | 8 | 129–136 | p. 208 |
-| `word-formation` | Word formation | 1.5 | 9 | – | p. 210 |
-| `phrasal-verbs` | Phrasal verbs | 1.5 | 10 | 137–145 | p. 198 |
-| `collocations` | Collocations | 1.5 | 10 | – | p. 203 |
-| `word-contrast` | Words in contrast | 1.5 | 10 | – | p. 186, vocabulary units |
+| `present-tenses` | Present simple and continuous | 2 | Present and past | 1–4, 17 | – |
+| `tenses` | Present perfect, past simple, past perfect | 2 | Present and past | 5–16 | Unit 1, p. 6; Unit 3, p. 18 |
+| `used-to` | used to / would / be used to | 0 | Present and past | 18, 36, 61 | Unit 3, p. 18 |
+| `aux-tags-indirect` | Auxiliaries, tags, indirect questions | 1 | Present and past | 49–52 | Unit 19, p. 118 |
+| `future-basics` | will, going to, present for the future | 1.5 | Future | 19–23 | – |
+| `future` | Future perfect, future in the past | 1 | Future | 24, 25, 36 | Unit 5, p. 30 |
+| `modals` | can, should, have to, requests | 1.5 | Modal verbs | 26, 31, 33–34, 37 | – |
+| `modal-perfect` | must / can't / needn't have | 1 | Modal verbs | 27–30, 32 | Unit 13, p. 78 |
+| `countability` | Countable and uncountable nouns | 1.5 | Nouns, articles, pronouns | 69–71, 79 | Unit 7, p. 42 |
+| `articles` | Articles | 1 | Nouns, articles, pronouns | 72–78 | Unit 7, p. 42 |
+| `quantifiers` | few, little, neither, either | 1 | Nouns, articles, pronouns | 85–91 | Unit 7, p. 42 |
+| `pronouns-there-it` | Possessives, myself, there and it | 1.5 | Nouns, articles, pronouns | 80–84 | – |
+| `sv-agreement` | Subject and verb agreement | 1 | Nouns, articles, pronouns | 79, 88, 90–91 | – |
+| `adjectives-adverbs` | Adjectives and adverbs | 1.5 | Adjectives, adverbs, word order | 98–100, 104, 108 | – |
+| `word-order` | Word order, still, yet, even | 1.5 | Adjectives, adverbs, word order | 109–112 | – |
+| `so-such-comparatives` | so / such, comparison | 1 | Adjectives, adverbs, word order | 102–103, 105–107 | Unit 11, p. 66 |
+| `like-as` | as, like, as if | 1 | Adjectives, adverbs, word order | 116–118 | – |
+| `verb-patterns` | Verb + -ing / to | 0 | -ing and to | 53–58, 63, 65, 67–68 | Unit 17, p. 106 |
+| `prep-ing` | Preposition + -ing | 1.5 | -ing and to | 60–62, 66 | Unit 17, p. 106 |
+| `passive` | Passive | 1 | Passive | 42–45 | Unit 15, p. 94 |
+| `causative` | have something done | 0 | Passive | 46 | Unit 15, p. 94 |
+| `conditionals` | Conditionals | 1.5 | Conditionals and wishes | 36, 38–40, 115 | Unit 9, p. 54 |
+| `wish-unreal` | wish, it's time, would rather | 0.5 | Conditionals and wishes | 35, 39–41, 59 | Unit 25, p. 154; Unit 17, p. 106 |
+| `reported` | Reported speech and questions | 1 | Reported speech and longer sentences | 47–48, 50 | Unit 21, p. 130 |
+| `relative` | Relative clauses | 2 | Reported speech and longer sentences | 92–97 | Unit 23, p. 142 |
+| `linkers` | despite, in case, in order to | 0 | Reported speech and longer sentences | 64, 113–115 | Unit 25, p. 154; Unit 9, p. 54; Unit 17, p. 106 |
+| `negatives-inversion` | hardly, not only, inversion | 1 | Reported speech and longer sentences | 101 (only *hardly*) | Unit 27, p. 166; also Evans, Unit 12, p. 198 |
+| `time-place` | Prepositions of time and place | 1.5 | Prepositions | 119–128 | – |
+| `dep-prepositions` | Dependent prepositions | 2 | Prepositions | 129–136 | p. 208 |
+| `word-formation` | Word formation | 1.5 | Vocabulary | – | p. 210 |
+| `phrasal-verbs` | Phrasal verbs | 1.5 | Vocabulary | 137–145 | p. 198 |
+| `collocations` | Collocations | 1.5 | Vocabulary | – | p. 203 |
+| `word-contrast` | Words in contrast | 1.5 | Vocabulary | – | p. 186, vocabulary units |
 
 ## 10. Tests
 
@@ -570,6 +588,9 @@ What the paper has, from the official pages of Cambridge ([B2 First](https://www
 
 *Done when:* every unit of Murphy is in a topic or has a written reason why not, and the tasks are checked like in step 4.
 
+**Step 12b. A path that fits the user (0.3.0).** Groups with names instead of block numbers, the order from basic to hard, the level test and the path (7.10), *My choice* (7.9), the checkbox *Completed* (7.8), the mark "New" (4.3).
+*Done when:* on a phone with answers from 0.2.0 nothing is lost after the update. The level test can be stopped and continued, and it changes the path as in 7.10. *My choice* gives only chosen parts. The user likes the pictures.
+
 **Step 13. Reading and whole exam parts.** New formats: a long text with questions, missing sentences or paragraphs, matching. The present formats inside one whole text, as in the exam. A full paper with a timer and a result for each part. The texts come from practice tests with answer keys. A generated text is allowed only for more practice: another model solves it without the answers, and the app shows that it is generated.
 *Done when:* a complete B2 paper can be solved in the app, and its result is the same as one counted by hand with the key.
 
@@ -583,7 +604,6 @@ The app alone does not make a confident C1. It trains the paper, and real readin
 
 ## 12. Later
 
-- **A mark for new topics** (0.3.0, wish of the user, 26 December): after an import a topic or part that was not there before shows "New" until it is opened for the first time.
 - **Other exams**, for example the Ukrainian ЄВІ: a new folder in `bank/` with its topics, a screen for choosing the module, and new formats if the exam needs them. Read the current official programme before planning it. Its theory also comes only from books.
 - **Tasks without one fixed answer**: exercises of the books that need a picture or your own ideas. They need a new format, because the app cannot compare the answer with a list. Until then they are left out and counted.
 - **Checking of own texts with AI**: a model reads a sentence or a longer text and explains the mistakes. The app has no internet, so the first way to try is the same as in 4.4: copy a prompt, paste the reply.
