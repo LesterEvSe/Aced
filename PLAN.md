@@ -369,7 +369,7 @@ The look, sizes and colours are in [docs/design.md](docs/design.md). The bottom 
 Statistics are essential. They show solved tasks, so they grow by learning and not by tapping.
 
 - *Solved* is a correct answer. The same task counts once a day.
-- An activity calendar like on GitHub for the last 20 weeks. Colour by solved tasks per day: 0, 1–9, 10–29, 30 or more. A tap on a day shows solved tasks and all answers.
+- An activity calendar like on GitHub for the last 20 weeks. Colour by solved tasks per day: 0, 1–9, 10–29, 30–99, 100 or more. A tap on a day shows solved tasks and all answers.
 - Each started topic: its grade, and its strength now and 30 days ago. It can go up and down, and both are shown honestly. Fading topics come first.
 - Each format: the share of correct first attempts in the last 30 days.
 - The streak, the longest streak, and the number of different tasks ever solved.
