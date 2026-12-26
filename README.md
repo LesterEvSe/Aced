@@ -21,7 +21,7 @@ The name means "got a top mark", and *ace* is also the Ukrainian word «ас», 
 
 The goal is the paper *Reading and Use of English* up to a confident C1. Now Aced has the topics of B2. Long texts and C1 are the next steps in the [plan](PLAN.md).
 
-**[How to use Aced](docs/how-to-use.md)** explains every screen.
+**[How to use Aced](docs/how-to-use.md)** explains every screen. **[What changed](CHANGELOG.md)** lists the news of every version.
 
 Download the app from [Releases](https://github.com/LesterEvSe/Aced/releases). It needs Android 8 or newer. The state of the work is in [PLAN.md](PLAN.md).
 
@@ -61,7 +61,7 @@ It runs the unit tests and Android lint, checks the files in `bank/`, and makes 
 
 ## Release
 
-Set `versionName` and a bigger `versionCode` in `app/build.gradle.kts`, commit, and run:
+Set `versionName` and a bigger `versionCode` in `app/build.gradle.kts`, write what changed for the users in `CHANGELOG.md`, commit, and run:
 
 ```sh
 scripts/release.sh 0.1.0
