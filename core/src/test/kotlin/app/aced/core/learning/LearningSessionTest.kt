@@ -52,7 +52,51 @@ class LearningSessionTest {
         val session = plan(emptyList(), progress)
 
         assertEquals("a:1", session.part?.id)
-        assertEquals(SessionStep.Repeat(5), session.steps.first())
+        assertEquals(listOf(SessionStep.Read(parts[0]), SessionStep.Practise(parts[0], 10), SessionStep.Repeat(5)), session.steps)
+    }
+
+    @Test
+    fun `a part with completed theory is practised at once, also after bad answers`() {
+        val completed = open.copy(theoryDone = setOf(PartKey("a", "a:1")))
+        val practice = SessionStep.Practise(parts[0], 10)
+
+        assertEquals(listOf<SessionStep>(practice), plan(emptyList(), completed).steps)
+
+        val badly = answers(partTasks("a", 1, count = 10), correct = 2, yesterday)
+        assertEquals(practice, plan(badly, completed).steps.first())
+        assertFalse(plan(badly, completed).steps.any { it is SessionStep.Read })
+    }
+
+    @Test
+    fun `a part with completed theory does not jump over the parts before it`() {
+        val completed = open.copy(theoryDone = setOf(PartKey("a", "a:2")))
+
+        assertEquals("a:1", plan(emptyList(), completed).part?.id)
+        assertEquals(SessionStep.Read(parts[0]), plan(emptyList(), completed).steps.first())
+    }
+
+    @Test
+    fun `a part with completed theory and without tasks is left out`() {
+        val pool = pool(topics, partTasks("a", 2, count = 20), parts = parts)
+        val completed = open.copy(theoryDone = setOf(PartKey("a", "a:1")))
+
+        assertEquals("a:2", planSession(pool, completed, TODAY).part?.id)
+    }
+
+    @Test
+    fun `scrolling to the end does not leave the theory out`() {
+        val read = open.copy(readPercents = mapOf(PartKey("a", "a:1") to 100))
+
+        assertEquals(SessionStep.Read(parts[0]), plan(emptyList(), read).steps.first())
+    }
+
+    @Test
+    fun `a new part starts with its theory also when the topic has an A`() {
+        val long = partTasks("a", 1, count = 60)
+        val log = answers(long.take(50), correct = 50, yesterday)
+        val session = planSession(pool(topics, long + partTasks("a", 2, count = 30), log, parts = parts), open, TODAY)
+
+        assertEquals(listOf(SessionStep.Read(parts[1]), SessionStep.Practise(parts[1], 10)), session.steps.take(2))
     }
 
     @Test
@@ -60,11 +104,11 @@ class LearningSessionTest {
         val log = finishParts("a:1", "a:2")
         val session = plan(log, open)
 
-        assertEquals(listOf(SessionStep.Repeat(5), SessionStep.Mixed(topics[0], 10)), session.steps)
+        assertEquals(listOf(SessionStep.Mixed(topics[0], 10), SessionStep.Repeat(5)), session.steps)
         assertNull(session.part)
 
         repeat(SEEDS) { seed ->
-            val chosen = choose(session.steps[1], log, open, Random(seed))
+            val chosen = choose(session.steps[0], log, open, Random(seed))
 
             assertEquals(10, chosen.toSet().size)
             assertEquals(mapOf("a:1" to 5, "a:2" to 5), chosen.groupingBy { it.source }.eachCount())
@@ -124,9 +168,9 @@ class LearningSessionTest {
         val session = plan(log, done)
 
         assertNull(session.topic)
-        assertEquals(listOf(SessionStep.Repeat(5), SessionStep.Weak(10)), session.steps)
+        assertEquals(listOf(SessionStep.Weak(10), SessionStep.Repeat(5)), session.steps)
 
-        val chosen = choose(session.steps[1], log, done)
+        val chosen = choose(session.steps[0], log, done)
         assertEquals(10, chosen.toSet().size)
         assertTrue(chosen.all { it.topic in done.openTopics })
 
@@ -209,7 +253,7 @@ class LearningSessionTest {
     @Test
     fun `the number of repeated tasks in the plan is right`() {
         val pool = pool(topics, partTasks("a", 1, count = 3), answers(partTasks("a", 1, count = 1), 1), parts = parts)
-        val step = planSession(pool, open, TODAY).steps.first()
+        val step = planSession(pool, open, TODAY).steps.last()
 
         assertEquals(SessionStep.Repeat(3), step)
         assertEquals(3, chooseStepTasks(step, pool, open, TODAY, Random(1)).size)

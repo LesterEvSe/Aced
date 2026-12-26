@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import app.aced.AppParts
 import app.aced.R
+import app.aced.core.content.TopicPart
 import app.aced.core.learning.Overview
 import app.aced.core.learning.TopicStatus
 import app.aced.core.practice.PracticeRequest
@@ -93,7 +94,14 @@ fun TodayScreen(parts: AppParts, navigator: Navigator, onImport: (Uri) -> Unit) 
             }
 
             if (data != null) {
-                Session(data, navigator, onImport)
+                Session(
+                    data = data,
+                    navigator = navigator,
+                    onImport = onImport,
+                    onTheoryDone = { part, isTheoryDone ->
+                        reading.change { parts.learning.setTheoryDone(part.topic, setOf(part.id), isTheoryDone) }
+                    },
+                )
 
                 if (data.hasTasks) {
                     OnlyTasks(data.overview.topics, navigator)
@@ -206,8 +214,14 @@ private fun GoalCells(answers: Int, goal: Int) {
 
 /** The main button: the learning session, or why there is none. */
 @Composable
-private fun Session(data: TodayData, navigator: Navigator, onImport: (Uri) -> Unit) {
+private fun Session(
+    data: TodayData,
+    navigator: Navigator,
+    onImport: (Uri) -> Unit,
+    onTheoryDone: (TopicPart, Boolean) -> Unit,
+) {
     val session = data.overview.nextSession
+    val part = session.part
 
     when {
         !data.hasTasks && !data.hasTheory -> MissingContent(R.string.empty_app, onImport)
@@ -221,7 +235,13 @@ private fun Session(data: TodayData, navigator: Navigator, onImport: (Uri) -> Un
             onClick = { navigator.openTab(Screen.Topics) },
         )
 
-        else -> SessionCard(session, onStart = { navigator.startPractice(PracticeRequest.Learning) })
+        else -> SessionCard(
+            session = session,
+            isTheoryDone = part != null && data.overview.isTheoryDone(part),
+            onStart = { navigator.startPractice(PracticeRequest.Learning) },
+            onTheoryDone = { isTheoryDone -> part?.let { onTheoryDone(it, isTheoryDone) } },
+            onRead = { part?.let { navigator.open(Screen.Theory(it.topic, part = it.id)) } },
+        )
     }
 }
 

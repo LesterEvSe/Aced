@@ -13,11 +13,10 @@ import androidx.compose.ui.res.stringResource
 import app.aced.AppParts
 import app.aced.R
 import app.aced.core.content.findPlace
-import app.aced.core.learning.PartKey
 import app.aced.core.practice.PracticeState
 import app.aced.data.TopicTheory
 
-private data class PartData(val theory: TopicTheory, val readPercent: Int)
+private data class PartData(val theory: TopicTheory, val readPercent: Int, val isTheoryDone: Boolean)
 
 /** The step of a learning session where the user reads the theory of a part. */
 @Composable
@@ -31,9 +30,9 @@ fun ColumnScope.SessionReading(
 
     val reading = readWhenShown(part) {
         val theory = parts.learning.readTheory(part.topic)
-        val percents = parts.learning.readProgress().readPercents
+        val progress = parts.learning.readProgress()
 
-        PartData(theory, percents[PartKey(part.topic, part.id)] ?: 0)
+        PartData(theory, progress.readPercentOf(part), progress.isTheoryDone(part))
     }
     val data = reading.value
 
@@ -68,7 +67,13 @@ fun ColumnScope.SessionReading(
                         PageTitle(data.theory.topic.name, part)
                     }
                 },
-                ending = { Box(Modifier.padding(Sizes.margin)) },
+                ending = {
+                    Box(Modifier.padding(Sizes.margin)) {
+                        TheoryDoneLink(data.isTheoryDone) { isDone ->
+                            reading.change { parts.learning.setTheoryDone(part.topic, setOf(part.id), isDone) }
+                        }
+                    }
+                },
             )
         }
     }

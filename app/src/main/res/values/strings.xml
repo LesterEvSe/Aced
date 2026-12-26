@@ -333,7 +333,7 @@
     <string name="practise_part_spoken">Practise %s</string>
     <string name="part_without_tasks">No tasks yet</string>
     <string name="learning_session">Learning session</string>
-    <string name="session_time">About 15 minutes. You can stop after any step.</string>
+    <string name="session_time">One small part of a topic, about 15 minutes. You can stop after any step.</string>
     <plurals name="step_repeat">
         <item quantity="one">Repeat %d task</item>
         <item quantity="other">Repeat %d tasks</item>
@@ -349,6 +349,21 @@
         <item quantity="other">%d tasks from all its parts</item>
     </plurals>
     <string name="start_session">Start</string>
+    <string name="theory_completed">Mark this theory as completed</string>
+    <string name="theory_not_completed">Not completed yet: read it again</string>
+    <string name="read_theory_again">Open the theory</string>
+    <string name="only_tasks_completed">You completed the theory of this part, so you start with tasks.</string>
+    <string name="theory_done">theory completed</string>
+    <string name="topic_completed">Mark all theory of this topic as completed</string>
+    <string name="topic_not_completed">Theory of this topic is not completed yet</string>
+    <plurals name="chosen_completed">
+        <item quantity="one">Mark the theory of %d chosen part as completed</item>
+        <item quantity="other">Mark the theory of %d chosen parts as completed</item>
+    </plurals>
+    <plurals name="chosen_not_completed">
+        <item quantity="one">Theory of %d chosen part is not completed yet</item>
+        <item quantity="other">Theory of %d chosen parts is not completed yet</item>
+    </plurals>
     <string name="open_parts">Open the parts</string>
     <string name="parts_learned">%1$d of %2$d parts learned</string>
     <string name="only_tasks">Only tasks</string>

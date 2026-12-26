@@ -292,19 +292,20 @@ A topic is too big for one sitting, so its theory is divided into *parts*. One p
 - The theory file lists the parts, see the theory guide. Each section belongs to exactly one part, and a task belongs to the part that has the section with the task's `source`.
 - A theory page without a list of parts, or a topic without theory, is one part.
 - Usually a part is one unit of Murphy: 300 to 900 words and at least 10 tasks. Smaller pieces are joined with a neighbour.
-- A part is *started* when its theory was read to the end or a task of it was answered. A new part is one that is not started.
+- A part is *started* when the user is at the end of its theory or has answered a task of it. A new part is one that is not started.
 - The *result* of a part is the share of correct answers in its last 20 rated attempts, shown as in 7.3. Before that the app shows the number, for example "12 of 20 answers". A part with fewer than 20 tasks needs only as many answers as it has tasks.
 - A part is *learned* while its result is 90% or more and it is not fading. The strength of 7.2 is not used for this: with 20 correct answers in a row it is only 81%.
 - To choose what is weak, the strength of 7.2 is calculated for the part from the attempts at its tasks, with the starting value of its topic.
-- The app saves how far each part was read, as a percentage. It never goes down. The time to read is calculated with 120 words a minute. The progress of a topic is the number of its learned parts, for example "4 of 9 parts".
+- The user can mark the theory of a part, of several or of a whole topic as *completed*: on Today, at the end of the theory and in the list of parts. The mark can be taken back. Then a session starts with tasks. The mark changes no result: a part is learned only by answers.
+- The app shows and saves the present place in a part, as a percentage: 0% at the top, 100% at the end. It goes down when the user goes back, so a swipe to the end by accident does no harm. The time to read is calculated with 120 words a minute. The progress of a topic is the number of its learned parts, for example "4 of 9 parts".
 
 ### 7.9 Learning session
 
 The main button on Today. The app decides everything, and the session takes about 15 minutes.
 
-1. *Repeat*: up to 5 tasks. First those that are due (7.4), then tasks from started parts, drawn by `1 - strength` of the part. A learned part gets a place only if no other started part has tasks. At the first start there is nothing to repeat, and this step is skipped.
-2. *Read*: one part.
-3. *Practise*: 10 tasks of this part, chosen as in 7.7.
+1. *Read*: one part. It always comes first, so the user never has to find out what to learn. It is left out only if the user marked the theory of the part as completed. A part with 90% or more is learned, so it comes back only as repetition. An A in the topic is not enough: it can come from other parts.
+2. *Practise*: 10 tasks of this part, chosen as in 7.7.
+3. *Repeat*: up to 5 tasks. First those that are due (7.4), then tasks from started parts, drawn by `1 - strength` of the part. A learned part gets a place only if no other started part has tasks. At the first start there is nothing to repeat, and this step is skipped.
 
 Which part is read:
 

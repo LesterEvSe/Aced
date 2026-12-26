@@ -28,6 +28,7 @@ import app.aced.R
 import app.aced.core.content.BookPlace
 import app.aced.core.content.TopicPart
 import app.aced.core.content.findPlace
+import app.aced.core.learning.PartStatus
 import app.aced.core.learning.TopicStatus
 import app.aced.core.practice.PracticeRequest
 import app.aced.data.TopicTheory
@@ -39,7 +40,10 @@ private data class TheoryData(
     val part: TopicPart?,
     /** The formats of the tasks that the page has. */
     val types: Set<String>,
-)
+) {
+    /** The parts on this page. */
+    val shown: List<PartStatus> get() = status.parts.filter { part == null || it.part.id == part.id }
+}
 
 private suspend fun readPage(screen: Screen.Theory, parts: AppParts): TheoryData {
     val status = parts.learning.readOverview().topics.first { it.topic.id == screen.topic }
@@ -99,7 +103,20 @@ fun TheoryScreen(
         onRead = { partId, percent -> parts.learning.saveReading(screen.topic, partId, percent) },
         modifier = page,
         header = { Header(data, navigator) },
-        ending = { Ending(data, screen, parts, navigator, onImport) },
+        ending = {
+            Ending(
+                data = data,
+                screen = screen,
+                parts = parts,
+                navigator = navigator,
+                onImport = onImport,
+                onTheoryDone = { isDone ->
+                    val ids = data.shown.map { it.part.id }.toSet()
+
+                    reading.change { parts.learning.setTheoryDone(screen.topic, ids, isDone) }
+                },
+            )
+        },
     )
 }
 
@@ -161,6 +178,7 @@ private fun Ending(
     parts: AppParts,
     navigator: Navigator,
     onImport: (Uri) -> Unit,
+    onTheoryDone: (Boolean) -> Unit,
 ) {
     var type by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -171,6 +189,7 @@ private fun Ending(
         if (data.theory.sections.isEmpty()) {
             MissingContent(R.string.no_theory, onImport)
         } else {
+            TheoryDoneLink(data.shown.all { it.isTheoryDone }, onTheoryDone)
             Heading(stringResource(R.string.in_the_books))
 
             for (place in data.theory.places) {

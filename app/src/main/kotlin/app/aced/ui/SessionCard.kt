@@ -16,7 +16,13 @@ import app.aced.core.learning.SessionStep
 
 /** The main button of Today with the steps that it starts. */
 @Composable
-fun SessionCard(session: LearningSession, onStart: () -> Unit) {
+fun SessionCard(
+    session: LearningSession,
+    isTheoryDone: Boolean,
+    onStart: () -> Unit,
+    onTheoryDone: (Boolean) -> Unit,
+    onRead: () -> Unit,
+) {
     Card {
         Column {
             Heading(stringResource(R.string.learning_session), style = Type.cardTitle)
@@ -35,8 +41,33 @@ fun SessionCard(session: LearningSession, onStart: () -> Unit) {
             Step(number = index + 1, step = step, hasRead = hasRead)
         }
 
+        if (session.part?.hasTheory == true) {
+            Theory(isTheoryDone, onTheoryDone, onRead)
+        }
+
         MainButton(stringResource(R.string.start_session), onClick = onStart)
     }
+}
+
+/** The user decides if the theory comes before the tasks. */
+@Composable
+private fun Theory(isDone: Boolean, onDone: (Boolean) -> Unit, onRead: () -> Unit) {
+    Column {
+        if (isDone) {
+            Note(stringResource(R.string.only_tasks_completed))
+            LinkButton(stringResource(R.string.read_theory_again), onRead, Colors.accent)
+        }
+
+        TheoryDoneLink(isDone, onDone)
+    }
+}
+
+/** With this mark a session starts with the tasks. */
+@Composable
+fun TheoryDoneLink(isDone: Boolean, onChange: (Boolean) -> Unit) {
+    val text = if (isDone) R.string.theory_not_completed else R.string.theory_completed
+
+    LinkButton(stringResource(text), onClick = { onChange(!isDone) }, color = Colors.accent)
 }
 
 @Composable

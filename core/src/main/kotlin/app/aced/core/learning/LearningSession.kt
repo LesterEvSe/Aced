@@ -49,14 +49,15 @@ fun planSession(pool: TaskPool, progress: LearningProgress, today: LocalDate): L
     val repeated = countRepetition(pool, progress, today)
     val steps = mutableListOf<SessionStep>()
 
-    if (repeated > 0) {
-        steps += SessionStep.Repeat(repeated)
-    }
-
     steps += if (current == null) {
         planWeak(repeated, pool, progress, today)
     } else {
         planTopic(current, pool, progress, today)
+    }
+
+    // At the end, so that a new part starts with its theory.
+    if (repeated > 0) {
+        steps += SessionStep.Repeat(repeated)
     }
 
     val opensTopic = current != null && current.id !in progress.openTopics
@@ -80,7 +81,8 @@ private fun planTopic(
     val steps = mutableListOf<SessionStep>()
     val tasks = minOf(SET_SIZE, pool.tasksOf(part).size)
 
-    if (part.hasTheory) {
+    // A learned part does not come here, so only the mark of the user leaves the theory out.
+    if (part.hasTheory && !progress.isTheoryDone(part)) {
         steps += SessionStep.Read(part)
     }
 

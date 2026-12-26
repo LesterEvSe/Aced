@@ -89,6 +89,10 @@ private fun Facts(status: PartStatus) {
             Mark(stringResource(R.string.learned), Colors.correct, Colors.correctBack)
         }
 
+        if (status.isTheoryDone) {
+            Mark(stringResource(R.string.theory_done), Colors.keyText, Colors.keyBack)
+        }
+
         if (status.part.hasTheory) {
             val length = status.part.minutes
             val minutes = pluralStringResource(R.plurals.minutes_to_read, length, length)

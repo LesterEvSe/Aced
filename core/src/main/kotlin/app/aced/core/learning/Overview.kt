@@ -1,6 +1,7 @@
 package app.aced.core.learning
 
 import app.aced.core.content.Topic
+import app.aced.core.content.TopicPart
 import java.time.LocalDate
 
 // The strength is a decimal number, so 0.29 * 100 can be a little less than 29.
@@ -20,6 +21,9 @@ data class Overview(
 ) {
     /** Null if no topic is open. */
     val weakestOpen: TopicStatus? get() = topics.filter { it.isOpen }.minByOrNull { it.strength }
+
+    fun isTheoryDone(part: TopicPart): Boolean =
+        topics.flatMap { it.parts }.any { it.part.topic == part.topic && it.part.id == part.id && it.isTheoryDone }
 }
 
 data class TopicStatus(

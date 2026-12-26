@@ -2,7 +2,9 @@ package app.aced.ui
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 private const val FIRST = 2
 private const val SCREEN = 1000
@@ -16,10 +18,11 @@ private val second = PartText("second", listOf(1))
 
 class ReadingProgressTest {
     @Test
-    fun `nothing is known while only the header is shown`() {
+    fun `while only the header is shown nothing is read`() {
         val shown = listOf(ShownItem(0, 0, 600), ShownItem(1, 600, 400))
 
-        assertNull(percentOf(page, shown))
+        assertEquals(0, percentOf(page, shown))
+        assertNull(percentOf(page, emptyList()))
     }
 
     @Test
@@ -52,19 +55,23 @@ class ReadingProgressTest {
     }
 
     @Test
-    fun `a part that is not on the screen is left as it is`() {
-        val shown = listOf(ShownItem(3, 0, 2000))
+    fun `the percent goes down when the user goes back`() {
+        val end = listOf(ShownItem(3, -1000, 2000))
+        val back = listOf(ShownItem(3, 0, 2000))
 
-        assertNull(percentOf(first, shown))
+        assertEquals(100, percentOf(second, end))
+        assertEquals(50, percentOf(second, back))
     }
 
     @Test
-    fun `the page percent is made of the percents of its parts`() {
-        val parts = listOf(first, second)
+    fun `a part above the screen is at its end, and one below it at its start`() {
+        val onlySecond = listOf(ShownItem(3, 0, 2000))
+        val onlyFirst = listOf(ShownItem(2, 0, 2000))
 
-        assertEquals(25, pagePercent(parts, mapOf("first" to 100), weights))
-        assertEquals(100, pagePercent(parts, mapOf("first" to 100, "second" to 100), weights))
-        assertEquals(0, pagePercent(emptyList(), emptyMap(), weights))
+        assertEquals(100, percentOf(first, onlySecond))
+        assertEquals(0, percentOf(second, onlyFirst))
+        assertFalse(isOnScreen(first, onlySecond, SCREEN, FIRST))
+        assertTrue(isOnScreen(second, onlySecond, SCREEN, FIRST))
     }
 
     @Test

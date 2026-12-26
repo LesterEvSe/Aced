@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.aced.AppParts
 import app.aced.R
+import app.aced.core.learning.PartStatus
 import app.aced.core.learning.TopicStatus
 import app.aced.core.practice.PracticeRequest
 
@@ -139,6 +140,16 @@ fun PartsScreen(
                 Note(stringResource(reason))
             }
 
+            val marked = statuses.filter { it.part.hasTheory && (selected.isEmpty() || it.part.id in selected) }
+
+            if (marked.isNotEmpty()) {
+                TheoryDoneOfParts(marked, isWholeTopic = selected.isEmpty()) { isTheoryDone ->
+                    val ids = marked.map { it.part.id }.toSet()
+
+                    reading.change { parts.learning.setTheoryDone(screen.topic, ids, isTheoryDone) }
+                }
+            }
+
             val label = if (selected.isEmpty()) {
                 stringResource(R.string.start_series)
             } else {
@@ -152,6 +163,22 @@ fun PartsScreen(
             )
         }
     }
+}
+
+/** Marks the theory of these parts as completed, or takes the mark back if all of them have it. */
+@Composable
+private fun TheoryDoneOfParts(statuses: List<PartStatus>, isWholeTopic: Boolean, onChange: (Boolean) -> Unit) {
+    val isTheoryDone = statuses.all { it.isTheoryDone }
+    val count = statuses.size
+
+    val text = when {
+        isWholeTopic && isTheoryDone -> stringResource(R.string.topic_not_completed)
+        isWholeTopic -> stringResource(R.string.topic_completed)
+        isTheoryDone -> pluralStringResource(R.plurals.chosen_not_completed, count, count)
+        else -> pluralStringResource(R.plurals.chosen_completed, count, count)
+    }
+
+    LinkButton(text, onClick = { onChange(!isTheoryDone) }, color = Colors.accent)
 }
 
 /** What the topic lacks, and the button for a file if there is nothing at all of one kind. */

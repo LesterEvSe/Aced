@@ -99,7 +99,10 @@ class ScreenPiecesTest {
                     PartRow(status(result), hasTitle = true, isSelected = true, {}, onRead = {}, onPractise = {})
                 }
 
-                SessionCard(session, onStart = {})
+                for (isTheoryDone in listOf(false, true)) {
+                    SessionCard(session, isTheoryDone, onStart = {}, onTheoryDone = {}, onRead = {})
+                    SessionCard(session.copy(steps = session.steps.drop(2)), isTheoryDone, {}, {}, {})
+                }
             }
         }
     }

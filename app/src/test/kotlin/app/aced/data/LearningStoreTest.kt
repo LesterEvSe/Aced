@@ -221,18 +221,35 @@ class LearningStoreTest {
     }
 
     @Test
-    fun `how much was read never goes down`() = runBlocking {
-        for (percent in listOf(30, 70, 50, 0)) {
+    fun `the last place in a part is saved, also after going back`() = runBlocking {
+        for (percent in listOf(30, 100, 50)) {
             store.saveReading("verb-patterns", "example-book:12A", percent)
         }
 
         store.saveReading("prep-ing", "example-book:12A", 10)
 
         val percents = store.readProgress().readPercents
-        assertEquals(70, percents[PartKey("verb-patterns", "example-book:12A")])
+        assertEquals(50, percents[PartKey("verb-patterns", "example-book:12A")])
         assertEquals(10, percents[PartKey("prep-ing", "example-book:12A")])
         assertFailsWith<IllegalArgumentException> { store.saveReading("prep-ing", "example-book:12A", 101) }
         Unit
+    }
+
+    @Test
+    fun `completed theory is remembered until the user takes it back`() = runBlocking {
+        val first = PartKey("verb-patterns", "example-book:12A")
+        val second = PartKey("verb-patterns", "example-book:p12#2")
+
+        store.setTheoryDone(first.topic, setOf(first.part, second.part), isDone = true)
+        store.setTheoryDone("prep-ing", setOf(first.part), isDone = true)
+        store.setTheoryDone(first.topic, setOf(first.part), isDone = false)
+
+        assertEquals(setOf(second, PartKey("prep-ing", first.part)), store.readProgress().theoryDone)
+
+        store.setTheoryDone(first.topic, setOf(second.part), isDone = false)
+        store.setTheoryDone("prep-ing", setOf(first.part), isDone = false)
+
+        assertEquals(emptySet(), store.readProgress().theoryDone)
     }
 
     @Test
@@ -263,9 +280,7 @@ class LearningStoreTest {
         // The page has one part, so the mixed set comes next, and then another topic.
         val next = Practice(PracticeRequest.Learning, store, { now }, TimeSource.Monotonic, Random(1))
         next.startSet()
-        solveSet(next)
         assertEquals(emptySet(), store.readProgress().finishedTopics)
-        next.startSet()
         solveSet(next)
 
         assertEquals(setOf("verb-patterns"), store.readProgress().finishedTopics)

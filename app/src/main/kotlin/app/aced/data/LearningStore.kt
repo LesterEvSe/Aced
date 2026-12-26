@@ -27,6 +27,9 @@ import kotlinx.coroutines.withContext
 private const val EXPLAINED_TYPES = "explained_types"
 private const val SEPARATOR = ","
 
+/** One part in a line: the topic, a space and the id of the part. */
+private const val THEORY_DONE = "theory_done"
+
 /**
  * Everything that the screens read and change, except the import and a running practice.
  * Nothing here watches the database: a screen reads again when it is shown and after a change.
@@ -74,8 +77,8 @@ class LearningStore(
     }
 
     /**
-     * How much of a part the user has read, from 0 to 100. A smaller number than the saved one changes
-     * nothing. With 100 the part counts as started.
+     * Where the user is in the text of a part, from 0 to 100. It goes down when the user goes back.
+     * At 100 the part counts as started.
      */
     suspend fun saveReading(topicId: String, partId: String, percent: Int) {
         require(percent in 0..ALL_READ) { "The percentage must be from 0 to $ALL_READ" }
@@ -95,6 +98,24 @@ class LearningStore(
 
         decisions.saveSetting(SettingRow(EXPLAINED_TYPES, types.joinToString(SEPARATOR)))
     }
+
+    /** The user marks the theory of these parts as completed, or takes the mark back. */
+    suspend fun setTheoryDone(topicId: String, partIds: Set<String>, isDone: Boolean) = database.withTransaction {
+        val changed = partIds.map { PartKey(topicId, it) }.toSet()
+        val done = if (isDone) readTheoryDone() + changed else readTheoryDone() - changed
+        val lines = done.joinToString("\n") { "${it.topic} ${it.part}" }
+
+        decisions.saveSetting(SettingRow(theoryDoneName(), lines))
+    }
+
+    private suspend fun readTheoryDone(): Set<PartKey> {
+        val lines = decisions.readSetting(theoryDoneName()).orEmpty().lines().filter { it.isNotEmpty() }
+
+        return lines.map { PartKey(it.substringBefore(' '), it.substringAfter(' ')) }.toSet()
+    }
+
+    /** Another exam can have a topic with the same id. */
+    private fun theoryDoneName(): String = "$THEORY_DONE:${module.id}"
 
     suspend fun setTopicOpen(topicId: String, isOpen: Boolean) = database.withTransaction {
         openTopicsAtFirstStart()
@@ -168,6 +189,7 @@ class LearningStore(
             openTopics = readOpenTopics(),
             readPercents = reading.associate { PartKey(it.topic, it.part) to it.percent },
             finishedTopics = progress.readFinishedTopics(module.id).toSet(),
+            theoryDone = readTheoryDone(),
         )
     }
 

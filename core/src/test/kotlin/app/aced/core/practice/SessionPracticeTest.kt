@@ -20,7 +20,7 @@ import kotlin.time.TestTimeSource
 private const val FIRST = "verb-patterns"
 private const val CLOSED = "used-to"
 
-/** The whole way of a learning session: repeat, read, practise. */
+/** The whole way of a learning session: read, practise, repeat. */
 class SessionPracticeTest {
     private val module = checkNotNull(bankModules.find("b2-first"))
     private val parts = listOf(part(FIRST, "book:1"), part(FIRST, "book:2"), part(CLOSED, "book:3"))
@@ -61,15 +61,21 @@ class SessionPracticeTest {
 
             now = now.plusDays(1)
             val second = start(phone)
-            answerTasks(second, count = 5)
-            val repeated = setDone(second)
-
-            assertEquals(SessionStep.Repeat(5), repeated.step)
-            assertEquals(SessionStep.Read(expected), repeated.nextStep)
-            assertTrue(repeated.hasNextSet)
+            val practice = SessionStep.Practise(expected, 10)
+            assertEquals(PracticeState.Reading(expected, practice), second.state)
 
             await { second.startSet() }
-            assertEquals(expected, assertIs<PracticeState.Reading>(second.state).part)
+            answerTasks(second, count = 10)
+            val practised = setDone(second)
+
+            assertEquals(practice, practised.step)
+            assertEquals(SessionStep.Repeat(5), practised.nextStep)
+            assertTrue(practised.hasNextSet)
+
+            await { second.startSet() }
+            answerTasks(second, count = 5)
+            assertEquals(SessionStep.Repeat(5), setDone(second).step)
+            assertFalse(setDone(second).hasNextSet)
         }
     }
 
@@ -80,22 +86,18 @@ class SessionPracticeTest {
         solve("book:2")
 
         val mixed = start()
-        answerTasks(mixed, count = 5)
-        assertEquals(SessionStep.Mixed(module.topics.first { it.id == FIRST }, 10), setDone(mixed).nextStep)
-
-        await { mixed.startSet() }
         answerTasks(mixed, count = 9)
         assertEquals(emptySet(), store.finishedTopics)
         answerTasks(mixed, count = 1)
 
         assertEquals(setOf(FIRST), store.finishedTopics)
-        assertFalse(setDone(mixed).hasNextSet)
+        assertEquals(SessionStep.Mixed(module.topics.first { it.id == FIRST }, 10), setDone(mixed).step)
+        assertEquals(SessionStep.Repeat(5), setDone(mixed).nextStep)
         assertEquals(setOf(FIRST), store.openTopics)
 
         val next = start()
         assertEquals(setOf(FIRST, CLOSED), store.openTopics)
-        answerTasks(next, count = 5)
-        assertEquals(SessionStep.Read(parts[2]), setDone(next).nextStep)
+        assertEquals(parts[2], assertIs<PracticeState.Reading>(next.state).part)
     }
 
     @Test
@@ -107,7 +109,10 @@ class SessionPracticeTest {
         val again = start()
 
         assertEquals(3, store.saved.size)
-        assertEquals(Progress(1, 5), assertIs<PracticeState.Asking>(again.state).progress)
+        assertEquals(parts[0], assertIs<PracticeState.Reading>(again.state).part)
+
+        await { again.startSet() }
+        assertEquals(Progress(1, 10), assertIs<PracticeState.Asking>(again.state).progress)
     }
 
     @Test
@@ -136,8 +141,6 @@ class SessionPracticeTest {
         solve("book:1")
         solve("book:2")
         val session = start()
-        answerTasks(session, count = 5)
-        await { session.startSet() }
         answerTasks(session, count = 9)
         await { session.answer("right") }
 
@@ -156,23 +159,23 @@ class SessionPracticeTest {
         now = now.plusDays(1)
 
         val session = start()
-        answerTasks(session, count = 1, answer = "wrong")
-        answerTasks(session, count = 4)
-        dispute(session)
-
-        val repeated = setDone(session)
-        assertEquals(SessionStep.Repeat(5), repeated.step)
-        assertEquals(SessionStep.Read(parts[0]), repeated.nextStep)
-        assertEquals(4, repeated.all)
-
-        await { session.startSet() }
         await { session.startSet() }
         answerTasks(session, count = 1, answer = "wrong")
         answerTasks(session, count = 9)
         dispute(session)
 
-        assertEquals(SessionStep.Practise(parts[0], 10), setDone(session).step)
-        assertEquals(9, setDone(session).all)
+        val practised = setDone(session)
+        assertEquals(SessionStep.Practise(parts[0], 10), practised.step)
+        assertEquals(SessionStep.Repeat(5), practised.nextStep)
+        assertEquals(9, practised.all)
+
+        await { session.startSet() }
+        answerTasks(session, count = 1, answer = "wrong")
+        answerTasks(session, count = 4)
+        dispute(session)
+
+        assertEquals(SessionStep.Repeat(5), setDone(session).step)
+        assertEquals(4, setDone(session).all)
         assertEquals(2, store.disputes.size)
     }
 
@@ -189,6 +192,10 @@ class SessionPracticeTest {
 
         val open = start()
         val asked = store.saved.size
+        assertEquals(parts[0], assertIs<PracticeState.Reading>(open.state).part)
+        await { open.startSet() }
+        answerTasks(open, count = 10)
+        await { open.startSet() }
         answerTasks(open, count = 5)
         assertFalse(mistake.taskId in store.saved.drop(asked).map { it.task.id })
 
@@ -196,8 +203,7 @@ class SessionPracticeTest {
         store.saved.subList(asked, store.saved.size).clear()
         store.disputes[mistake.attemptId] = Dispute.ACCEPTED
         val accepted = start()
-        answerTasks(accepted, count = 5)
-        assertEquals(SessionStep.Read(parts[1]), setDone(accepted).nextStep)
+        assertEquals(parts[1], assertIs<PracticeState.Reading>(accepted.state).part)
     }
 
     @Test

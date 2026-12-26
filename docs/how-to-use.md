@@ -63,11 +63,15 @@ Text of books is protected by copyright. Share a file with such text only betwee
 
 ## Every day
 
-Open **Today** and press **Start** on **Learning session**. The app decides everything, and it takes about 15 minutes:
+Open **Today** and press **Start** on **Learning session**. You learn one small part of a topic, not the whole topic. The app decides everything, and it takes about 15 minutes:
 
-1. **Repeat**: up to 5 tasks from what you learned before. The first time there is nothing to repeat.
-2. **Read**: one part of a topic, about 5 minutes.
-3. **Practise**: 10 tasks of this part.
+1. **Read**: the theory of one part, about 5 minutes. A session always starts with it, so you never have to find out what to learn next.
+2. **Practise**: 10 tasks of this part.
+3. **Repeat**: up to 5 tasks from what you learned before. The first time there is nothing to repeat.
+
+**You know the theory already?** Press **Mark this theory as completed** on the card or at the end of the theory. From then on **Start** gives you the tasks at once. In **Topics** you can mark a whole topic, or tick some parts and mark only them. A part with a result of 90% or more is learned: its theory does not come again, only some tasks to repeat. You can take the mark back at any time, and it does not change your results.
+
+With 7 or more correct answers in your last 10 for this part, the next session brings the next part. With fewer you get the same part again with new tasks.
 
 After the last part of a topic you get a **mixed set** of all its parts, and then the next topic starts. You can stop after any step, every answer counts.
 
@@ -85,8 +89,8 @@ The **streak** counts the days in a row on which you met your goal of answers. I
 
 A topic is divided into parts that you can learn in one sitting.
 
-1. Open **Topics** and tap the topic. For each part you see the minutes to read, how much you have read, your result and the number of tasks.
-2. **Read** opens the theory of the part: the exact text of the book, and below it **In simple words**. **Read the whole topic** shows all parts. The line at the top shows how much you have read, and the page opens where you stopped. Only scrolling counts, a jump with a link does not.
+1. Open **Topics** and tap the topic. For each part you see the minutes to read, where you stopped reading, your result and the number of tasks.
+2. **Read** opens the theory of the part: the exact text of the book, and below it **In simple words**. **Read the whole topic** shows all parts. The line at the top shows where you are now: 0% at the top, 100% at the end, and less again when you go back. The page opens where you stopped.
 3. Choose a format, then press **Practise** on a part, select several parts, or press **Start a series** for the whole topic.
 
 A part is **learned** when 90% of your last 20 answers in it are correct. A part with fewer tasks needs fewer answers.

@@ -20,7 +20,7 @@ sealed interface PracticeRequest {
         val parts: Set<String> = emptySet(),
     ) : PracticeRequest
 
-    /** Repeat, read a part, practise it. The app decides everything, see section 7.9 of the plan. */
+    /** Read a part, practise it, repeat old tasks. The app decides everything, see section 7.9 of the plan. */
     data object Learning : PracticeRequest
 }
 

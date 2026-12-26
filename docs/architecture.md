@@ -107,7 +107,7 @@ After every call the screen shows `practice.state`:
 - **View models** exist only where work must go on or be kept while the screen is created again: the import, the backup, the running practice and New tasks.
 - **A file of another app** (Share, Open with) is read from the intent in [SharedFile](../app/src/main/kotlin/app/aced/SharedFile.kt) and goes to the same `ImportViewModel` as a chosen file.
 - **Text of books and tasks** is drawn by `PiecesText` in [BookText](../app/src/main/kotlin/app/aced/ui/BookText.kt): highlights, and no line break inside them.
-- **Theory** is drawn by [TheoryPage](../app/src/main/kotlin/app/aced/ui/TheoryPage.kt), for the theory screen and for the reading step of a session. The percentages are calculated in `ReadingProgress.kt`, a section counts by the length of its text. Only scrolling counts: after a jump (opening at a source or where the user stopped, a link to a section) nothing is saved until the list moves again. A part is updated only while one of its sections is on the screen.
+- **Theory** is drawn by [TheoryPage](../app/src/main/kotlin/app/aced/ui/TheoryPage.kt), for the theory screen and for the reading step of a session. The percentages are calculated in `ReadingProgress.kt`, a section counts by the length of its text. The line shows the present place, also after a jump, and goes down when the user goes back. The place of a part is saved only after scrolling: after a jump (opening at a source or where the user stopped, a link to a section) nothing is saved until the list moves again. Only parts that were on the screen since the last jump are updated. The saves run one after another, because the last one stays.
 - **The explanation of a format** ([TaskGuide](../app/src/main/kotlin/app/aced/ui/TaskGuide.kt)) stands in the place of the task, before the first task of a format and after "?". `PracticeViewModel.cover()` stops the time of the task meanwhile, and the typed answer stays in `draft`.
 - **Missing theory or tasks.** While nothing at all is loaded, Today and Topics show one message with a button for the file picker (`MissingContent`). After that the marks "needs theory" and "needs tasks" say what a topic lacks (`MissingMarks`).
 - **The exercise screen** scrolls the gap into the height that is left above the buttons, also above the keyboard.
@@ -189,8 +189,8 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | `hidden_tasks` | "This exercise is broken" for one task. Undo deletes the row |
 | `topic_switches` | A topic that is open or closed |
 | `daily_goals` | A daily goal and the first day on which it counts. Before the first row the goal is 10 |
-| `settings` | A name and a value. `bank_version`, `reminders` and `explained_types` |
-| `reading` | How much of a part was read, in percent. The key is module, topic and the first source of the part |
+| `settings` | A name and a value. `bank_version`, `reminders`, `explained_types` and `theory_done:<module>` (a line for each part: topic, space, first source) |
+| `reading` | The last place in the text of a part, in percent. It can go down. The key is module, topic and the first source of the part |
 | `mixed_sets` | A topic whose mixed set is finished |
 
 - `details` in `tasks` is JSON with the fields that only this format has, for example `accepted`. Read it with `JsonFields`. A new format needs no new column.

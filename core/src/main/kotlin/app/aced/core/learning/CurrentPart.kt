@@ -28,10 +28,14 @@ internal fun findPart(
     today: LocalDate,
 ): TopicPart? {
     val parts = pool.partsOf(topic.id).map { readPartStatus(it, pool, progress, today) }
-    val next = parts.firstOrNull { needsMorePractice(it, pool) } ?: parts.firstOrNull { !it.isStarted }
+    val next = parts.firstOrNull { needsMorePractice(it, pool) } ?: parts.firstOrNull(::isNew)
 
     return next?.part
 }
+
+/** With nothing to read and nothing to solve there is nothing left to do in a part. */
+private fun isNew(status: PartStatus): Boolean =
+    !status.isStarted && !(status.isTheoryDone && status.tasks == 0)
 
 /** Without unseen tasks the user goes on, so nobody gets stuck in one part. */
 private fun needsMorePractice(status: PartStatus, pool: TaskPool): Boolean {

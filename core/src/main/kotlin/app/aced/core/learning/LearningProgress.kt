@@ -12,6 +12,10 @@ data class LearningProgress(
     val readPercents: Map<PartKey, Int> = emptyMap(),
     /** The topics whose mixed set is finished. */
     val finishedTopics: Set<String> = emptySet(),
+    /** The parts whose theory the user marked as completed. It says nothing about the answers. */
+    val theoryDone: Set<PartKey> = emptySet(),
 ) {
     fun readPercentOf(part: TopicPart): Int = readPercents[PartKey(part.topic, part.id)] ?: 0
+
+    fun isTheoryDone(part: TopicPart): Boolean = PartKey(part.topic, part.id) in theoryDone
 }

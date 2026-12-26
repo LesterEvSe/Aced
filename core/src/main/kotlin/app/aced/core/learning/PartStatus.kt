@@ -10,17 +10,19 @@ const val ALL_READ = 100
 /** What the app shows for a part, see section 7.8 of the plan. */
 data class PartStatus(
     val part: TopicPart,
-    /** From 0 to 100. It never goes down. */
+    /** Where the user is in the text, from 0 to 100. */
     val readPercent: Int,
     /** From the last 20 rated attempts, or fewer if the part has fewer tasks. */
     val result: TopicGrade,
     val tasks: Int,
     val unseen: Int,
+    /** The user marked the theory as completed, so a session starts with the tasks. */
+    val isTheoryDone: Boolean = false,
 ) {
     /** Never true while the part is fading, because then it has no grade. */
     val isLearned: Boolean get() = result is TopicGrade.Graded && result.isMastered
 
-    /** The theory was read to the end, or a task was answered. */
+    /** The user is at the end of the theory, or has answered a task. */
     val isStarted: Boolean get() = readPercent == ALL_READ || unseen < tasks
 }
 
@@ -39,5 +41,6 @@ internal fun readPartStatus(
         result = gradeLast(needed, pool.historyOf(part), today),
         tasks = tasks.size,
         unseen = tasks.count(pool::isUnseen),
+        isTheoryDone = progress.isTheoryDone(part),
     )
 }

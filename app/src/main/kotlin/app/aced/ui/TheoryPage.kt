@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,11 +45,17 @@ data class TheoryContent(
     val source: String? = null,
 )
 
-private data class View(val position: Pair<Int, Int>, val shown: List<ShownItem>, val end: Int, val fits: Boolean)
+private data class View(
+    val position: Pair<Int, Int>,
+    val shown: List<ShownItem>,
+    val end: Int,
+    val isAtTop: Boolean,
+    val fits: Boolean,
+)
 
 /**
- * The sections of a topic or of a part, with the reading line above them. Only scrolling by hand
- * counts as reading, and a page that needs no scrolling is read at once.
+ * The sections of a topic or of a part. The line above them shows the present place and goes down when
+ * the user goes back. The place is saved only after scrolling by hand, or if the page fits on the screen.
  */
 @Composable
 fun TheoryPage(
@@ -62,11 +69,15 @@ fun TheoryPage(
     val sections = content.sections
     val weights = remember(sections) { sections.map(::readingWeight) }
     val texts = remember(content.parts, sections) { content.parts.map { findText(it, sections) } }
+    val whole = remember(sections) { PartText(id = "", sections.indices.toList()) }
+    var place by remember(sections) { mutableIntStateOf(0) }
     val percents = remember(sections) { mutableStateMapOf<String, Int>().apply { putAll(content.saved) } }
 
     val list = rememberLazyListState()
     val links = rememberLazyListState()
     val scope = rememberCoroutineScope()
+    // The parts that were on the screen since the last jump. The place in the others stays as it was.
+    val seen = remember(sections) { mutableSetOf<String>() }
     val save by rememberUpdatedState(onRead)
 
     var isOpened by rememberSaveable { mutableStateOf(false) }
@@ -78,6 +89,7 @@ fun TheoryPage(
         isJumping = true
         list.move()
         jumpedTo = list.position()
+        seen.clear()
         isJumping = false
     }
 
@@ -95,23 +107,44 @@ fun TheoryPage(
             if (isJumping) {
                 null
             } else {
-                val fits = !list.canScrollForward && !list.canScrollBackward
-
-                View(list.position(), list.shownItems(), list.viewportBottom(), fits)
+                View(
+                    position = list.position(),
+                    shown = list.shownItems(),
+                    end = list.viewportBottom(),
+                    isAtTop = !list.canScrollBackward,
+                    fits = !list.canScrollForward && !list.canScrollBackward,
+                )
             }
         }.collect { view ->
             if (view == null) return@collect
+
+            place = percentAt(view, whole, weights) ?: 0
 
             if (!view.fits && view.position == jumpedTo) return@collect
 
             jumpedTo = null
 
             for (part in texts) {
-                val percent = partPercent(part, view.shown, view.end, weights, ITEMS_BEFORE_SECTIONS) ?: continue
+                if (isOnScreen(part, view.shown, view.end, ITEMS_BEFORE_SECTIONS)) {
+                    seen += part.id
+                }
 
-                if (percent > (percents[part.id] ?: 0)) {
-                    percents[part.id] = percent
-                    scope.launch { trySave { save(part.id, percent) } }
+                if (part.id in seen) {
+                    percents[part.id] = percentAt(view, part, weights) ?: continue
+                }
+            }
+        }
+    }
+
+    // One after another, so that the last place is the one that stays.
+    LaunchedEffect(sections) {
+        val saved = content.saved.toMutableMap()
+
+        snapshotFlow { percents.toMap() }.collect { current ->
+            for ((id, percent) in current) {
+                if (saved[id] != percent) {
+                    trySave { save(id, percent) }
+                    saved[id] = percent
                 }
             }
         }
@@ -121,7 +154,7 @@ fun TheoryPage(
 
     Column(modifier) {
         if (sections.isNotEmpty()) {
-            ReadingProgressLine(pagePercent(texts, percents, weights))
+            ReadingProgressLine(place)
         }
 
         LazyColumn(state = list, modifier = Modifier.weight(1f)) {
@@ -159,6 +192,13 @@ private fun findText(part: TopicPart, sections: List<TheorySection>): PartText {
     val numbers = sections.indices.filter { sections[it].source in part.sources }
 
     return PartText(part.id, numbers)
+}
+
+/** At the top of a long page nothing is read yet, although the first lines are on the screen. */
+private fun percentAt(view: View, part: PartText, weights: List<Int>): Int? {
+    if (view.isAtTop && !view.fits) return 0
+
+    return partPercent(part, view.shown, view.end, weights, ITEMS_BEFORE_SECTIONS)
 }
 
 private fun LazyListState.position(): Pair<Int, Int> = firstVisibleItemIndex to firstVisibleItemScrollOffset
