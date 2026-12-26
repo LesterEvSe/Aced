@@ -361,26 +361,34 @@ This table is the source for `bank/b2-first/module.json`. `s` is the starting va
 
 | id | Name in the app | s | Block | Murphy units | Destination B2 |
 |---|---|---|---|---|---|
-| `verb-patterns` | Verb + -ing / to | 0 | 1 | 53–58 | Unit 17, p. 106 |
+| `verb-patterns` | Verb + -ing / to | 0 | 1 | 53–58, 63, 65, 67–68 | Unit 17, p. 106 |
 | `prep-ing` | Preposition + -ing | 1.5 | 1 | 60–62, 66 | Unit 17, p. 106 |
 | `used-to` | used to / would / be used to | 0 | 2 | 18, 36, 61 | Unit 3, p. 18 |
 | `causative` | have something done | 0 | 2 | 46 | Unit 15, p. 94 |
 | `passive` | Passive | 1 | 2 | 42–45 | Unit 15, p. 94 |
 | `wish-unreal` | wish, it's time, would rather | 0.5 | 3 | 35, 39–41, 59 | Unit 25, p. 154; Unit 17, p. 106 |
 | `conditionals` | Conditionals | 1.5 | 3 | 36, 38–40, 115 | Unit 9, p. 54 |
+| `modals` | can, should, have to, requests | 1.5 | 4 | 26, 31, 33–34, 37 | – |
 | `modal-perfect` | must / can't / needn't have | 1 | 4 | 27–30, 32 | Unit 13, p. 78 |
 | `reported` | Reported speech and questions | 1 | 4 | 47–48, 50 | Unit 21, p. 130 |
+| `future-basics` | will, going to, present for the future | 1.5 | 4 | 19–23 | – |
 | `future` | Future perfect, future in the past | 1 | 4 | 24, 25, 36 | Unit 5, p. 30 |
 | `articles` | Articles | 1 | 5 | 72–78 | Unit 7, p. 42 |
 | `countability` | Countable and uncountable nouns | 1.5 | 5 | 69–71, 79 | Unit 7, p. 42 |
 | `sv-agreement` | Subject and verb agreement | 1 | 5 | 79, 88, 90–91 | – |
+| `pronouns-there-it` | Possessives, myself, there and it | 1.5 | 5 | 80–84 | – |
 | `aux-tags-indirect` | Auxiliaries, tags, indirect questions | 1 | 6 | 49–52 | Unit 19, p. 118 |
 | `negatives-inversion` | hardly, not only, inversion | 1 | 6 | 101 (only *hardly*) | Unit 27, p. 166; also Evans, Unit 12, p. 198 |
 | `linkers` | despite, in case, in order to | 0 | 7 | 64, 113–115 | Unit 25, p. 154; Unit 9, p. 54; Unit 17, p. 106 |
 | `so-such-comparatives` | so / such, comparison | 1 | 7 | 102–103, 105–107 | Unit 11, p. 66 |
+| `adjectives-adverbs` | Adjectives and adverbs | 1.5 | 7 | 98–100, 104, 108 | – |
+| `word-order` | Word order, still, yet, even | 1.5 | 7 | 109–112 | – |
+| `like-as` | as, like, as if | 1 | 7 | 116–118 | – |
 | `quantifiers` | few, little, neither, either | 1 | 7 | 85–91 | Unit 7, p. 42 |
-| `tenses` | Present perfect, past simple, past perfect | 2 | 8 | 7–16 | Unit 1, p. 6; Unit 3, p. 18 |
+| `present-tenses` | Present simple and continuous | 2 | 8 | 1–4, 17 | – |
+| `tenses` | Present perfect, past simple, past perfect | 2 | 8 | 5–16 | Unit 1, p. 6; Unit 3, p. 18 |
 | `relative` | Relative clauses | 2 | 8 | 92–97 | Unit 23, p. 142 |
+| `time-place` | Prepositions of time and place | 1.5 | 8 | 119–128 | – |
 | `dep-prepositions` | Dependent prepositions | 2 | 8 | 129–136 | p. 208 |
 | `word-formation` | Word formation | 1.5 | 9 | – | p. 210 |
 | `phrasal-verbs` | Phrasal verbs | 1.5 | 10 | 137–145 | p. 198 |
@@ -545,15 +553,15 @@ What the paper has, from the official pages of Cambridge ([B2 First](https://www
 | Text with missing sentences or paragraphs | Part 6, sentences | Part 7, paragraphs | no |
 | Find who or where | Part 7 | Part 8 | no |
 
-**Step 12. Close the gaps of B2.** The 48 units of Murphy that are not used yet. They come before the rest of Destination B2, because they close bigger gaps and have real text. Proposed topics:
+**Step 12. Close the gaps of B2.** The 48 units of Murphy that were not used at first. They come before the rest of Destination B2, because they close bigger gaps and have real text. The new topics are in the app from 0.2.0 on, their theory and tasks follow in files:
 
 | Topic | Murphy units |
 |---|---|
 | Present tenses | 1–4, 17 |
-| `tenses`, more parts | 5–6 |
+| `tenses`, more parts (done) | 5–6 |
 | will, going to, present for the future | 19–23 |
 | can, should, have to, requests | 26, 31, 33–34, 37 |
-| `verb-patterns` and `prep-ing`, more parts | 63, 65, 67–68 |
+| `verb-patterns`, more parts (done) | 63, 65, 67–68 |
 | Possessives, myself, there and it | 80–84 |
 | Adjectives and adverbs | 98–100, 104, 108 |
 | Word order, still, yet, even | 109–112 |
