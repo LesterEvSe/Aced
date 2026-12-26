@@ -1,5 +1,17 @@
 # What changed in Aced
 
+## 0.3.0 (27 December 2026)
+
+- A level test at the start finds the topics that you know already. You can skip it, stop it, or take it later in **Settings**.
+- **Start** teaches the topics from easy to hard.
+- Tests with grades for every topic and every block. You see which parts are weak, and an old result fades.
+- Topics stand in blocks with names, such as **Future** and **Modal verbs**. New topics and parts have the mark **New**.
+- **Completed** is a checkbox now. Tick it if you know the theory, and untick it if you want to read it again.
+- Old parts that you start to forget always come back in the repetition.
+- The calendar has a fifth colour for days with 60 or more solved tasks.
+
+Install it over the old version. Your answers stay.
+
 ## 0.2.0 (26 December 2026)
 
 - **Start** now begins with theory, then gives tasks, then repeats old ones.

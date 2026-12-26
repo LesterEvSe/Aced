@@ -29,7 +29,7 @@
       "name": "Present simple and continuous",
       "group": "past-present",
       "start": 2,
-      "sources": ["murphy5:1", "murphy5:2", "murphy5:3", "murphy5:4", "murphy5:17"]
+      "sources": ["murphy5:1", "murphy5:2", "murphy5:3", "murphy5:4", "murphy5:17", "destination-b2:1"]
     },
     {
       "id": "tenses",
@@ -57,7 +57,7 @@
       "name": "will, going to, present for the future",
       "group": "future",
       "start": 1.5,
-      "sources": ["murphy5:19", "murphy5:20", "murphy5:21", "murphy5:22", "murphy5:23"]
+      "sources": ["murphy5:19", "murphy5:20", "murphy5:21", "murphy5:22", "murphy5:23", "destination-b2:5"]
     },
     {
       "id": "future",
@@ -71,7 +71,7 @@
       "name": "can, should, have to, requests",
       "group": "modals",
       "start": 1.5,
-      "sources": ["murphy5:26", "murphy5:31", "murphy5:33", "murphy5:34", "murphy5:37"]
+      "sources": ["murphy5:26", "murphy5:31", "murphy5:33", "murphy5:34", "murphy5:37", "destination-b2:13"]
     },
     {
       "id": "modal-perfect",
@@ -218,7 +218,7 @@
       "name": "Prepositions of time and place",
       "group": "prepositions",
       "start": 1.5,
-      "sources": ["murphy5:119", "murphy5:120", "murphy5:121", "murphy5:122", "murphy5:123", "murphy5:124", "murphy5:125", "murphy5:126", "murphy5:127", "murphy5:128"]
+      "sources": ["murphy5:119", "murphy5:120", "murphy5:121", "murphy5:122", "murphy5:123", "murphy5:124", "murphy5:125", "murphy5:126", "murphy5:127", "murphy5:128", "destination-b2:5"]
     },
     {
       "id": "dep-prepositions",

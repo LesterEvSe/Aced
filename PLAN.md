@@ -8,7 +8,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 
 ## Progress
 
-**Next:** the rest of step 11: Destination B2 (grammar units 25, 19, 9, 13, 11, 5, 7, 1, 21, 23, vocabulary units 14 to 28, progress tests) and Evans Unit 12. Version 0.2.0 is published (26 December).
+**Next:** publish version 0.3.0, then the rest of step 11: the vocabulary units 18 to 28 and the progress tests of Destination B2.
 
 - [x] Step 0. Plan, design, guides, work rules
 - [x] Step 1. Project skeleton, scripts, data, import
@@ -22,9 +22,9 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 - [x] Step 9. Reminders
 - [x] Step 9b. Small parts and automatic learning.
 - [x] Step 10. Phone and first release. *Version 0.1.0 is published and on the phone (26 December)*
-- [ ] Step 11. Books: all other topics. *The first 25 topics have theory and tasks, 4,103 tasks, all solved by a second model without the answers. Done: everything from Murphy, and from Destination B2 units 2, 3, 4, 6, 8, 10, 12, 15 and 17 with reviews 1 to 6. The user wants all of it, also after the first release. In work: the other units of Destination B2. Then Evans and the check with Gemini*
+- [ ] Step 11. Books: all other topics. *Done: everything from Murphy, all grammar units of Destination B2, its vocabulary units 2 to 16 with their reviews, and inversion from Evans. The rest of Evans is left out: it has no key and repeats the same topics. Together with step 12 there are 6,862 tasks, all solved by a second model without the answers. In work: vocabulary units 18 to 28 and two progress tests. Then the check with Gemini*
 - [x] Step 12. Close the gaps of B2: 48 more units of Murphy. *26 December: 8 new topics and 8 more units in old topics, 1,525 tasks, all solved by a second model without the answers, the key was never wrong. Gemini's check follows*
-- [ ] Step 12b. A path that fits the user: level test, tests with grades, groups with names. *The logic is done and tested, the screens are next*
+- [x] Step 12b. A path that fits the user: level test, tests with grades, groups with names. *The update from 0.2.0 was tested with 783 answers, nothing was lost (27 December)*
 - [ ] Step 13. Reading and whole exam parts
 - [ ] Step 14. The exam C1 Advanced
 - [ ] Step 15. Show that it is C1
@@ -397,13 +397,13 @@ The rows stand in the order of the path (7.10): the groups from basic to hard, a
 
 | id | Name in the app | s | Group | Murphy units | Destination B2 |
 |---|---|---|---|---|---|
-| `present-tenses` | Present simple and continuous | 2 | Present and past | 1–4, 17 | – |
+| `present-tenses` | Present simple and continuous | 2 | Present and past | 1–4, 17 | Unit 1, p. 6 |
 | `tenses` | Present perfect, past simple, past perfect | 2 | Present and past | 5–16 | Unit 1, p. 6; Unit 3, p. 18 |
 | `used-to` | used to / would / be used to | 0 | Present and past | 18, 36, 61 | Unit 3, p. 18 |
 | `aux-tags-indirect` | Auxiliaries, tags, indirect questions | 1 | Present and past | 49–52 | Unit 19, p. 118 |
-| `future-basics` | will, going to, present for the future | 1.5 | Future | 19–23 | – |
+| `future-basics` | will, going to, present for the future | 1.5 | Future | 19–23 | Unit 5, p. 30 |
 | `future` | Future perfect, future in the past | 1 | Future | 24, 25, 36 | Unit 5, p. 30 |
-| `modals` | can, should, have to, requests | 1.5 | Modal verbs | 26, 31, 33–34, 37 | – |
+| `modals` | can, should, have to, requests | 1.5 | Modal verbs | 26, 31, 33–34, 37 | Unit 13, p. 78 |
 | `modal-perfect` | must / can't / needn't have | 1 | Modal verbs | 27–30, 32 | Unit 13, p. 78 |
 | `countability` | Countable and uncountable nouns | 1.5 | Nouns, articles, pronouns | 69–71, 79 | Unit 7, p. 42 |
 | `articles` | Articles | 1 | Nouns, articles, pronouns | 72–78 | Unit 7, p. 42 |
@@ -424,7 +424,7 @@ The rows stand in the order of the path (7.10): the groups from basic to hard, a
 | `relative` | Relative clauses | 2 | Reported speech and longer sentences | 92–97 | Unit 23, p. 142 |
 | `linkers` | despite, in case, in order to | 0 | Reported speech and longer sentences | 64, 113–115 | Unit 25, p. 154; Unit 9, p. 54; Unit 17, p. 106 |
 | `negatives-inversion` | hardly, not only, inversion | 1 | Reported speech and longer sentences | 101 (only *hardly*) | Unit 27, p. 166; also Evans, Unit 12, p. 198 |
-| `time-place` | Prepositions of time and place | 1.5 | Prepositions | 119–128 | – |
+| `time-place` | Prepositions of time and place | 1.5 | Prepositions | 119–128 | Unit 5, p. 30 |
 | `dep-prepositions` | Dependent prepositions | 2 | Prepositions | 129–136 | p. 208 |
 | `word-formation` | Word formation | 1.5 | Vocabulary | – | p. 210 |
 | `phrasal-verbs` | Phrasal verbs | 1.5 | Vocabulary | 137–145 | p. 198 |
