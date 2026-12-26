@@ -127,16 +127,9 @@ A task with a wrong answer comes back the next day. If you solve it then, it com
 
 A topic gets a grade after 50 answers. Until then you see, for example, "31 of 50 answers".
 
-| Grade | Correct |
-|---|---|
-| A+ | 96% or more |
-| A | 90% |
-| B | 82% |
-| C | 74% |
-| D | 64% |
-| E | 60% |
-| FX | 35% |
-| F | less |
+<img src="grades.png" width="600" alt="The grades with their colours. A+ from 96%, A from 90%, B from 82%, C from 74%, D from 64%, E from 60%, FX from 35%, F below 35%">
+
+The column **Last 50** is the grade of a topic. The topic test and the block test come with version 0.3.0.
 
 - The grade looks at your last 50 answers, so it can go up and down.
 - Only the first answer to a task counts, or an answer after a break of at least 14 days. So you cannot get an A by remembering the answers.

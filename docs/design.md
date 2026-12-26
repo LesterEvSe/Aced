@@ -12,6 +12,7 @@ The app is used every day, often for a long time. So it is dark and calm: few br
 | `docs/design/preview.js` | Makes these pages work in a browser. It is not part of the app |
 | `docs/logo.svg`, `docs/logo-name.svg` | The phone icon and the whole name |
 | `docs/screens.png` | The screens of the app, with invented data |
+| `docs/grades.png` | All grades with their colours, for the guide |
 | `content/design/Theory.html` | The full theory page. It uses sentences from the books, so it is in the private repository |
 
 `Exercise.html?preset=regret to tell` shows the exercise after a wrong answer. All numbers in the screens are sample data. The Settings screen is not drawn: it uses the same cards and rows.
