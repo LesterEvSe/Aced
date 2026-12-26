@@ -8,7 +8,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 
 ## Progress
 
-**Next:** step 10: tests on the phone, then release 0.1.0 with `scripts/release.sh`. Steps 11 to 15 come after the release.
+**Next:** version 0.2.0: the present place in the theory, marking parts as known, new topics from Murphy (step 12); the rest of step 11 (Destination B2, Evans Unit 12).
 
 - [x] Step 0. Plan, design, guides, work rules
 - [x] Step 1. Project skeleton, scripts, data, import
@@ -21,7 +21,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 - [x] Step 8. Statistics
 - [x] Step 9. Reminders
 - [x] Step 9b. Small parts and automatic learning.
-- [ ] Step 10. Phone and first release. *Tested on the phone: import, a session, the keyboard, closing the app, backup and restore, a reminder. Left: a reply from a real model, and the release itself*
+- [x] Step 10. Phone and first release. *Version 0.1.0 is published and on the phone (26 December)*
 - [ ] Step 11. Books: all other topics. *All 25 topics have theory and tasks, 4,103 tasks, all solved by a second model without the answers. Done: everything from Murphy, and from Destination B2 units 2, 3, 4, 6, 8, 10, 12, 15 and 17 with reviews 1 to 6. The user wants all of it, also after the first release. In work: the other units of Destination B2. Then Evans and the check with Gemini*
 - [ ] Step 12. Close the gaps of B2: 48 more units of Murphy
 - [ ] Step 13. Reading and whole exam parts
