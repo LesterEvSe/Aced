@@ -50,11 +50,13 @@ internal class SessionSets(
         val step = steps[place]
         val next = steps.getOrNull(place + 1)
 
-        if (step is SessionStep.Mixed) {
-            store.finishTopic(step.topic.id)
+        val test = if (step is SessionStep.Test) {
+            store.finishTest(step.subject, results, isPlanned = true, now().toLocalDate())
+        } else {
+            null
         }
 
-        return SetEnd(hasNextSet = next != null, step = step, nextStep = next)
+        return SetEnd(hasNextSet = next != null, step = step, nextStep = next, test = test)
     }
 
     private suspend fun plan(): List<SessionStep> {

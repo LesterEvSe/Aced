@@ -27,7 +27,7 @@ internal class PartIndex(
 
     fun partsOf(topic: String): List<TopicPart> = byTopic[topic].orEmpty()
 
-    fun partOf(task: TaskInfo): TopicPart? = byTask[task.id]
+    fun partOf(taskId: String): TopicPart? = byTask[taskId]
 
     fun tasksOf(part: TopicPart): List<TaskInfo> = tasks[part].orEmpty()
 

@@ -15,6 +15,9 @@ interface TaskFormat {
     /** True if a wrong answer may be correct too, so the user can object. */
     val canDispute: Boolean
 
+    /** True if a correct answer can be luck, so it says less about what the user knows. */
+    val canBeGuessed: Boolean get() = false
+
     /** Throws [BadContentException] with the reason if the task breaks the rules of this format. */
     fun check(task: Task, module: ExamModule)
 

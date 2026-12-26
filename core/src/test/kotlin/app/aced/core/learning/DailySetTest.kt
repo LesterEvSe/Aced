@@ -76,7 +76,7 @@ class DailySetTest {
     }
 
     @Test
-    fun `new tasks come from the highest open block that has unseen ones`() {
+    fun `new tasks come from the last group with open topics that have unseen ones`() {
         val topics = listOf(topic("low", 1), topic("middle", 2), topic("seen", 3), topic("closed", 4))
         val tasks = tasks("low", 50) + tasks("middle", 2) + tasks("seen", 1) + tasks("closed", 50)
         val pool = pool(topics, tasks, listOf(attempt(1, correct = true, taskId = "seen-1")))
@@ -149,7 +149,7 @@ class DailySetTest {
 
     /** The new topic has exactly as many tasks as the set needs, so all others are weak ones. */
     private fun checkParts(size: Int, repetitions: Int, new: Int, weak: Int) {
-        val topics = listOf(topic("old"), topic("new", block = 2))
+        val topics = listOf(topic("old"), topic("new", group = 2))
         val log = (1L..20L).map { attempt(it, correct = false, TODAY.minusDays(1), "old-$it") }
         val pool = pool(topics, tasks("old", 100) + tasks("new", new), log)
 
@@ -171,5 +171,5 @@ class DailySetTest {
         openTopics: Set<String>,
         random: Random = Random(1),
         size: Int = 10,
-    ): List<TaskInfo> = chooseDailySet(size, openTopics, pool, TODAY, random)
+    ): List<TaskInfo> = chooseDailySet(size, pool, LearningProgress(openTopics), TODAY, random)
 }

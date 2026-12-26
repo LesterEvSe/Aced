@@ -52,6 +52,9 @@ class NewTasksViewModelTest {
 
             Importer(ContentReader(modules), database).import(file)
         }
+
+        // The mode "Auto" takes only open topics.
+        module.topics.forEach { learning.setTopicOpen(it.id, isOpen = it.id in setOf("verb-patterns", "prep-ing")) }
     }
 
     @AfterTest

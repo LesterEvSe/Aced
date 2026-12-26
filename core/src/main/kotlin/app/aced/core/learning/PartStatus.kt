@@ -18,13 +18,20 @@ data class PartStatus(
     val unseen: Int,
     /** The user marked the theory as completed, so a session starts with the tasks. */
     val isTheoryDone: Boolean = false,
+    /** The user has read it to the end, or has answered a task. The level test does not start a part. */
+    val isStarted: Boolean = false,
+    /** It was learned, but the last correct answer is too long ago. */
+    val isFading: Boolean = false,
+    /** It came with an import, and the user has not opened it yet. */
+    val isNew: Boolean = false,
 ) {
     /** Never true while the part is fading, because then it has no grade. */
     val isLearned: Boolean get() = result is TopicGrade.Graded && result.isMastered
-
-    /** The user is at the end of the theory, or has answered a task. */
-    val isStarted: Boolean get() = readPercent == ALL_READ || unseen < tasks
 }
+
+/** The user is at the end of the theory, or has answered a task outside of the level test. */
+internal fun isStarted(part: TopicPart, pool: TaskPool, progress: LearningProgress): Boolean =
+    pool.isPractised(part) || progress.readPercentOf(part) == ALL_READ
 
 internal fun readPartStatus(
     part: TopicPart,
@@ -34,13 +41,18 @@ internal fun readPartStatus(
 ): PartStatus {
     val tasks = pool.tasksOf(part)
     val needed = minOf(ANSWERS_FOR_RESULT, tasks.size)
+    val history = pool.historyOf(part)
+    val readPercent = progress.readPercentOf(part)
 
     return PartStatus(
         part = part,
-        readPercent = progress.readPercentOf(part),
-        result = gradeLast(needed, pool.historyOf(part), today),
+        readPercent = readPercent,
+        result = gradeLast(needed, history, today),
         tasks = tasks.size,
         unseen = tasks.count(pool::isUnseen),
         isTheoryDone = progress.isTheoryDone(part),
+        isStarted = isStarted(part, pool, progress),
+        isFading = wasMastered(needed, history, today),
+        isNew = part in progress.newContent && readPercent == 0 && !pool.isPractised(part),
     )
 }

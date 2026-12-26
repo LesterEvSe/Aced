@@ -3,7 +3,10 @@ package app.aced.core.practice
 import app.aced.core.content.TopicPart
 import app.aced.core.format.Question
 import app.aced.core.format.WrongReason
+import app.aced.core.learning.LevelTestStatus
 import app.aced.core.learning.SessionStep
+import app.aced.core.learning.TestKind
+import app.aced.core.learning.TestResult
 
 /** What the user started. */
 sealed interface PracticeRequest {
@@ -22,6 +25,12 @@ sealed interface PracticeRequest {
 
     /** Read a part, practise it, repeat old tasks. The app decides everything, see section 7.9 of the plan. */
     data object Learning : PracticeRequest
+
+    /** Starts the level test, or goes on with it. A finished or declined one must be started again first. */
+    data object LevelTest : PracticeRequest
+
+    /** A test with a grade that the user starts by hand. [id] is a topic or a group. */
+    data class Test(val kind: TestKind, val id: String) : PracticeRequest
 }
 
 /** What the screen shows. */
@@ -57,6 +66,10 @@ sealed interface PracticeState {
         val step: SessionStep? = null,
         /** Only in a learning session: what [Practice.startSet] would start. */
         val nextStep: SessionStep? = null,
+        /** Only after a test of a topic or a group: its grade and the result of every section. */
+        val test: TestResult? = null,
+        /** Only after the level test: the result of every topic. */
+        val levelTest: LevelTestStatus? = null,
     ) : PracticeState
 }
 

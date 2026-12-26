@@ -34,9 +34,9 @@ import app.aced.core.learning.TopicStatus
 
 @Composable
 fun TopicsScreen(parts: AppParts, navigator: Navigator, onImport: (Uri) -> Unit) {
-    val reading = readWhenShown { parts.learning.readOverview().topics }
-    val topics = reading.value.orEmpty()
-    val blocks = topics.groupBy { it.topic.block }.toSortedMap()
+    val reading = readWhenShown { parts.learning.readOverview().groups }
+    val groups = reading.value.orEmpty()
+    val topics = groups.flatMap { it.topics }
 
     // While nothing is loaded, one message says it, and no topic is marked.
     val isEmpty = topics.none { it.hasTheory || it.hasTasks }
@@ -70,16 +70,16 @@ fun TopicsScreen(parts: AppParts, navigator: Navigator, onImport: (Uri) -> Unit)
             }
         }
 
-        for ((block, topics) in blocks) {
-            item(key = "block $block") {
+        for (group in groups) {
+            item(key = "group ${group.group.id}") {
                 Heading(
-                    text = stringResource(R.string.block, block),
+                    text = group.group.name,
                     style = Type.note.copy(color = Colors.quietText),
                     modifier = Modifier.padding(top = 18.dp),
                 )
             }
 
-            items(topics, key = { it.topic.id }) { status ->
+            items(group.topics, key = { it.topic.id }) { status ->
                 TopicRow(
                     status = status,
                     hasMarks = !isEmpty,

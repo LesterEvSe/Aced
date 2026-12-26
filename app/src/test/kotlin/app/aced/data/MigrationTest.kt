@@ -70,7 +70,7 @@ class MigrationTest {
         assertEquals("example-book:12A", part.part.id)
 
         store.saveReading("verb-patterns", part.part.id, 80)
-        store.finishTopic("verb-patterns")
+        database.progress().addMixedSet(MixedSetRow("b2-first", "verb-patterns", time = 1))
         database.close()
 
         // The next start of the app.

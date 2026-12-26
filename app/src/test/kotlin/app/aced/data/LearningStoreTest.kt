@@ -5,11 +5,15 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.aced.core.content.ContentReader
 import app.aced.core.format.Question
+import app.aced.core.learning.LevelTestState
 import app.aced.core.learning.PartKey
+import app.aced.core.learning.SavedTest
+import app.aced.core.learning.TestKind
 import app.aced.core.learning.TopicGrade
 import app.aced.core.practice.Practice
 import app.aced.core.practice.PracticeRequest
 import app.aced.core.practice.PracticeState
+import java.time.LocalDate
 import java.time.ZonedDateTime
 import kotlin.random.Random
 import kotlin.test.AfterTest
@@ -205,19 +209,19 @@ class LearningStoreTest {
 
         assertEquals("example-book:12A", part.id)
         assertEquals(1, part.minutes)
-        assertEquals(part, store.readOverview().topics.first().parts.single().part)
+        assertEquals(part, readTopic("verb-patterns").parts.single().part)
     }
 
     @Test
     fun `a new page changes the parts at once`() = runBlocking {
         import("sample-theory.json")
-        assertEquals("Verb + -ing / to", store.readOverview().topics.first().parts.single().part.title)
+        assertEquals("Verb + -ing / to", readTopic("verb-patterns").parts.single().part.title)
 
         val parts = """"parts": [{ "title": "Verbs", "sources": ["example-book:12A"] }], "sections":"""
         val changed = readSample("sample-theory.json").decodeToString().replace("\"sections\":", parts)
         Importer(ContentReader(modules), database).import(changed.encodeToByteArray())
 
-        assertEquals("Verbs", store.readOverview().topics.first().parts.single().part.title)
+        assertEquals("Verbs", readTopic("verb-patterns").parts.single().part.title)
     }
 
     @Test
@@ -264,27 +268,102 @@ class LearningStoreTest {
     }
 
     @Test
-    fun `a learning session goes from the theory to the mixed set in the real database`() = runBlocking {
+    fun `a topic goes from its theory over two tests to the next topic in the real database`() = runBlocking {
         import("sample-bank.json")
         import("sample-theory.json")
 
-        val session = Practice(PracticeRequest.Learning, store, { now }, TimeSource.Monotonic, Random(1))
-        session.startSet()
+        val session = startSession()
         val reading = assertIs<PracticeState.Reading>(session.state)
         assertEquals(store.readOverview().nextSession.part, reading.part)
+        assertEquals("verb-patterns", reading.part.topic)
 
         store.saveReading(reading.part.topic, reading.part.id, 100)
         session.startSet()
         solveSet(session)
 
-        // The page has one part, so the mixed set comes next, and then another topic.
-        val next = Practice(PracticeRequest.Learning, store, { now }, TimeSource.Monotonic, Random(1))
-        next.startSet()
-        assertEquals(emptySet(), store.readProgress().finishedTopics)
-        solveSet(next)
+        // The page has one part, so the test comes next. It is not passed, so the part comes once more.
+        solveSet(startSession())
+        assertEquals(1, store.readProgress().tests.size)
+        assertEquals(0, readTopic("verb-patterns").tests.latest?.grade?.percent)
 
-        assertEquals(setOf("verb-patterns"), store.readProgress().finishedTopics)
+        val again = startSession()
+        assertEquals(reading.part, assertIs<PracticeState.Reading>(again.state).part)
+        again.startSet()
+        solveSet(again)
+
+        // After the second test the next topic comes with any result.
+        solveSet(startSession())
+        assertTrue(readTopic("verb-patterns").isFinished)
         assertEquals("prep-ing", store.readOverview().nextSession.topic?.id)
+    }
+
+    @Test
+    fun `the level test is saved, declined and started again`() = runBlocking {
+        import("sample-bank.json")
+        assertEquals(LevelTestState.NOT_STARTED, readLevelTest().state)
+
+        val test = startPractice(PracticeRequest.LevelTest)
+        test.answer("wrong")
+        assertEquals("level_test", database.attempts().readAll().single().mode)
+        assertEquals(LevelTestState.RUNNING, readLevelTest().state)
+        assertEquals(1, readLevelTest().answered)
+        assertFalse(store.readOverview().topics.any { topic -> topic.parts.any { it.isStarted } })
+
+        store.declineLevelTest()
+        assertEquals(LevelTestState.DECLINED, readLevelTest().state)
+        assertEquals(1, readLevelTest().answered)
+
+        store.restartLevelTest()
+        assertEquals(LevelTestState.NOT_STARTED, readLevelTest().state)
+        startPractice(PracticeRequest.LevelTest)
+        assertEquals(LevelTestState.RUNNING, readLevelTest().state)
+        assertEquals(0, readLevelTest().answered)
+        assertEquals(1, database.attempts().count())
+    }
+
+    @Test
+    fun `a level test can be declined before it starts`() = runBlocking {
+        import("sample-bank.json")
+
+        store.declineLevelTest()
+
+        assertFalse(readLevelTest().isOffered)
+        assertEquals(LevelTestState.DECLINED, readLevelTest().state)
+    }
+
+    @Test
+    fun `a test is saved once`() = runBlocking {
+        val test = SavedTest(TestKind.TOPIC, "prep-ing", LocalDate.parse("2027-03-01"), listOf(1, 2), isPlanned = true)
+
+        store.saveTest(test)
+        store.saveTest(test.copy(date = test.date.plusDays(1)))
+        store.saveTest(test.copy(attempts = listOf(3, 4)))
+
+        assertEquals(listOf(test, test.copy(attempts = listOf(3, 4))), store.readProgress().tests)
+    }
+
+    /** What version 0.2.0 leaves on the phone of a user in the middle of a topic. */
+    @Test
+    fun `an update keeps the switches, the reading, the marks and the finished topics`() = runBlocking {
+        import("sample-bank.json")
+        import("sample-theory.json")
+        val switches = module.topics.map { TopicSwitchRow("b2-first", it.id, it.id in setOf("verb-patterns", "linkers")) }
+        val part = "example-book:12A"
+
+        database.decisions().saveSwitches(switches)
+        database.decisions().saveSetting(SettingRow("theory_done:b2-first", "verb-patterns $part\nprep-ing x:1"))
+        database.progress().saveReading(ReadingRow("b2-first", "verb-patterns", part, 60))
+        database.progress().addMixedSet(MixedSetRow("b2-first", "prep-ing", 1))
+
+        val progress = store.readProgress()
+        assertEquals(setOf("verb-patterns", "linkers"), progress.openTopics)
+        assertEquals(60, progress.readPercents[PartKey("verb-patterns", part)])
+        assertEquals(setOf(PartKey("verb-patterns", part), PartKey("prep-ing", "x:1")), progress.theoryDone)
+        assertEquals(setOf("prep-ing"), progress.finishedTopics)
+        assertEquals(null, progress.levelTest)
+        assertTrue(readTopic("prep-ing").isFinished)
+        assertTrue(readTopic("verb-patterns").parts.single().isTheoryDone)
+        assertFalse(store.readOverview().topics.any { topic -> topic.isNew || topic.parts.any { it.isNew } })
     }
 
     @Test
@@ -303,6 +382,19 @@ class LearningStoreTest {
         assertEquals(listOf(mistake.attemptId), store.readOpenDisputes().map { it.attemptId })
         assertFalse(database.attempts().readAll().single().correct)
     }
+
+    private suspend fun startPractice(request: PracticeRequest): Practice {
+        val practice = Practice(request, store, { now }, TimeSource.Monotonic, Random(1))
+        practice.startSet()
+
+        return practice
+    }
+
+    private suspend fun startSession() = startPractice(PracticeRequest.Learning)
+
+    private suspend fun readTopic(id: String) = store.readOverview().topics.first { it.topic.id == id }
+
+    private suspend fun readLevelTest() = store.readOverview().levelTest
 
     private suspend fun solveSet(practice: Practice) {
         while (practice.state !is PracticeState.SetDone) {

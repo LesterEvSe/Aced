@@ -316,7 +316,7 @@ private fun ShortSetNote(progress: Progress, request: PracticeRequest) {
     val asked = when (request) {
         is PracticeRequest.Daily -> request.size
         is PracticeRequest.OneTopic -> SERIES_SIZE
-        PracticeRequest.Learning -> return
+        PracticeRequest.Learning, PracticeRequest.LevelTest, is PracticeRequest.Test -> return
     }
 
     if (progress.number == 1 && progress.all < asked) {

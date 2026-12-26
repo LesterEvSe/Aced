@@ -56,7 +56,7 @@ private val mistake = AnswerResult(
 private val part = TopicPart("invented", "invented:0", longTitle, List(4) { "invented:$it" }, words = 600)
 
 private val session = LearningSession(
-    topic = Topic("invented", "An invented topic", 1, start = 0.5, sources = emptyList()),
+    topic = Topic("invented", "An invented topic", "invented", start = 0.5, sources = emptyList()),
     opensTopic = true,
     steps = listOf(
         SessionStep.Repeat(5),

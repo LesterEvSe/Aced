@@ -15,6 +15,7 @@ internal object ChoiceFormat : TaskFormat {
     override val fields = setOf("options", "answer")
 
     override val canDispute = false
+    override val canBeGuessed = true
 
     private val optionCount = 2..5
 

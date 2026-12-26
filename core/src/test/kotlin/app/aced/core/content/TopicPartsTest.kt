@@ -100,7 +100,7 @@ class TopicPartsTest {
 
     @Test
     fun `a topic without theory is one part with nothing to read`() {
-        val topic = Topic("prep-ing", "Prepositions", block = 1, start = 0.0, sources = emptyList())
+        val topic = Topic("prep-ing", "Prepositions", group = "ing-to", start = 0.0, sources = emptyList())
         val part = partWithoutTheory(topic)
 
         assertEquals("Prepositions", part.title)

@@ -3,8 +3,12 @@ package app.aced.core.practice
 import app.aced.core.content.TopicPart
 import app.aced.core.content.bankModules
 import app.aced.core.learning.Dispute
+import app.aced.core.learning.Letter
 import app.aced.core.learning.PartKey
 import app.aced.core.learning.SessionStep
+import app.aced.core.learning.TestKind
+import app.aced.core.learning.TopicGrade
+import app.aced.core.learning.testOf
 import java.io.IOException
 import java.time.ZonedDateTime
 import kotlin.random.Random
@@ -18,7 +22,7 @@ import kotlin.test.assertTrue
 import kotlin.time.TestTimeSource
 
 private const val FIRST = "verb-patterns"
-private const val CLOSED = "used-to"
+private const val CLOSED = "causative"
 
 /** The whole way of a learning session: read, practise, repeat. */
 class SessionPracticeTest {
@@ -80,24 +84,97 @@ class SessionPracticeTest {
     }
 
     @Test
-    fun `the mixed set finishes the topic, and the next session opens a closed one`() {
-        store.readPercents[PartKey(FIRST, "book:1")] = 100
-        solve("book:1")
-        solve("book:2")
+    fun `a passed test finishes the topic, and the next session opens a closed one`() {
+        solveBothParts()
 
-        val mixed = start()
-        answerTasks(mixed, count = 9)
-        assertEquals(emptySet(), store.finishedTopics)
-        answerTasks(mixed, count = 1)
+        val test = start()
+        answerTasks(test, count = 19)
+        assertEquals(emptyList(), store.tests)
+        answerTasks(test, count = 1)
 
-        assertEquals(setOf(FIRST), store.finishedTopics)
-        assertEquals(SessionStep.Mixed(module.topics.first { it.id == FIRST }, 10), setDone(mixed).step)
-        assertEquals(SessionStep.Repeat(5), setDone(mixed).nextStep)
+        val done = setDone(test)
+        assertEquals(TopicGrade.Graded(Letter.A_PLUS, 100), done.test?.grade)
+        assertEquals(listOf("Part book:1" to 10, "Part book:2" to 10), done.test?.sections?.map { it.title to it.correct })
+        assertEquals(SessionStep.Test(testOf(topicOf(FIRST)), 20), done.step)
+        assertEquals(SessionStep.Repeat(5), done.nextStep)
+        assertEquals(true, store.tests.single().isPlanned)
         assertEquals(setOf(FIRST), store.openTopics)
 
         val next = start()
         assertEquals(setOf(FIRST, CLOSED), store.openTopics)
         assertEquals(parts[2], assertIs<PracticeState.Reading>(next.state).part)
+    }
+
+    @Test
+    fun `a test left before the end has no result, but its answers count`() {
+        solveBothParts()
+        val answers = store.saved.size
+
+        val left = start()
+        answerTasks(left, count = 19)
+
+        assertEquals(emptyList(), store.tests)
+        assertEquals(answers + 19, store.saved.size)
+        assertEquals(Progress(1, 20), assertIs<PracticeState.Asking>(start().state).progress)
+    }
+
+    @Test
+    fun `a dispute in the result of a test changes its grade, and the test is saved once`() {
+        solveBothParts()
+        val test = start()
+        answerTasks(test, count = 3, answer = "wrong")
+        answerTasks(test, count = 17)
+
+        // 17 of 20 is not an A, 17 of 18 is one.
+        assertEquals(85, setDone(test).test?.grade?.percent)
+        assertEquals(false, setDone(test).test?.isPassed)
+
+        for (mistake in setDone(test).mistakes.take(2)) {
+            await { test.dispute(mistake.attemptId) }
+        }
+
+        assertEquals(94, setDone(test).test?.grade?.percent)
+        assertEquals(1, store.tests.size)
+        assertEquals(parts[2], assertIs<PracticeState.Reading>(start().state).part)
+    }
+
+    @Test
+    fun `a test by hand that was not passed is not the first of the two tests`() {
+        val test = byHand(TestKind.TOPIC, FIRST)
+        await { test.startSet() }
+        answerTasks(test, count = 20, answer = "wrong")
+
+        assertEquals(false, store.tests.single().isPlanned)
+        assertEquals(0, setDone(test).test?.grade?.percent)
+        assertFalse(setDone(test).hasNextSet)
+        assertEquals(PracticeMode.SERIES, store.saved.first().mode)
+
+        // The topic is taught from its first part, like after any other wrong answers.
+        assertEquals(parts[0], assertIs<PracticeState.Reading>(start().state).part)
+    }
+
+    @Test
+    fun `a test by hand that was passed finishes a topic that was never learned`() {
+        val test = byHand(TestKind.TOPIC, FIRST)
+        await { test.startSet() }
+        answerTasks(test, count = 20)
+
+        assertEquals(parts[2], assertIs<PracticeState.Reading>(start().state).part)
+    }
+
+    @Test
+    fun `a test of a group can be done at any time and has tasks of all its topics`() {
+        val group = topicOf(CLOSED).group
+        store.tasks = tasks + (1..30).map { gapTask("other-$it", "passive", "book:4") }
+
+        val test = byHand(TestKind.GROUP, group)
+        await { test.startSet() }
+        answerTasks(test, count = 30)
+
+        assertEquals(mapOf("passive" to 15, CLOSED to 15), store.saved.groupingBy { it.task.topic }.eachCount())
+        assertEquals(listOf("passive", CLOSED), setDone(test).test?.sections?.map { it.topic })
+        assertEquals(setOf(FIRST), store.openTopics)
+        assertEquals(false, store.tests.single().isPlanned)
     }
 
     @Test
@@ -136,12 +213,10 @@ class SessionPracticeTest {
     }
 
     @Test
-    fun `a mixed set whose end cannot be saved is not lost`() {
-        store.readPercents[PartKey(FIRST, "book:1")] = 100
-        solve("book:1")
-        solve("book:2")
+    fun `a test whose end cannot be saved is not lost`() {
+        solveBothParts()
         val session = start()
-        answerTasks(session, count = 9)
+        answerTasks(session, count = 19)
         await { session.answer("right") }
 
         store.isBroken = true
@@ -150,7 +225,7 @@ class SessionPracticeTest {
 
         store.isBroken = false
         await { session.next() }
-        assertEquals(setOf(FIRST), store.finishedTopics)
+        assertEquals(1, store.tests.size)
     }
 
     @Test
@@ -248,6 +323,18 @@ class SessionPracticeTest {
         await { session.startSet() }
 
         return session
+    }
+
+    private fun byHand(kind: TestKind, id: String) =
+        Practice(PracticeRequest.Test(kind, id), store, { now }, TestTimeSource(), Random(1))
+
+    private fun topicOf(id: String) = module.topics.first { it.id == id }
+
+    /** After it the test of the first topic comes. */
+    private fun solveBothParts() {
+        store.readPercents[PartKey(FIRST, "book:1")] = 100
+        solve("book:1")
+        solve("book:2")
     }
 
     /** One set of a part, chosen by the user. */

@@ -1,5 +1,6 @@
 package app.aced.ui
 
+import app.aced.core.learning.TestKind
 import app.aced.core.practice.PracticeRequest
 
 private const val SEPARATOR = "|"
@@ -86,11 +87,15 @@ private fun PracticeRequest.toText(): String = when (this) {
     is PracticeRequest.Daily -> join("daily", size.toString(), isEndless.toString())
     is PracticeRequest.OneTopic -> join("topic", topic, type.orEmpty(), parts.joinToString(PART_SEPARATOR))
     PracticeRequest.Learning -> "learning"
+    PracticeRequest.LevelTest -> "leveltest"
+    is PracticeRequest.Test -> join("test", kind.id, id)
 }
 
 private fun readRequest(parts: List<String>): PracticeRequest = when (parts[0]) {
     "daily" -> PracticeRequest.Daily(parts[1].toInt(), parts[2].toBoolean())
     "learning" -> PracticeRequest.Learning
+    "leveltest" -> PracticeRequest.LevelTest
+    "test" -> PracticeRequest.Test(TestKind.entries.first { it.id == parts[1] }, parts[2])
     else -> PracticeRequest.OneTopic(
         topic = parts[1],
         type = parts[2].ifEmpty { null },

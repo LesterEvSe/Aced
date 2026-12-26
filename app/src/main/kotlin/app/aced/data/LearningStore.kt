@@ -11,10 +11,13 @@ import app.aced.core.learning.ALL_READ
 import app.aced.core.learning.DailyGoals
 import app.aced.core.learning.Dispute
 import app.aced.core.learning.LearningProgress
+import app.aced.core.learning.LevelTest
 import app.aced.core.learning.Overview
 import app.aced.core.learning.PartKey
+import app.aced.core.learning.SavedTest
 import app.aced.core.learning.Statistics
 import app.aced.core.learning.TaskPool
+import app.aced.core.learning.TopicsAndParts
 import app.aced.core.learning.readOverview
 import app.aced.core.learning.readStatistics
 import app.aced.core.practice.NewAttempt
@@ -26,9 +29,6 @@ import kotlinx.coroutines.withContext
 
 private const val EXPLAINED_TYPES = "explained_types"
 private const val SEPARATOR = ","
-
-/** One part in a line: the topic, a space and the id of the part. */
-private const val THEORY_DONE = "theory_done"
 
 /**
  * Everything that the screens read and change, except the import and a running practice.
@@ -43,6 +43,8 @@ class LearningStore(
 ) : PracticeStore {
     private val decisions = database.decisions()
     private val progress = database.progress()
+    private val saved = SavedProgress(decisions, module.id)
+    private val newContent = NewContent(database)
     private val partsCache = PartsCache(module)
 
     /** For Today, Topics and the parts of a topic. It is true only for today, so read it again when the app is shown. */
@@ -102,20 +104,27 @@ class LearningStore(
     /** The user marks the theory of these parts as completed, or takes the mark back. */
     suspend fun setTheoryDone(topicId: String, partIds: Set<String>, isDone: Boolean) = database.withTransaction {
         val changed = partIds.map { PartKey(topicId, it) }.toSet()
-        val done = if (isDone) readTheoryDone() + changed else readTheoryDone() - changed
-        val lines = done.joinToString("\n") { "${it.topic} ${it.part}" }
+        val before = saved.readTheoryDone()
 
-        decisions.saveSetting(SettingRow(theoryDoneName(), lines))
+        saved.saveTheoryDone(if (isDone) before + changed else before - changed)
     }
 
-    private suspend fun readTheoryDone(): Set<PartKey> {
-        val lines = decisions.readSetting(theoryDoneName()).orEmpty().lines().filter { it.isNotEmpty() }
+    /** The user has opened the list of parts of a topic, or some of its parts. Their mark "New" goes away. */
+    suspend fun markOpened(topicId: String, partIds: Set<String> = emptySet()) = database.withTransaction {
+        val parts = partIds.map { PartKey(topicId, it) }.toSet()
 
-        return lines.map { PartKey(it.substringBefore(' '), it.substringAfter(' ')) }.toSet()
+        newContent.removeMarks(module.id, TopicsAndParts(setOf(topicId), parts))
     }
 
-    /** Another exam can have a topic with the same id. */
-    private fun theoryDoneName(): String = "$THEORY_DONE:${module.id}"
+    /** Today does not offer the level test any more. Its answers until now still count. */
+    suspend fun declineLevelTest() = database.withTransaction {
+        val test = saved.readLevelTest() ?: LevelTest.DECLINED_AT_ONCE
+
+        saved.saveLevelTest(test.copy(isDeclined = true))
+    }
+
+    /** The next level test starts from the beginning. The old answers stay in the log, but not in its result. */
+    suspend fun restartLevelTest() = saved.removeLevelTest()
 
     suspend fun setTopicOpen(topicId: String, isOpen: Boolean) = database.withTransaction {
         openTopicsAtFirstStart()
@@ -189,14 +198,18 @@ class LearningStore(
             openTopics = readOpenTopics(),
             readPercents = reading.associate { PartKey(it.topic, it.part) to it.percent },
             finishedTopics = progress.readFinishedTopics(module.id).toSet(),
-            theoryDone = readTheoryDone(),
+            theoryDone = saved.readTheoryDone(),
+            levelTest = saved.readLevelTest(),
+            tests = saved.readTests(),
+            newContent = newContent.read(module.id),
         )
     }
 
     override suspend fun openTopic(topicId: String) = setTopicOpen(topicId, isOpen = true)
 
-    override suspend fun finishTopic(topicId: String) =
-        progress.addMixedSet(MixedSetRow(module.id, topicId, currentMillis()))
+    override suspend fun saveTest(test: SavedTest) = database.withTransaction { saved.addTest(test) }
+
+    override suspend fun saveLevelTest(test: LevelTest) = saved.saveLevelTest(test)
 
     override suspend fun readTasks(ids: List<String>): List<Task> = database.withTransaction {
         val accepted = decisions.readAcceptedAnswers(ids).groupBy({ it.taskId }, { it.answer })

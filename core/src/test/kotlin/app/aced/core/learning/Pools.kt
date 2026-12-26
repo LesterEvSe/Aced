@@ -2,11 +2,13 @@ package app.aced.core.learning
 
 import app.aced.core.content.ExamModule
 import app.aced.core.content.Topic
+import app.aced.core.content.TopicGroup
 import app.aced.core.content.TopicPart
 import java.time.LocalDate
 
-internal fun topic(id: String, block: Int = 1, start: Double = 0.0): Topic =
-    Topic(id, name = id, block, start, sources = emptyList())
+/** [group] is the place of its group in the exam. */
+internal fun topic(id: String, group: Int = 1, start: Double = 0.0): Topic =
+    Topic(id, name = id, group = "group-$group", start, sources = emptyList())
 
 /** Tasks with the ids "<topic>-1", "<topic>-2" and so on. */
 internal fun tasks(topic: String, count: Int, type: String = "gap"): List<TaskInfo> =
@@ -48,6 +50,7 @@ internal fun pool(
         types = listOf("choice", "gap", "kwt"),
         kwtWords = 2..5,
         openAtStart = emptyList(),
+        groups = topics.map { it.group }.distinct().map { TopicGroup(it, name = it) },
         topics = topics,
     )
 

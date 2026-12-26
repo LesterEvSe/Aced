@@ -91,7 +91,7 @@ fun stepTitle(step: SessionStep): String = when (step) {
     is SessionStep.Repeat -> pluralStringResource(R.plurals.step_repeat, step.tasks, step.tasks)
     is SessionStep.Read -> stringResource(R.string.step_read, step.part.title)
     is SessionStep.Practise -> pluralStringResource(R.plurals.step_practise, step.tasks, step.tasks)
-    is SessionStep.Mixed -> stringResource(R.string.step_mixed, step.topic.name)
+    is SessionStep.Test -> stringResource(R.string.step_test, step.subject.name)
     is SessionStep.Weak -> pluralStringResource(R.plurals.step_weak, step.tasks, step.tasks)
 }
 
@@ -100,7 +100,7 @@ private fun stepDetail(step: SessionStep, hasRead: Boolean): String? = when (ste
     is SessionStep.Read -> pluralStringResource(R.plurals.minutes_to_read, step.part.minutes, step.part.minutes)
     // Without a step of reading, the name of the part stands here.
     is SessionStep.Practise -> practiceDetail(step, hasRead)
-    is SessionStep.Mixed -> pluralStringResource(R.plurals.mixed_tasks, step.tasks, step.tasks)
+    is SessionStep.Test -> pluralStringResource(R.plurals.test_tasks, step.tasks, step.tasks)
     is SessionStep.Repeat, is SessionStep.Weak -> null
 }
 

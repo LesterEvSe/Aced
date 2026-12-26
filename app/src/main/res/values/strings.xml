@@ -34,7 +34,6 @@
     <string name="day_to_come">%s: not yet</string>
 
     <!-- Topics -->
-    <string name="block">Block %d</string>
     <string name="use_in_daily">Use in daily sessions: %s</string>
     <string name="grade">%1$s %2$d</string>
     <string name="not_started">Not started</string>
@@ -347,10 +346,10 @@
         <item quantity="one">%d of them from earlier parts</item>
         <item quantity="other">%d of them from earlier parts</item>
     </plurals>
-    <string name="step_mixed">Mixed set: %s</string>
-    <plurals name="mixed_tasks">
-        <item quantity="one">%d task from all its parts</item>
-        <item quantity="other">%d tasks from all its parts</item>
+    <string name="step_test">Test: %s</string>
+    <plurals name="test_tasks">
+        <item quantity="one">%d task with a grade at the end</item>
+        <item quantity="other">%d tasks with a grade at the end</item>
     </plurals>
     <string name="start_session">Start</string>
     <string name="theory_completed">Mark this theory as completed</string>

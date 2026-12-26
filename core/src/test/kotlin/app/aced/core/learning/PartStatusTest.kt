@@ -65,6 +65,39 @@ class PartStatusTest {
     }
 
     @Test
+    fun `an answer in the level test does not start a part, but a later one does`() {
+        val tested = answers(big.take(2), correct = 1).map { it.copy(isLevelTest = true) }
+
+        assertFalse(read(tested, TODAY).isStarted)
+        assertTrue(read(tested, TODAY, readPercent = 100).isStarted)
+        assertTrue(read(tested + attempt(3, correct = false, taskId = "a:1-1"), TODAY).isStarted)
+
+        // It is an answer like every other one.
+        assertEquals(TopicGrade.NotEnoughAnswers(2, needed = 20), read(tested, TODAY).result)
+        assertEquals(38, read(tested, TODAY).unseen)
+    }
+
+    @Test
+    fun `a new part loses its mark when it is read or practised, but not by the level test`() {
+        val new = TopicsAndParts(topics = setOf("a"), parts = setOf(PartKey("a", "a:1")))
+        val tested = answers(big.take(1), correct = 1).map { it.copy(isLevelTest = true) }
+        val practised = answers(big.take(1), correct = 1)
+
+        fun marks(log: List<Attempt>, percent: Int): List<Boolean> {
+            val pool = pool(topics, big + small, log, parts = parts)
+            val progress = LearningProgress(emptySet(), mapOf(PartKey("a", "a:1") to percent), newContent = new)
+            val topic = readOverview(pool, progress, DailyGoals(), TODAY).topics.first()
+
+            return listOf(topic.isNew) + topic.parts.map { it.isNew }
+        }
+
+        assertEquals(listOf(true, true, false), marks(emptyList(), percent = 0))
+        assertEquals(listOf(true, true, false), marks(tested, percent = 0))
+        assertEquals(listOf(false, false, false), marks(practised, percent = 0))
+        assertEquals(listOf(false, false, false), marks(emptyList(), percent = 10))
+    }
+
+    @Test
     fun `without tasks a part is never learned`() {
         val pool = pool(topics, emptyList(), parts = parts)
         val status = readPartStatus(parts[0], pool, LearningProgress(emptySet()), TODAY)

@@ -88,11 +88,26 @@ class BackupFileTest {
 
     @Test
     fun `a newer version is refused with its own reason, also if everything else is different`() {
-        assertRefused("newer version of Aced", changeHeader("version", json("3")))
-        assertRefused("newer version of Aced", "[{\"file\":\"aced-backup\",\"version\":3}]".encodeToByteArray())
+        assertRefused("newer version of Aced", changeHeader("version", json("4")))
+        assertRefused("newer version of Aced", "[{\"file\":\"aced-backup\",\"version\":4}]".encodeToByteArray())
         assertRefused("version 0", changeHeader("version", json("0")))
         assertRefused("\"version\" is not a whole number", changeHeader("version", json("\"1\"")))
         assertRefused("\"version\" is missing", changeHeader("version", JsonNull))
+    }
+
+    @Test
+    fun `a backup of version 2 has the same rows`() {
+        val rows = readRows(changeHeader("version", json("2")))
+
+        assertEquals(sampleRows.map { it.values }, rows.map { it.values })
+    }
+
+    @Test
+    fun `an answer of the level test comes back`() {
+        val rows = sampleRows + row("attempts", 8L, 1_800_000_099_999, "2027-01-16", "t-1", "b2-first", "verb-patterns",
+            "gap", "level_test", "hiding", true, 4L)
+
+        assertEquals(rows.last().values, readRows(writeBackup(rows)).last().values)
     }
 
     @Test

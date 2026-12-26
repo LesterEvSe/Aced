@@ -10,6 +10,7 @@ import app.aced.core.content.readSections
 import app.aced.core.content.readTopicParts
 import app.aced.core.learning.Attempt
 import app.aced.core.practice.NewAttempt
+import app.aced.core.practice.PracticeMode
 import java.time.LocalDate
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -78,4 +79,12 @@ fun NewAttempt.toRow() = AttemptRow(
     seconds = seconds,
 )
 
-fun AttemptRow.toAttempt() = Attempt(id, LocalDate.parse(localDate), taskId, module, topic, correct)
+fun AttemptRow.toAttempt() = Attempt(
+    id = id,
+    date = LocalDate.parse(localDate),
+    taskId = taskId,
+    module = module,
+    topic = topic,
+    correct = correct,
+    isLevelTest = mode == PracticeMode.LEVEL_TEST.id,
+)

@@ -62,13 +62,13 @@ A screen talks only to three classes: `AppParts.learning` (a `LearningStore`), `
 
 | Screen | Reads | Changes |
 |---|---|---|
-| Today | `learning.readOverview()`: `answersToday`, `dailyGoal`, `streak`, `solvedThisWeek`, `weakestOpen`, `nextSession` with its `steps` and `part` | `newPractice(Learning)` for the main button, `newPractice(Daily(10))`, `Daily(30)`, `Daily(10, isEndless = true)` for "No limit", `OneTopic(topicId)` for a series |
-| Topics | `learning.readOverview().topics`: `topic` with name and block, `grade`, `isFading`, `unseen`, `needsNewTasks`, `isOpen`, `learnedParts` | `learning.setTopicOpen(topicId, isOpen)` |
-| Parts of a topic | The `parts` of the topic in `readOverview().topics`: a `PartStatus` with `part` (title, `minutes`), `readPercent`, `result`, `isLearned`, `tasks`, `unseen`. `learning.readPool().tasksOf(part)` for the formats of each part | `newPractice(OneTopic(topicId, type, parts = ids))` for one or more parts |
+| Today | `learning.readOverview()`: `answersToday`, `dailyGoal`, `streak`, `solvedThisWeek`, `weakestOpen`, `nextSession` with its `steps` and `part`, `levelTest` with `isOffered`, `answered` and `all` | `newPractice(Learning)` for the main button, `newPractice(LevelTest)` to start the level test or go on, `learning.declineLevelTest()`, `newPractice(Daily(10))`, `Daily(30)`, `Daily(10, isEndless = true)` for "No limit", `OneTopic(topicId)` for a series |
+| Topics | `learning.readOverview().groups`: `group` with its name, `topics` in the order of the path, `tests` with the `latest` and `best` result, `fadingTopics`. A topic has `grade`, `isFading`, `isNew`, `isFinished`, `tests`, `unseen`, `needsNewTasks`, `isOpen`, `learnedParts` | `learning.setTopicOpen(topicId, isOpen)`, `newPractice(Test(kind, id))` for the test of a topic or a group |
+| Parts of a topic | The `parts` of the topic in `readOverview().topics`: a `PartStatus` with `part` (title, `minutes`), `readPercent`, `result`, `isLearned`, `isFading`, `isNew`, `tasks`, `unseen`. `learning.readPool().tasksOf(part)` for the formats of each part | `newPractice(OneTopic(topicId, type, parts = ids))` for one or more parts. `learning.markOpened(topicId, partIds)` takes the mark "New" away |
 | Theory | `learning.readPool().tasks` for the formats that the topic has, so that a series without tasks cannot be started. `learning.readTheory(topicId)`: `sections`, or `places` in the books if there are no sections. `parts`, where `part.findSections(sections)` gives the sections of one part. `learning.module.findPlace(section.source)` gives the book and the unit, `section.page` the page | `newPractice(OneTopic(topicId, type))`. `type` is null for "Any" or one of `learning.module.types`. `learning.saveReading(topicId, part.id, percent)`: a smaller percentage than the saved one changes nothing |
 | Exercise, Set result | `practice.state`, `learning.readExplainedTypes()` | the functions of `Practice`, see below. `learning.saveExplainedType(type)` |
 | Statistics | `learning.readStatistics()`: the streaks, the different tasks solved, `calendar` for 20 weeks, `topics` with strength now and 30 days ago, `formats` with first attempts | Nothing |
-| Settings | `learning.readDailyGoal()`, `readOpenDisputes()`, `readHiddenTasks()` | `setDailyGoal(goal)`, `acceptDispute(attemptId)`, `rejectDispute(attemptId)`, `showTask(taskId)` |
+| Settings | `learning.readDailyGoal()`, `readOpenDisputes()`, `readHiddenTasks()` | `setDailyGoal(goal)`, `acceptDispute(attemptId)`, `rejectDispute(attemptId)`, `showTask(taskId)`. `restartLevelTest()`, then `newPractice(LevelTest)` |
 | Settings, reminders | `reminders.read()`, `notification.isAllowed()` | `reminders.save(settings)` |
 | Backup | `backups.check`, `countAnswers` | `save`, `restore` |
 | New tasks | `newTasks.chooseTopics()`, `prepare(topicIds, types, count)`, `writePrompt(order)`, `readReply(reply, order)`, `writeCheckPrompt(tasks)`, `readCheck(reply, tasks)` | `newTasks.add(tasks)` |
@@ -88,7 +88,7 @@ After every call the screen shows `practice.state`:
 | `Reading` | Only in a learning session: the theory of `part` | `startSet()` if `nextStep` is not null, otherwise the session ends here. Save the reading with `learning.saveReading` |
 | `Asking` | `question`, `progress` | `answer(text)` |
 | `Answered` | `result`, `progress` | `next()`. `dispute()` if `result.canDispute`. `hideTask()` if not `result.isHidden` |
-| `SetDone` | `correct` of `all`, `mistakes` with everything that the answer screen shows. If `offersTheory`, the theory page before the next set. In a learning session also `step`, which is done, and `nextStep` | `startSet()` if `hasNextSet`. `dispute(attemptId)` for a mistake with `canDispute` |
+| `SetDone` | `correct` of `all`, `mistakes` with everything that the answer screen shows. If `offersTheory`, the theory page before the next set. In a learning session also `step`, which is done, and `nextStep`. After a test `test` with `grade`, `isPassed` and `sections`, after the level test `levelTest` | `startSet()` if `hasNextSet`. `dispute(attemptId)` for a mistake with `canDispute` |
 
 - **A practice belongs in a view model**, so that it survives a rotation. Start every call in `viewModelScope`, on the main thread, and copy `practice.state` into a `MutableStateFlow` after it.
 - **A call throws if the database fails**, and the state stays the same. Catch it as `ImportViewModel` does, show a message, and let the user press again. Keep the typed text until the state is `Answered`.
@@ -143,7 +143,7 @@ The phone may close the app while the user is in the chat. So [NewTasksViewModel
 1. `BackupStore.save` writes everything in one transaction, row by row, and then reads the file again. If it cannot be restored, it is not called saved and is deleted.
 2. `check` reads the whole file and changes nothing. `BackupCheck` looks at the types, the ranges, repeated keys, the numbers of rows, and rows that point to nothing. `RowRules` makes sure that the app can show every task and theory page.
 3. After the user agreed, `restore` deletes and fills all tables in one transaction, and checks the file again while it reads. Any mistake throws and takes everything back. `BackupScreen` cannot be left during this time.
-4. A backup of an older version has only the tables and columns of that time, see `tablesOf(version)`. What is missing stays empty: a page is one part, nothing is read and no topic is finished.
+4. A backup of an older version has only the tables and columns of that time, see `tablesOf(version)`. What is missing stays empty: a page is one part, nothing is read, no topic is finished and there is no test. Version 3 has the same tables as version 2, but an attempt can have the mode `level_test`.
 5. The saved `bank_version` belongs to the data. So after a restore `BankLoader` compares the files of the app again, and an old backup gets the tasks of the updated app.
 
 **Tasks of the app.** `BankLoader` imports the task files of `bank/`. `LearningStore.readPool` calls it first, so no screen can be too early. It saves a hash of the files as `bank_version` and imports again only if the hash is different. An update does not remove tasks that are no longer in the files.
@@ -158,21 +158,29 @@ The phone may close the app while the user is in the chat. So [NewTasksViewModel
 
 **An accepted dispute.** The log and the task stay as they are. `judgeAttempts` counts the attempt as correct, and `LearningStore.readTasks` adds the answer to the task with `withUserAnswers`. So a new import cannot remove it. Older attempts with the same answer that were not disputed stay wrong.
 
-**Open topics.** At the first start `topic_switches` is empty, and `LearningStore` writes a row for every topic, open or closed by `open_at_start`. After that only the user changes them. A topic that comes with an update has no row, so it is closed.
+**Open topics.** At the first start `topic_switches` is empty, and `LearningStore` writes a row for every topic, open or closed by `open_at_start`. After that only the user changes them, and a learning session that comes to a closed topic opens it. A topic that comes with an update has no row, so it is closed.
 
 **Strength and grade.** `judgeAttempts` leaves out hidden tasks and applies the disputes. `readTopicHistories` takes the whole log and finds the rated attempts of every topic. `strength` and `gradeTopic` calculate from this history. The same functions work for a part: `PartIndex` finds the part of a task by topic and source, and the history of a part has all attempts at the tasks that it has now. Attempts must be in the order of the log. `readRepetition` goes through the same log and gives the due dates and the tasks for today.
 
 **Choosing tasks.** `TaskPool` has the tasks of one exam that may be shown and the judged log. Make a new one after every set, because it does not change.
 
-- `chooseDailySet` gives the tasks of a daily session: repetitions, new ones from the highest block, and the others from parts drawn by `chooseWeak`. "No limit" is only one set of 10 after another.
+- `chooseDailySet` gives the tasks of a daily session: repetitions, new ones from the last group, and the others from parts drawn by `chooseWeak`. "No limit" is only one set of 10 after another.
 - `planSession` gives the steps of a learning session and draws nothing, so Today shows the same part that the session will have. `chooseStepTasks` draws the tasks when a step begins. The rules for the part are in `CurrentPart.kt`.
 - `Series` is one series 10/10 of a topic or some of its parts. `chooseSet` gives the next tasks. `afterSet` gives the series with its mistakes and failed sets, or marks it as complete.
 - `countSolved` counts one day from the judged log, without hidden tasks. `countAnswers` and `countStreak` take the whole log, because the daily goal counts all answers. `readOverview` puts everything for Today and Topics together.
 - `readStatistics` does the same for Statistics, with these functions. The strength of 30 days ago is calculated from the attempts until that day, with the disputes and hidden tasks of today.
 
-**A learning session.** `Practice` gets its sets from a `PracticeSets`: `DailySets`, `SeriesSets` or `SessionSets`. `SessionSets` plans the steps once at the start, opens the topic if it was closed, and goes from step to step with `startSet()`. After the last answer of a mixed set it saves the topic as finished. The step itself is not saved: if the app is closed, the next session makes a new plan from the log and the saved reading.
+**A learning session.** `Practice` gets its sets from a `PracticeSets`: `DailySets`, `SeriesSets` or `SessionSets`. `SessionSets` plans the steps once at the start, opens the topic if it was closed, and goes from step to step with `startSet()`. After the last answer of a test it saves the test. The step itself is not saved: if the app is closed, the next session makes a new plan from the log and the saved reading.
 
 Nothing saves a `Series`: the log does not know where a set begins. If the app is closed, the answers stay and the series starts again.
+
+**The path.** `findPath` gives the topics in the order of `module.json`. Topics that the user knew in the level test come last. `findCurrentTopic` takes the first one that has tasks and is not finished.
+
+**The level test.** `LevelTestSets` chooses the tasks once and saves their ids. Its attempts have the mode `level_test`, so the results are read from the log, and a break changes nothing. Such an attempt does not start a part, and a mistake is not repeated before its part is started, see `isStarted` and `findAllowed`.
+
+**Tests of topics and groups.** `chooseTest` spreads the tasks over the parts or topics. After the last answer a `SavedTest` keeps the ids of the attempts, and `readTestResult` calculates the result every time, so a dispute changes it. `isFinished` says if a topic is done: a passed test, two planned tests, or a mixed set from before 0.3.0. A test started by hand is not planned.
+
+**The mark "New".** `NewContent` compares every import with everything that was ever in the app. The overview hides the mark also when the part was read or practised.
 
 **Number of tasks.** `AppParts.taskCount` is a Flow, so Settings changes by itself after an import.
 
@@ -189,9 +197,9 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | `hidden_tasks` | "This exercise is broken" for one task. Undo deletes the row |
 | `topic_switches` | A topic that is open or closed |
 | `daily_goals` | A daily goal and the first day on which it counts. Before the first row the goal is 10 |
-| `settings` | A name and a value. `bank_version`, `reminders`, `explained_types` and `theory_done:<module>` (a line for each part: topic, space, first source) |
+| `settings` | A name and a value. `bank_version`, `reminders`, `explained_types`, and for each exam `theory_done`, `level_test`, `tests`, `new_content` and `known_content`, with a colon and the module after the name. Parts are saved as lines: topic, space, first source |
 | `reading` | The last place in the text of a part, in percent. It can go down. The key is module, topic and the first source of the part |
-| `mixed_sets` | A topic whose mixed set is finished |
+| `mixed_sets` | A topic that was finished before version 0.3.0. New versions only read it |
 
 - `details` in `tasks` is JSON with the fields that only this format has, for example `accepted`. Read it with `JsonFields`. A new format needs no new column.
 - `sections` in `theory` is JSON as in the theory guide. `readSections` turns it into `TheorySection` objects. The import uses the same function as the check.
@@ -248,8 +256,8 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 - **An attempt names its topic, but not its part.** A part is found through the source of the task. So if a task gets another source, its old answers go with it, and the answers of a deleted task belong to no part.
 - **The id of a part is unique only inside its topic.** Two topics can use the same place of a book, so always use topic and part together (`PartKey`).
 - **A page without `parts` may repeat a source.** Files and backups from before the parts do it. Only a page with parts must have every source once.
-- **A task can belong to no part**, if its topic has several parts and none has its source. It is still used in daily sessions, in a mixed set and in a series of the whole topic.
-- **A topic without tasks is never the current one**, because its mixed set could never be finished.
+- **A task can belong to no part**, if its topic has several parts and none has its source. It is still used in daily sessions, in tests and in a series of the whole topic.
+- **A topic without tasks is never the current one**, because its test could never be done.
 - **Parts are read from a cache.** To read the text of all pages takes longer than everything else in the overview. `PartsCache` compares the rows, so an import or a restore needs no call.
 - **SQLite on old phones has no `ON CONFLICT DO UPDATE`.** `minSdk` 26 needs two queries, as in `ProgressDao.saveReading`.
 - **Several emulators.** `scripts/install.sh` uses only the virtual device `aced` and never a phone.
@@ -266,13 +274,16 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | A new kind of theory block | `Theory.kt`, `readBlock` in `TheoryReader.kt`, the theory guide |
 | How answers are compared | `Normalise.kt`, `AnswerTest.kt`, section 5.1 of the plan, and the same rules in `tools/compare_answers.py` |
 | How words are counted | `Words.kt`, `WordsTest.kt`, section 5.2 of the plan |
-| How tasks for a daily session are chosen | `DailySet.kt`, `OpenTasks.kt`, `WeakParts.kt`, `DailySetTest.kt`, section 7.6 of the plan |
+| How tasks for a daily session are chosen | `DailySet.kt`, `AllowedTasks.kt`, `WeakParts.kt`, `DailySetTest.kt`, section 7.6 of the plan |
 | How a topic is divided into parts | `PartsReader.kt`, `TopicPart.kt` with the minutes, `TopicPartsTest.kt`, the theory guide |
 | When a part is started or learned, and its tasks | `PartStatus.kt`, `PartIndex.kt`, `PartStatusTest.kt`, section 7.8 of the plan |
-| Which part or topic comes next | `CurrentPart.kt`, `LearningSessionTest.kt`, section 7.9 of the plan |
+| Which part or topic comes next | `Path.kt`, `CurrentPart.kt`, `FinishedTopics.kt`, `LearningSessionTest.kt`, sections 7.9 and 7.10 of the plan |
+| The level test | `LevelTest.kt`, `LevelTestTasks.kt`, `LevelTestSets.kt`, `LevelTestTest.kt`, `LevelTestPracticeTest.kt` |
+| Tests of topics and groups | `SavedTest.kt`, `TestTasks.kt`, `TestResult.kt`, `TestSets.kt`, `TestsTest.kt`, section 7.11 of the plan |
+| The mark "New" | `NewContent.kt`, `TopicsAndParts.kt`, `NewContentTest.kt` |
 | The steps of a learning session and their tasks | `LearningSession.kt`, `SessionTasks.kt`, `SessionSets.kt`, `LearningSessionTest.kt`, `SessionPracticeTest.kt` |
 | How a series works | `Series.kt`, `SeriesTest.kt`, section 7.7 of the plan |
-| Repetition | `Repetition.kt`, `RepetitionTest.kt`, section 7.4 of the plan |
+| Repetition | `Repetition.kt`, `RepetitionTest.kt`, section 7.4 of the plan. In a session `SessionRepetition.kt`, `FadingRepetitionTest.kt` |
 | Strength or grades | `Strength.kt`, `Grade.kt` and their tests, sections 7.2 and 7.3 of the plan |
 | What happens in a practice | `Practice.kt`, `PracticeState.kt`, `DailySets.kt`, `SeriesSets.kt`, `SessionSets.kt`, `PracticeTest.kt` |
 | What is shown before the answer | `Question.kt`, `PromptPart.kt`, `question` in each format, `QuestionTest.kt` |
@@ -319,6 +330,8 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | `DailyCountTest`, `StreakTest`, `OverviewTest` | Solved tasks, the daily goal, the week, the streak, the numbers of Today and Topics |
 | `NextRemindersTest`, `ReminderSettingsTest` | The next reminder times, also at midnight and in summer time, and a broken saved value |
 | `SessionPracticeTest` | A whole learning session, step by step, also with a failing store and disputes |
+| `LevelTestTest`, `LevelTestPracticeTest`, `TestsTest`, `FadingRepetitionTest` | The path and the level test, tests with grades, the places of fading parts in a repetition |
+| `NewContentTest`, `TopicsAndPartsTest` | The mark "New" after imports |
 | `MigrationTest` | A filled database of version 1 opens with every row, and the new things can be saved |
 | `BigOverviewStoreTest` | One file with 4,000 tasks and all topics, 5,000 answers: the time of the import and the overview |
 | `PracticeTest` | A practice with a store that can fail or wait: saved before the result, pressed twice, closed in the middle, time |

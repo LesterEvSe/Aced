@@ -42,18 +42,21 @@ class BankLoader(
         val files = withContext(Dispatchers.IO) { readFiles() }
         val version = calculateVersion(files)
 
-        if (decisions.readSetting(BANK_VERSION) == version) {
+        val savedVersion = decisions.readSetting(BANK_VERSION)
+
+        if (savedVersion == version) {
             return
         }
 
-        files.forEach { import(it) }
+        // At the first start everything is new, so nothing has a mark.
+        files.forEach { import(it, hasMarks = savedVersion != null) }
         decisions.saveSetting(SettingRow(BANK_VERSION, version))
     }
 
     /** BankTest checks these files. If one is broken anyway, the app must still start. */
-    private suspend fun import(file: ByteArray) {
+    private suspend fun import(file: ByteArray, hasMarks: Boolean) {
         try {
-            importer.import(file)
+            importer.import(file, hasMarks)
         } catch (error: BadContentException) {
             Log.e("Bank", "A file of the app is broken: ${error.reason}")
         }

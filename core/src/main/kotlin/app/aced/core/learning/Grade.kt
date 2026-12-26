@@ -34,16 +34,31 @@ fun gradeTopic(history: TopicHistory, today: LocalDate): TopicGrade =
 
 /** The grade from the last rated attempts. There must be [count] of them. */
 internal fun gradeLast(count: Int, history: TopicHistory, today: LocalDate): TopicGrade {
+    val grade = gradeWithoutFading(count, history)
+
+    return if (grade is TopicGrade.Graded && isFading(history, today)) TopicGrade.Fading else grade
+}
+
+/** The last [count] rated attempts were good enough, but the last correct answer is too long ago. */
+internal fun wasMastered(count: Int, history: TopicHistory, today: LocalDate): Boolean {
+    val grade = gradeWithoutFading(count, history)
+
+    return grade is TopicGrade.Graded && grade.isMastered && isFading(history, today)
+}
+
+private fun gradeWithoutFading(count: Int, history: TopicHistory): TopicGrade {
     if (count == 0 || history.rated.size < count) {
         return TopicGrade.NotEnoughAnswers(history.rated.size, needed = count)
     }
 
-    if (isFading(history, today)) {
-        return TopicGrade.Fading
-    }
-
     val latest = history.rated.takeLast(count)
-    val percent = percent(latest.count { it }, latest.size)
+
+    return gradeOf(latest.count { it }, latest.size)
+}
+
+/** [all] must not be 0. */
+internal fun gradeOf(correct: Int, all: Int): TopicGrade.Graded {
+    val percent = percent(correct, all)
     val letter = Letter.entries.first { percent >= it.fromPercent }
 
     return TopicGrade.Graded(letter, percent)

@@ -44,6 +44,7 @@ class NewTaskStoreTest {
     @Test
     fun `Auto takes open topics, and only those with theory come into the prompt`() = runBlocking {
         import("sample-theory.json")
+        module.topics.forEach { learning.setTopicOpen(it.id, isOpen = it.id in setOf("verb-patterns", "prep-ing")) }
         val topics = store.chooseTopics().map { it.id }
         val prepared = store.prepare(topics, module.types, count = 10)
 

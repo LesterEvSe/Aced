@@ -1,12 +1,15 @@
 package app.aced.core.practice
 
 import app.aced.core.content.Task
+import app.aced.core.learning.LevelTestStatus
 import app.aced.core.learning.SessionStep
 import app.aced.core.learning.TaskInfo
+import app.aced.core.learning.TestResult
 
 /** What comes next in a practice. */
 internal sealed interface Turn {
-    data class Solve(val tasks: List<Task>) : Turn
+    /** [done] is the number of tasks that were solved before, in a test that goes on. */
+    data class Solve(val tasks: List<Task>, val done: Int = 0) : Turn
 
     data class Read(val state: PracticeState.Reading) : Turn
 
@@ -20,6 +23,8 @@ internal data class SetEnd(
     val offersTheory: Boolean = false,
     val step: SessionStep? = null,
     val nextStep: SessionStep? = null,
+    val test: TestResult? = null,
+    val levelTest: LevelTestStatus? = null,
 )
 
 /** Chooses the sets of one kind of practice. If the store fails, a call can be repeated. */
@@ -42,4 +47,5 @@ internal suspend fun PracticeStore.readChosen(chosen: List<TaskInfo>): List<Task
     return ids.mapNotNull { found[it] }
 }
 
-internal fun solveOrNothing(tasks: List<Task>): Turn = if (tasks.isEmpty()) Turn.Nothing else Turn.Solve(tasks)
+internal fun solveOrNothing(tasks: List<Task>, done: Int = 0): Turn =
+    if (tasks.isEmpty()) Turn.Nothing else Turn.Solve(tasks, done)

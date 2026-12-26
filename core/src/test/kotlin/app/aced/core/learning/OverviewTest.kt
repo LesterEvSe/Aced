@@ -7,7 +7,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class OverviewTest {
-    private val topics = listOf(topic("a", start = 1.5), topic("b", block = 2), topic("c", block = 3))
+    private val topics = listOf(topic("a", start = 1.5), topic("b", group = 2), topic("c", group = 3))
 
     @Test
     fun `at the start every topic has its starting strength and no answers`() {

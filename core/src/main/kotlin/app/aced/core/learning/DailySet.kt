@@ -13,26 +13,28 @@ private const val NEW_SHARE = 0.2
  */
 fun chooseDailySet(
     size: Int,
-    openTopics: Set<String>,
     pool: TaskPool,
+    progress: LearningProgress,
     today: LocalDate,
     random: Random,
 ): List<TaskInfo> {
-    val open = findOpenTasks(pool, openTopics, today)
+    val open = findAllowed(pool, progress, today)
     val chosen = mutableSetOf<TaskInfo>()
 
     chosen += open.due.take((size * REPETITION_SHARE).roundToInt())
-    chosen += findNew(open.allowed, pool).shuffled(random).take((size * NEW_SHARE).roundToInt())
-    chosen += chooseWeak(size - chosen.size, open.allowed - chosen, pool, today, random)
+    chosen += findNew(open.all, pool).shuffled(random).take((size * NEW_SHARE).roundToInt())
+    chosen += chooseWeak(size - chosen.size, open.all - chosen, pool, today, random)
 
     return chosen.shuffled(random)
 }
 
-/** The unseen tasks of the highest block that has any. */
+/** The unseen tasks of the last group that has any. */
 private fun findNew(tasks: List<TaskInfo>, pool: TaskPool): List<TaskInfo> {
-    val blocks = pool.module.topics.associate { it.id to it.block }
+    val groups = pool.module.topics.associate { it.id to it.group }
     val unseen = tasks.filter(pool::isUnseen)
-    val highest = unseen.maxOfOrNull { blocks.getValue(it.topic) }
 
-    return unseen.filter { blocks.getValue(it.topic) == highest }
+    val withUnseen = unseen.map { groups.getValue(it.topic) }.toSet()
+    val last = pool.module.groups.lastOrNull { it.id in withUnseen }
+
+    return unseen.filter { groups.getValue(it.topic) == last?.id }
 }

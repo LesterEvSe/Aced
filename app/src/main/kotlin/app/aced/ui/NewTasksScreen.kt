@@ -27,7 +27,14 @@ fun NewTasksScreen(parts: AppParts, model: NewTasksViewModel, navigator: Navigat
         item { ModeChoice(ui, model) }
 
         if (!ui.isAuto) {
-            item { TopicChoice(topics.value.orEmpty(), ui.topics, onSwitch = model::switchTopic) }
+            item {
+                TopicChoice(
+                    groups = parts.learning.module.groups,
+                    topics = topics.value.orEmpty(),
+                    chosen = ui.topics,
+                    onSwitch = model::switchTopic,
+                )
+            }
             item { FormatChoice(module.types, ui.types, onSwitch = model::switchType) }
         }
 

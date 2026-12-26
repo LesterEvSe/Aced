@@ -1,5 +1,6 @@
 package app.aced.ui
 
+import app.aced.core.learning.TestKind
 import app.aced.core.practice.PracticeRequest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -26,6 +27,9 @@ class NavigatorTest {
             Screen.Exercise(7, PracticeRequest.OneTopic("prep-ing", "kwt")),
             Screen.Exercise(8, PracticeRequest.OneTopic("prep-ing", parts = setOf("murphy5:60A", "book:p34#2"))),
             Screen.Exercise(9, PracticeRequest.Learning),
+            Screen.Exercise(10, PracticeRequest.LevelTest),
+            Screen.Exercise(11, PracticeRequest.Test(TestKind.TOPIC, "prep-ing")),
+            Screen.Exercise(12, PracticeRequest.Test(TestKind.GROUP, "ing-to")),
         )
 
         for (screen in screens) {

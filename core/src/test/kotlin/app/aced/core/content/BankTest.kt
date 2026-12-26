@@ -54,14 +54,38 @@ class BankTest {
         val starts = module.topics.associate { it.id to it.start }
 
         assertEquals(33, module.topics.size)
-        assertEquals((1..10).toSet(), module.topics.map { it.block }.toSet())
         assertEquals(listOf("choice", "gap", "kwt"), module.types)
         assertEquals(2..5, module.kwtWords)
-        assertEquals(listOf("verb-patterns", "prep-ing"), module.openAtStart)
+        assertEquals(listOf("present-tenses"), module.openAtStart)
         assertEquals(0.0, starts["verb-patterns"])
         assertEquals(1.5, starts["prep-ing"])
         assertEquals(0.5, starts["wish-unreal"])
         assertEquals(2.0, starts["tenses"])
+    }
+
+    /** Section 9 of the plan. This order is the path from basic to hard. */
+    @Test
+    fun `the topics of B2 First stand in their groups`() {
+        val module = checkNotNull(bankModules.find("b2-first"))
+
+        val expected = mapOf(
+            "past-present" to listOf("present-tenses", "tenses", "used-to", "aux-tags-indirect"),
+            "future" to listOf("future-basics", "future"),
+            "modals" to listOf("modals", "modal-perfect"),
+            "nouns" to listOf("countability", "articles", "quantifiers", "pronouns-there-it", "sv-agreement"),
+            "describing" to listOf("adjectives-adverbs", "word-order", "so-such-comparatives", "like-as"),
+            "ing-to" to listOf("verb-patterns", "prep-ing"),
+            "passive" to listOf("passive", "causative"),
+            "conditions" to listOf("conditionals", "wish-unreal"),
+            "sentences" to listOf("reported", "relative", "linkers", "negatives-inversion"),
+            "prepositions" to listOf("time-place", "dep-prepositions"),
+            "vocabulary" to listOf("word-formation", "phrasal-verbs", "collocations", "word-contrast"),
+        )
+
+        assertEquals(expected.keys.toList(), module.groups.map { it.id })
+        assertEquals(expected, module.groups.associate { group -> group.id to module.topicsOf(group.id).map { it.id } })
+        assertEquals(expected.values.flatten(), module.topics.map { it.id })
+        assertEquals("Present and past", module.groups.first().name)
     }
 
     private fun taskFiles(folder: File): List<File> {

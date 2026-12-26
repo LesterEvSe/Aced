@@ -13,7 +13,10 @@ data class ReadingRow(
     val percent: Int,
 )
 
-/** A topic with a row here is finished: its mixed set was solved to the end. */
+/**
+ * A topic with a row here is finished: its mixed set was solved to the end. Only versions before 0.3.0
+ * add rows. Now a topic is finished by its tests, see SavedTest.
+ */
 @Entity(tableName = "mixed_sets", primaryKeys = ["module", "topic"])
 data class MixedSetRow(
     val module: String,

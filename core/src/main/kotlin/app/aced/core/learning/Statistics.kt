@@ -101,7 +101,7 @@ private fun readTopicChanges(pool: TaskPool, today: LocalDate): List<TopicChange
         TopicChange(
             topic = topic,
             grade = gradeTopic(history, today),
-            isFading = isFading(history, today),
+            isFading = pool.isFading(topic.id, today),
             strengthBefore = strengthPercent(strength(historyBefore, topic.start, before)),
             strengthNow = strengthPercent(strength(history, topic.start, today)),
         )

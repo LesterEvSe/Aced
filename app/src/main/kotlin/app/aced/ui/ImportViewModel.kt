@@ -44,12 +44,12 @@ class ImportViewModel(
         }
     }
 
-    fun import(file: Uri) = importBytes { files.read(file) }
+    fun import(file: Uri) = importBytes(hasMarks = true) { files.read(file) }
 
-    /** Imports a copy that the app made before an earlier import. */
-    fun bringBack(version: PreviousVersion) = importBytes { versions.read(version) }
+    /** Imports a copy that the app made before an earlier import. So nothing in it is new. */
+    fun bringBack(version: PreviousVersion) = importBytes(hasMarks = false) { versions.read(version) }
 
-    private fun importBytes(readBytes: suspend () -> ByteArray) {
+    private fun importBytes(hasMarks: Boolean, readBytes: suspend () -> ByteArray) {
         if (currentState.value == ImportState.Working) {
             return
         }
@@ -58,7 +58,7 @@ class ImportViewModel(
 
         viewModelScope.launch {
             val bytes = read(readBytes) ?: return@launch
-            currentState.value = save(bytes)
+            currentState.value = save(bytes, hasMarks)
         }
     }
 
@@ -78,9 +78,9 @@ class ImportViewModel(
             null
         }
 
-    private suspend fun save(bytes: ByteArray): ImportState =
+    private suspend fun save(bytes: ByteArray, hasMarks: Boolean): ImportState =
         try {
-            ImportState.Done(importer.import(bytes, beforeSave = versions::keep))
+            ImportState.Done(importer.import(bytes, hasMarks, beforeSave = versions::keep))
         } catch (error: CancellationException) {
             throw error
         } catch (error: BadContentException) {

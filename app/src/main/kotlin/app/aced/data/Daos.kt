@@ -35,6 +35,9 @@ interface TaskDao {
     @Query("SELECT id, module, topic, type, source FROM tasks WHERE module = :module ORDER BY id")
     suspend fun readInfos(module: String): List<TaskInfo>
 
+    @Query("SELECT DISTINCT topic FROM tasks WHERE module = :module")
+    suspend fun readTopics(module: String): List<String>
+
     /** Without the tasks of a longer text, because their prompt is only a hint. */
     @Query("SELECT topic, prompt FROM tasks WHERE module = :module AND context_id IS NULL ORDER BY id")
     suspend fun readSentences(module: String): List<TaskSentence>

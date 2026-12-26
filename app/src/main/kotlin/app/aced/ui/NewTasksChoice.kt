@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import app.aced.R
 import app.aced.core.content.Topic
+import app.aced.core.content.TopicGroup
 import app.aced.core.newtasks.TASK_COUNTS
 
 // What the new tasks should be: the mode, the topics, the formats and the number.
@@ -28,17 +29,15 @@ fun ModeChoice(ui: NewTasksUi, model: NewTasksViewModel) {
 }
 
 @Composable
-fun TopicChoice(topics: List<Topic>, chosen: Set<String>, onSwitch: (String) -> Unit) {
-    val blocks = topics.groupBy { it.block }.toSortedMap()
-
+fun TopicChoice(groups: List<TopicGroup>, topics: List<Topic>, chosen: Set<String>, onSwitch: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Heading(stringResource(R.string.topics))
 
-        for ((block, inBlock) in blocks) {
-            Note(stringResource(R.string.block, block))
+        for (group in groups) {
+            Note(group.name)
 
             Chips {
-                for (topic in inBlock) {
+                for (topic in topics.filter { it.group == group.id }) {
                     ChoiceChip(topic.name, topic.id in chosen) { onSwitch(topic.id) }
                 }
             }

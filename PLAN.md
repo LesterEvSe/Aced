@@ -24,7 +24,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 - [x] Step 10. Phone and first release. *Version 0.1.0 is published and on the phone (26 December)*
 - [ ] Step 11. Books: all other topics. *The first 25 topics have theory and tasks, 4,103 tasks, all solved by a second model without the answers. Done: everything from Murphy, and from Destination B2 units 2, 3, 4, 6, 8, 10, 12, 15 and 17 with reviews 1 to 6. The user wants all of it, also after the first release. In work: the other units of Destination B2. Then Evans and the check with Gemini*
 - [x] Step 12. Close the gaps of B2: 48 more units of Murphy. *26 December: 8 new topics and 8 more units in old topics, 1,525 tasks, all solved by a second model without the answers, the key was never wrong. Gemini's check follows*
-- [ ] Step 12b. A path that fits the user: level test, tests with grades, groups with names
+- [ ] Step 12b. A path that fits the user: level test, tests with grades, groups with names. *The logic is done and tested, the screens are next*
 - [ ] Step 13. Reading and whole exam parts
 - [ ] Step 14. The exam C1 Advanced
 - [ ] Step 15. Show that it is C1

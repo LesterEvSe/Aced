@@ -11,4 +11,6 @@ data class Attempt(
     val module: String,
     val topic: String,
     val correct: Boolean,
+    /** It counts like every other answer, but it does not start a part. */
+    val isLevelTest: Boolean = false,
 )

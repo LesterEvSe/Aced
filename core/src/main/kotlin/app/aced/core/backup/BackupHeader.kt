@@ -11,8 +11,11 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 
-/** Increase it when a table or column is added or changed. An older app refuses a newer file. */
-const val BACKUP_VERSION = 2
+/**
+ * Increase it when a table, a column or its possible values change. An older app refuses a newer file.
+ * Version 3 has the same tables as version 2, but an attempt can have the mode of the level test.
+ */
+const val BACKUP_VERSION = 3
 
 private const val FILE = "file"
 private const val BACKUP = "aced-backup"

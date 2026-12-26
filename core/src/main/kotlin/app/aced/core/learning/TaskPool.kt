@@ -3,6 +3,7 @@ package app.aced.core.learning
 import app.aced.core.content.ExamModule
 import app.aced.core.content.Task
 import app.aced.core.content.TopicPart
+import java.time.LocalDate
 import kotlin.random.Random
 
 private const val ENOUGH_UNSEEN = 10
@@ -44,6 +45,18 @@ class TaskPool(
 
     private val partIndex: PartIndex by lazy { PartIndex(module, theoryParts, tasks, attempts) }
 
+    /** The attempts outside of the level test. */
+    private val practice: List<JudgedAttempt> by lazy { attempts.filterNot { it.attempt.isLevelTest } }
+
+    private val practisedTasks: Set<String> by lazy { practice.map { it.attempt.taskId }.toSet() }
+
+    private val practisedParts: Set<TopicPart> by lazy { practisedTasks.mapNotNull(::partOf).toSet() }
+
+    private val practisedTopics: Set<String> by lazy {
+        val inModule = practice.filter { it.attempt.module == module.id }
+        inModule.map { it.attempt.topic }.toSet()
+    }
+
     fun historyOf(topic: String): TopicHistory = histories[topic] ?: TopicHistory.EMPTY
 
     /** All parts of the exam, in the order of learning. */
@@ -52,7 +65,10 @@ class TaskPool(
     fun partsOf(topic: String): List<TopicPart> = partIndex.partsOf(topic)
 
     /** Null if the topic has several parts and none of them has the source of the task. */
-    fun partOf(task: TaskInfo): TopicPart? = partIndex.partOf(task)
+    fun partOf(task: TaskInfo): TopicPart? = partOf(task.id)
+
+    /** Also null if the task does not exist. */
+    internal fun partOf(taskId: String): TopicPart? = partIndex.partOf(taskId)
 
     fun tasksOf(part: TopicPart): List<TaskInfo> = partIndex.tasksOf(part)
 
@@ -60,6 +76,29 @@ class TaskPool(
     fun historyOf(part: TopicPart): TopicHistory = partIndex.historyOf(part)
 
     fun isUnseen(task: TaskInfo): Boolean = task.id !in lastSeen
+
+    /** The user has answered this task outside of the level test. */
+    internal fun isPractised(task: TaskInfo): Boolean = task.id in practisedTasks
+
+    internal fun isPractised(part: TopicPart): Boolean = part in practisedParts
+
+    /** A topic that only the level test has asked cannot fade, because the user has not learned it yet. */
+    internal fun isFading(topic: String, today: LocalDate): Boolean =
+        topic in practisedTopics && isFading(historyOf(topic), today)
+
+    /** Null if its task is hidden. */
+    internal fun findAttempt(id: Long): JudgedAttempt? {
+        val place = attempts.binarySearchBy(id) { it.attempt.id }
+
+        return attempts.getOrNull(place)
+    }
+
+    /** How often the user has practised this part after an attempt. */
+    internal fun countPractice(part: TopicPart, afterAttempt: Long): Int {
+        val later = practice.filter { it.attempt.id > afterAttempt }
+
+        return later.count { partOf(it.attempt.taskId) == part }
+    }
 
     fun countUnseen(topic: String): Int = tasks.count { it.topic == topic && isUnseen(it) }
 

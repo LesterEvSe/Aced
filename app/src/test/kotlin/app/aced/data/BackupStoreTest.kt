@@ -5,6 +5,10 @@ import androidx.test.core.app.ApplicationProvider
 import app.aced.core.backup.BackupHeader
 import app.aced.core.content.BadContentException
 import app.aced.core.content.ContentReader
+import app.aced.core.learning.LevelTest
+import app.aced.core.learning.LevelTestState
+import app.aced.core.learning.SavedTest
+import app.aced.core.learning.TestKind
 import app.aced.core.learning.TopicGrade
 import app.aced.core.learning.readRepetition
 import java.io.ByteArrayOutputStream
@@ -133,7 +137,7 @@ class BackupStoreTest {
             "without the end" to text.trimEnd().dropLast(1),
             "without the last row" to text.lines().dropLast(3).joinToString("\n") { it.removeSuffix(",") + "," } + "{}]",
             "another file" to readSample().decodeToString(),
-            "newer" to text.replaceFirst("\"version\":2", "\"version\":3"),
+            "newer" to text.replaceFirst("\"version\":3", "\"version\":4"),
             "unknown task" to text.replace("\"task_id\":\"task-7\"", "\"task_id\":\"task-x\""),
             "goal of 0" to text.replace("\"goal\":6", "\"goal\":0"),
             "missing field" to text.replaceFirst("\"seconds\":", "\"second\":"),
@@ -165,11 +169,46 @@ class BackupStoreTest {
         assertEquals(emptyMap(), new.learning.readProgress().readPercents)
         assertEquals(emptySet(), new.learning.readProgress().finishedTopics)
         assertEquals(setOf(1), overview.topics.map { it.parts.size }.toSet())
-        assertEquals("verb-patterns", overview.nextSession.topic?.id)
+        // The first topic with tasks on the path.
+        assertEquals("used-to", overview.nextSession.topic?.id)
 
         // Saved again, it is a file of the new version.
         old.restore(new.save())
         assertEquals(new.database.readEverything(), old.database.readEverything())
+    }
+
+    @Test
+    fun `tests, the level test and the marks come back with a backup`() = runBlocking<Unit> {
+        old.fill(seed = 1)
+        val task = checkNotNull(old.database.tasks().find("task-1"))
+        val attempts = old.database.attempts().readAll().filter { it.topic == "verb-patterns" }.take(20)
+        val test = SavedTest(TestKind.TOPIC, "verb-patterns", LAST_DAY, attempts.map { it.id }, isPlanned = true)
+
+        old.learning.saveTest(test)
+        old.learning.saveLevelTest(LevelTest(listOf(task.id, "task-2"), afterAttempt = 600))
+        old.database.attempts().add(attempts.first().copy(id = 0, taskId = task.id, mode = "level_test"))
+        old.database.decisions().saveSetting(SettingRow("new_content:b2-first", "prep-ing"))
+        val before = old.learning.readOverview()
+
+        new.restore(old.save())
+
+        assertEquals(before, new.learning.readOverview())
+        assertEquals(1, before.levelTest.answered)
+        assertEquals(listOf(test), new.learning.readProgress().tests)
+        assertEquals(setOf("prep-ing"), new.learning.readProgress().newContent.topics)
+    }
+
+    @Test
+    fun `an old backup has no tests, and the next import marks only what it did not have`() = runBlocking<Unit> {
+        val file = checkNotNull(BackupStoreTest::class.java.getResource("/backup-version-1.json")).readBytes()
+        new.restore(file)
+
+        new.import(readSample())
+        val overview = new.learning.readOverview()
+
+        assertEquals(LevelTestState.NOT_STARTED, overview.levelTest.state)
+        assertTrue(overview.topics.all { it.tests.latest == null })
+        assertEquals(listOf("wish-unreal"), overview.topics.filter { it.isNew }.map { it.topic.id })
     }
 
     @Test

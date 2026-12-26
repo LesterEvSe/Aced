@@ -22,6 +22,17 @@ class ModuleReaderTest {
         })
     }
 
+    @Test
+    fun `the topics must stand with their groups`() {
+        fun moveTo(group: String) = file.change("topics", 0) { it.with("group", json("\"$group\"")) }
+
+        assertRefused("The group \"cooking\" is unknown", moveTo("cooking"))
+        assertRefused("does not stand with its group \"past-present\"", moveTo("future"))
+        assertRefused("\"group\" is missing", file.change("topics", 0) { it.without("group") })
+        assertRefused("\"groups\" is missing", file.without("groups"))
+        assertRefused("A group repeats", file.change("groups", 0) { it.with("id", json("\"future\"")) })
+    }
+
     private fun assertRefused(reason: String, changed: JsonObject) {
         val error = assertFailsWith<BadContentException> { readModule(changed.toString().encodeToByteArray()) }
 

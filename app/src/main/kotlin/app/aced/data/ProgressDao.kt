@@ -15,7 +15,7 @@ interface ProgressDao {
     @Query("SELECT * FROM reading WHERE module = :module")
     suspend fun readReading(module: String): List<ReadingRow>
 
-    /** The first time stays. */
+    /** Only for tests, because newer versions of the app add no rows. The first time stays. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun addMixedSet(mixedSet: MixedSetRow)
 

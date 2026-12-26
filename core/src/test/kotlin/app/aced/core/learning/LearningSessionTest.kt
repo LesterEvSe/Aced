@@ -137,43 +137,43 @@ class LearningSessionTest {
     }
 
     @Test
-    fun `after the last part comes the mixed set`() {
+    fun `after the last part comes the test of the topic`() {
         val log = finishParts("a:1", "a:2")
         val session = plan(log, open)
 
-        assertEquals(listOf(SessionStep.Mixed(topics[0], 10), SessionStep.Repeat(5)), session.steps)
+        assertEquals(listOf(SessionStep.Test(testOf(topics[0]), 20), SessionStep.Repeat(5)), session.steps)
         assertNull(session.part)
 
         repeat(SEEDS) { seed ->
             val chosen = choose(session.steps[0], log, open, Random(seed))
 
-            assertEquals(10, chosen.toSet().size)
-            assertEquals(mapOf("a:1" to 5, "a:2" to 5), chosen.groupingBy { it.source }.eachCount())
+            assertEquals(20, chosen.toSet().size)
+            assertEquals(mapOf("a:1" to 10, "a:2" to 10), chosen.groupingBy { it.source }.eachCount())
         }
     }
 
     @Test
-    fun `after the mixed set comes the next open topic, then the next closed one`() {
+    fun `after a finished topic comes the next one on the path, open or closed`() {
         val log = finishParts("a:1", "a:2")
         val afterFirst = plan(log, open.copy(finishedTopics = setOf("a")))
 
-        assertEquals("c:1", afterFirst.part?.id)
-        assertFalse(afterFirst.opensTopic)
+        assertEquals("b:1", afterFirst.part?.id)
+        assertTrue(afterFirst.opensTopic)
 
-        val afterBoth = plan(log, open.copy(finishedTopics = setOf("a", "c")))
+        val afterSecond = plan(log, open.copy(finishedTopics = setOf("a", "b")))
 
-        assertEquals("b:1", afterBoth.part?.id)
-        assertTrue(afterBoth.opensTopic)
+        assertEquals("c:1", afterSecond.part?.id)
+        assertFalse(afterSecond.opensTopic)
     }
 
     @Test
-    fun `a closed topic without theory or without tasks is not opened`() {
-        val done = open.copy(finishedTopics = setOf("a", "c"))
+    fun `a topic without theory keeps its place on the path, and one without tasks is left out`() {
+        val done = open.copy(finishedTopics = setOf("a"))
         val withoutTheory = pool(topics, tasks, parts = parts.filter { it.topic != "b" })
         val withoutTasks = pool(topics, tasks.filter { it.topic != "b" }, parts = parts)
 
-        assertEquals("d", planSession(withoutTheory, done, TODAY).topic?.id)
-        assertEquals("d", planSession(withoutTasks, done, TODAY).topic?.id)
+        assertEquals("b", planSession(withoutTheory, done, TODAY).topic?.id)
+        assertEquals("c", planSession(withoutTasks, done, TODAY).topic?.id)
     }
 
     @Test
@@ -185,7 +185,7 @@ class LearningSessionTest {
         assertTrue(session.steps.single() is SessionStep.Practise)
 
         val withoutTasks = pool(topics, tasks.filter { it.topic != "a" }, parts = parts)
-        assertEquals("c", planSession(withoutTasks, open, TODAY).topic?.id)
+        assertEquals("b", planSession(withoutTasks, open, TODAY).topic?.id)
     }
 
     @Test
@@ -200,7 +200,8 @@ class LearningSessionTest {
 
     @Test
     fun `when every topic is finished a session has 15 tasks`() {
-        val done = open.copy(finishedTopics = setOf("a", "b", "c", "d"))
+        val groupTest = SavedTest(TestKind.GROUP, "group-1", TODAY, attempts = listOf(1), isPlanned = true)
+        val done = open.copy(finishedTopics = setOf("a", "b", "c", "d"), tests = listOf(groupTest))
         val log = finishParts("a:1", "a:2", "c:1")
         val session = plan(log, done)
 

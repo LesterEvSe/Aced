@@ -16,9 +16,9 @@ internal class DailySets(
 
     override suspend fun next(): Turn {
         val pool = store.readPool()
-        val openTopics = store.readProgress().openTopics
+        val progress = store.readProgress()
         val today = now().toLocalDate()
-        val chosen = chooseDailySet(request.size, openTopics, pool, today, random)
+        val chosen = chooseDailySet(request.size, pool, progress, today, random)
 
         return solveOrNothing(store.readChosen(chosen))
     }

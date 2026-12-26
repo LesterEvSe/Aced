@@ -8,7 +8,7 @@ import kotlin.random.Random
 import kotlin.time.TimeSource
 
 /**
- * A running learning session, daily session or series. After every call the screen shows [state].
+ * A running learning session, daily session, series or test. After every call the screen shows [state].
  *
  * If the store fails, a function throws and [state] stays the same, so the user can press again.
  * A call that does not fit [state], or that comes while another one is working, does nothing.
@@ -27,10 +27,15 @@ class Practice(
     private var tasks: List<Task> = emptyList()
     private var results: List<AnswerResult> = emptyList()
 
+    /** Only in a level test that goes on: its answers from the last time. */
+    private var doneBefore = 0
+
     private val sets: PracticeSets = when (request) {
         is PracticeRequest.Daily -> DailySets(request, store, now, random)
         is PracticeRequest.OneTopic -> SeriesSets(request, store, random)
         PracticeRequest.Learning -> SessionSets(store, now, random)
+        PracticeRequest.LevelTest -> LevelTestSets(store, random)
+        is PracticeRequest.Test -> TestSets(request, store, now, random)
     }
 
     private val time = VisibleTime(timeSource)
@@ -58,6 +63,7 @@ class Practice(
             is Turn.Read -> state = turn.state
             is Turn.Solve -> {
                 tasks = turn.tasks
+                doneBefore = turn.done
                 results = emptyList()
                 ask()
             }
@@ -95,7 +101,7 @@ class Practice(
             canDispute = !isCorrect && format.canDispute,
         )
 
-        state = PracticeState.Answered(result, Progress(results.size + 1, tasks.size))
+        state = PracticeState.Answered(result, progress(results.size + 1))
         results += result
     }
 
@@ -154,12 +160,12 @@ class Practice(
         val question = formatOf(task).question(task, store.module)
 
         time.restart()
-        state = PracticeState.Asking(question, Progress(results.size + 1, tasks.size))
+        state = PracticeState.Asking(question, progress(results.size + 1))
     }
 
     private fun change(result: AnswerResult) {
         results = results.dropLast(1) + result
-        state = PracticeState.Answered(result, Progress(results.size, tasks.size))
+        state = PracticeState.Answered(result, progress(results.size))
     }
 
     private suspend fun finishSet(results: List<AnswerResult>) {
@@ -176,8 +182,12 @@ class Practice(
             offersTheory = end.offersTheory,
             step = end.step,
             nextStep = end.nextStep,
+            test = end.test,
+            levelTest = end.levelTest,
         )
     }
+
+    private fun progress(number: Int) = Progress(doneBefore + number, doneBefore + tasks.size)
 
     private fun AnswerResult.markDisputed() = copy(canDispute = false, isDisputed = true)
 
