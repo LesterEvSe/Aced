@@ -24,7 +24,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 - [x] Step 10. Phone and first release. *Version 0.1.0 is published and on the phone (26 December)*
 - [ ] Step 11. Books: all other topics. *The first 25 topics have theory and tasks, 4,103 tasks, all solved by a second model without the answers. Done: everything from Murphy, and from Destination B2 units 2, 3, 4, 6, 8, 10, 12, 15 and 17 with reviews 1 to 6. The user wants all of it, also after the first release. In work: the other units of Destination B2. Then Evans and the check with Gemini*
 - [x] Step 12. Close the gaps of B2: 48 more units of Murphy. *26 December: 8 new topics and 8 more units in old topics, 1,525 tasks, all solved by a second model without the answers, the key was never wrong. Gemini's check follows*
-- [ ] Step 12b. A path that fits the user: level test, own choice, groups with names
+- [ ] Step 12b. A path that fits the user: level test, tests with grades, groups with names
 - [ ] Step 13. Reading and whole exam parts
 - [ ] Step 14. The exam C1 Advanced
 - [ ] Step 15. Show that it is C1
@@ -319,7 +319,7 @@ The current topic is the first topic on the *path* (7.10) that has tasks and is 
 
 The user can stop after any step, and every answer counts. The next session starts with a new choice.
 
-*My choice* is a second button on Today. The user picks topics or parts, and the app remembers them. The session has the same three steps, but everything comes only from the choice: the next part to learn in the order of the path, its tasks, and the repetition. The user can do as many of these sessions as they like. When every chosen part is learned, a session has 10 tasks from the weakest of them. The choice changes neither the path nor the switches of the topics.
+Today has only one button for a session, **Start**. A user who wants to learn only chosen topics has *Only tasks* (7.6) with 10, 30 or no limit and the link to choose topics, and the page of a topic, where every part can be read and practised (7.7).
 
 ### 7.10 Path and level test
 
@@ -355,7 +355,7 @@ A part is small, so the user also needs a check of everything together, with a g
 
 The look, sizes and colours are in [docs/design.md](docs/design.md). The bottom bar has Today, Topics, Statistics and Settings.
 
-1. **Today.** Answers today out of the daily goal (default 10), the streak, the offer of the level test (7.10), the main button for a learning session (7.9) with its three steps, the name of the part and the checkbox *Completed*, the button *My choice* with the names of the chosen topics and a link to change them, smaller buttons for only tasks (10, 30, no limit) with the names of the open topics and a link to choose them, solved tasks of this week.
+1. **Today.** Answers today out of the daily goal (default 10), the streak, the offer of the level test (7.10), the main button for a learning session (7.9) with its three steps, the name of the part and the checkbox *Completed*, smaller buttons for only tasks (10, 30, no limit) with the names of the open topics and a link to choose them, solved tasks of this week.
 2. **Topics.** The name of the exam as a heading, below it the groups of section 9 with their names, in the order of the path. For each topic: name, grade or the number of answers so far, unseen tasks, the marks "fading" and "needs new tasks", the mark "New" (4.3), a switch for open or closed, the number of learned parts. Each group has the result of its last test and a button for the test. A tap opens the **parts** of the topic: name, minutes to read, how much is read, result, tasks. There the user reads or practises one part, chooses several, or takes the whole topic. A card opens **New tasks**.
 3. **Theory.** One part, or the whole topic. A line at the top shows how much is read, and the page opens where the user stopped. For each section: the exact text with the name of the book, unit and page, and below it, clearly different, "In simple words". Links to the sections at the top, a button for a series at the end. If a topic has no theory, the page says so and has a button for the import. While the app has no theory and no tasks at all, Today and Topics show one message with this button, and no topic is marked. Otherwise every topic shows what it is missing: "needs theory", "needs tasks" or both.
 4. **Exercise.** See 5.3. Shows the progress within the set. Before the first task of a format the app explains once how it works, with an invented example. A **?** on every task shows this again.
@@ -609,8 +609,8 @@ What the paper has, from the official pages of Cambridge ([B2 First](https://www
 
 *Done when:* every unit of Murphy is in a topic or has a written reason why not, and the tasks are checked like in step 4.
 
-**Step 12b. A path that fits the user (0.3.0).** Groups with names instead of block numbers, the order from basic to hard, the level test and the path (7.10), the tests with grades (7.11), *My choice* (7.9), the checkbox *Completed* (7.8), the mark "New" (4.3).
-*Done when:* on a phone with answers from 0.2.0 nothing is lost after the update. The level test can be stopped and continued, and it changes the path as in 7.10. *My choice* gives only chosen parts. The user likes the pictures.
+**Step 12b. A path that fits the user (0.3.0).** Groups with names instead of block numbers, the order from basic to hard, the level test and the path (7.10), the tests with grades (7.11), the checkbox *Completed* (7.8), the mark "New" (4.3).
+*Done when:* on a phone with answers from 0.2.0 nothing is lost after the update. The level test can be stopped and continued, and it changes the path as in 7.10. The user likes the pictures.
 
 **Step 13. Reading and whole exam parts.** New formats: a long text with questions, missing sentences or paragraphs, matching. The present formats inside one whole text, as in the exam. A full paper with a timer and a result for each part. The texts come from practice tests with answer keys. A generated text is allowed only for more practice: another model solves it without the answers, and the app shows that it is generated.
 *Done when:* a complete B2 paper can be solved in the app, and its result is the same as one counted by hand with the key.
