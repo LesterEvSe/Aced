@@ -1,5 +1,9 @@
 # What changed in Aced
 
+## 0.3.1 (27 December 2026)
+
+- The calendar has new greens: the more tasks you solve, the brighter the day. A day with 60 or more tasks shines now.
+
 ## 0.3.0 (27 December 2026)
 
 - A level test at the start finds the topics that you know already. You can skip it, stop it, or take it later in **Settings**.

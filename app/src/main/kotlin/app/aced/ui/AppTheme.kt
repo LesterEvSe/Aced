@@ -53,9 +53,9 @@ object Colors {
     // The four levels of solved tasks per day.
     val noTasks = Color(0xFF1A2C26)
     val fewTasks = Color(0xFF114C3C)
-    val someTasks = Color(0xFF1F8E6E)
-    val manyTasks = Color(0xFF62C09B)
-    val mostTasks = Color(0xFFC4F0D6)
+    val someTasks = Color(0xFF18785D)
+    val manyTasks = Color(0xFF22A880)
+    val mostTasks = Color(0xFF3DF2B0)
 }
 
 /** The colour of a day by the number of its solved tasks: 0, 1-9, 10-29, 30-59, 60 or more. */

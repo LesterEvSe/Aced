@@ -105,7 +105,9 @@ The calendar has five levels by solved tasks per day:
 
 | Solved | 0 | 1–9 | 10–29 | 30–59 | 60 or more |
 |---|---|---|---|---|---|
-| Colour | `#1A2C26` | `#114C3C` | `#1F8E6E` | `#62C09B` | `#C4F0D6` |
+| Colour | `#1A2C26` | `#114C3C` | `#18785D` | `#22A880` | `#3DF2B0` |
+
+It is one green that gets brighter and stronger, never paler, so the best days stand out.
 
 Outlines of quiet buttons use `#196655`, empty goal cells on Lagoon `#2C7564`, days that have not come yet `#2A4A41`, lines on Lagoon `#155346`. The introduction of a grammar page uses `#CFDCCB`.
 
