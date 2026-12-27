@@ -8,7 +8,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 
 ## Progress
 
-**Next:** publish version 0.3.0, then the rest of step 11: the vocabulary units 18 to 28 and the progress tests of Destination B2.
+**Next:** nothing is open for B2: the app is finished for now. Steps 13 to 15 (long texts, C1) start when the user wants them.
 
 - [x] Step 0. Plan, design, guides, work rules
 - [x] Step 1. Project skeleton, scripts, data, import
@@ -22,7 +22,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 - [x] Step 9. Reminders
 - [x] Step 9b. Small parts and automatic learning.
 - [x] Step 10. Phone and first release. *Version 0.1.0 is published and on the phone (26 December)*
-- [ ] Step 11. Books: all other topics. *Done: everything from Murphy, all grammar units of Destination B2, its vocabulary units 2 to 16 with their reviews, and inversion from Evans. The rest of Evans is left out: it has no key and repeats the same topics. Together with step 12 there are 6,862 tasks, all solved by a second model without the answers. In work: vocabulary units 18 to 28 and two progress tests. Then the check with Gemini*
+- [x] Step 11. Books: all other topics. *Done on 27 December 2026: everything from Murphy, all units, reviews and both progress tests of Destination B2, and inversion from Evans. The rest of Evans is left out: it has no key and repeats the same topics. Together with step 12 there are 7,739 tasks. All were solved by a second model without the answers; for about 125 tasks in 12 shared texts it could see answers of other gaps, so there this check was weaker. The check with Gemini covers a part and can go on later*
 - [x] Step 12. Close the gaps of B2: 48 more units of Murphy. *26 December: 8 new topics and 8 more units in old topics, 1,525 tasks, all solved by a second model without the answers, the key was never wrong. Gemini's check follows*
 - [x] Step 12b. A path that fits the user: level test, tests with grades, groups with names. *The update from 0.2.0 was tested with 783 answers, nothing was lost (27 December)*
 - [ ] Step 13. Reading and whole exam parts
