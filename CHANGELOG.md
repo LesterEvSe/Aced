@@ -1,5 +1,10 @@
 # What changed in Aced
 
+## 0.3.2 (28 December 2026)
+
+- A file can take out old tasks that are not good enough. You do not get them any more, and your answers to them still count.
+- After an import you see how many tasks were taken out.
+
 ## 0.3.1 (27 December 2026)
 
 - The calendar has new greens: the more tasks you solve, the brighter the day. A day with 60 or more tasks shines now.

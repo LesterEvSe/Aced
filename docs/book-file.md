@@ -16,6 +16,14 @@ python3 tools/join_files.py content/b2-first content/aced-books.json
 
 It prints the number of theory pages and tasks. If a name is there twice, it says which one and writes nothing.
 
+To take a task out of the app, do not only delete it from its file: an import never deletes anything. Write its `id` into `content/b2-first/retired.json`:
+
+```json
+{ "reason": "Can be solved without the grammar", "retired": ["some-task-01"] }
+```
+
+The task stays in its file, but the script leaves it out, and Aced stops showing it. To bring it back, delete the `id` from the list and load the new file.
+
 **2. Copy it to the phone.** Connect the phone with a cable, choose "File transfer" on the phone, and copy `aced-books.json` into its folder **Download**. A cable is better than a messenger, because the text of the books stays with you.
 
 **3. Load it in Aced.** Open **Settings**, press **Import a file** and choose `aced-books.json` in **Download**.

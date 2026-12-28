@@ -14,7 +14,7 @@ Aced reads theory and tasks from JSON files. One file can have only tasks, only 
 
 1. Copy the files to your phone, for example into the folder **Download**.
 2. In Aced open **Settings**, press **Import a file** and choose a file.
-3. Read the result: new tasks, updated tasks, theory pages, and **Not imported** if something was wrong.
+3. Read the result: new tasks, updated tasks, theory pages, **Tasks taken out** if the file has a list of tasks that should not come any more, and **Not imported** if something was wrong.
 4. If you have more files, do the same with the next one. You choose one file at a time.
 
 You can also press **Share** or **Open with** in a file manager and choose Aced.
@@ -50,6 +50,7 @@ Nothing is loaded twice. The file that you load **last** wins:
 | Theory of the same topic | The whole page is replaced, the two pages are not mixed. If the new page is shorter, the rest of the old one is gone |
 | The same sentence with another `id` | Both tasks stay, because the app compares only the `id` |
 | Everything that is only in the app | It stays. An import never deletes a task, a topic or an answer |
+| A task that the new file takes out | You do not get it any more. Your answers to it still count for the topic. It is back when a later file has it again |
 
 **If the new file made something worse:** open **Settings**, **Previous versions**, and press **Bring back**. Before every import the app saves a copy of all tasks and theory by itself, and it keeps the last three. Replaced tasks and pages return, tasks that came later stay, and your answers do not change.
 

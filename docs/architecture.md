@@ -122,6 +122,8 @@ After every call the screen shows `practice.state`:
 4. `readTasks` or `readTheory` reads every item on its own (`readEach`). A bad one becomes `Rejected` with its id and the reason, the others go on. For a task, `TaskReader` checks the common fields, then its `TaskFormat` checks the rest.
 5. `Importer` saves everything in one transaction and counts new and updated tasks.
 
+**Retired tasks.** A file can have a list `retired` with ids. `RetiredTasks` saves them, `LearningStore.readPool` gives them to `TaskPool`, and it leaves out these tasks, but not the attempts at them. So they count for the topic and the statistics. A part leaves them out, because it has the attempts at the tasks that it has now. A task that comes with a later file is not retired any more. `writeContent` writes the list too, so a copy and a shared file keep it.
+
 **Previous versions.** `ImportViewModel` gives `PreviousVersions.keep` to `Importer`, which calls it when the file is good and nothing is saved yet. If the copy fails, nothing is imported. The copies are files of `writeContent` in the folder `versions`, not in a backup. `bringBack` is a normal import of such a file. The tasks of `bank/` are imported without a copy.
 
 **Sharing.** `ShareButton` in Settings asks `ContentSharing` for a file. It reads all tasks and theory of the exam, and `writeContent` in `:core` writes what `ContentReader` reads. Two texts with one id get different ids. The file is in the cache folder `shared`, and `FileProvider` gives it only to the app that the user chooses.
@@ -197,7 +199,7 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | `hidden_tasks` | "This exercise is broken" for one task. Undo deletes the row |
 | `topic_switches` | A topic that is open or closed |
 | `daily_goals` | A daily goal and the first day on which it counts. Before the first row the goal is 10 |
-| `settings` | A name and a value. `bank_version`, `reminders`, `explained_types`, and for each exam `theory_done`, `level_test`, `tests`, `new_content` and `known_content`, with a colon and the module after the name. Parts are saved as lines: topic, space, first source |
+| `settings` | A name and a value. `bank_version`, `reminders`, `explained_types`, and for each exam `theory_done`, `level_test`, `tests`, `new_content`, `known_content` and `retired_tasks`, with a colon and the module after the name. Parts are saved as lines: topic, space, first source |
 | `reading` | The last place in the text of a part, in percent. It can go down. The key is module, topic and the first source of the part |
 | `mixed_sets` | A topic that was finished before version 0.3.0. New versions only read it |
 
@@ -281,6 +283,7 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | Which part or topic comes next | `Path.kt`, `CurrentPart.kt`, `FinishedTopics.kt`, `LearningSessionTest.kt`, sections 7.9 and 7.10 of the plan |
 | The level test | `LevelTest.kt`, `LevelTestTasks.kt`, `LevelTestSets.kt`, `LevelTestTest.kt`, `LevelTestPracticeTest.kt` |
 | Tests of topics and groups | `SavedTest.kt`, `TestTasks.kt`, `TestResult.kt`, `TestSets.kt`, `TestsTest.kt`, section 7.11 of the plan |
+| Tasks that a file takes out | `RetiredTasks.kt`, `TaskPool.kt`, `ContentReader.kt`, `ContentWriter.kt`, `read_retired` in `tools/join_files.py`, section 4.3 of the plan |
 | The mark "New" | `NewContent.kt`, `TopicsAndParts.kt`, `NewContentTest.kt` |
 | The steps of a learning session and their tasks | `LearningSession.kt`, `SessionTasks.kt`, `SessionSets.kt`, `LearningSessionTest.kt`, `SessionPracticeTest.kt` |
 | How a series works | `Series.kt`, `SeriesTest.kt`, section 7.7 of the plan |
@@ -323,7 +326,7 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 |---|---|
 | `TaskFileTest`, `TheoryFileTest` | Every rule of the guides, starting from the sample files with one thing broken |
 | `TopicPartsTest`, `PartStatusTest` | The list of parts in a page and every mistake in it, and when a part is started or learned |
-| `JoinedFileTest` | One file with tasks and theory, also with one broken side |
+| `JoinedFileTest` | One file with tasks and theory, also with one broken side or a list of retired tasks |
 | `BrokenFileTest` | Files that are not JSON, are cut off or have another shape |
 | `BankTest`, `ModuleReaderTest` | The real files in `bank/` |
 | `RatedAttemptsTest`, `StrengthTest`, `GradeTest`, `RepetitionTest` | The numbers of section 10.1 of the plan, and 1,000 random histories |

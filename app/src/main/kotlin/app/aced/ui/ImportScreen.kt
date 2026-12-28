@@ -37,6 +37,10 @@ private fun LazyListScope.showResult(result: ImportResult, onToday: () -> Unit) 
     item { Text(stringResource(R.string.updated_tasks, result.updatedTasks)) }
     item { Text(stringResource(R.string.theory_pages, result.theoryPages)) }
 
+    if (result.retiredTasks > 0) {
+        item { Text(stringResource(R.string.retired_tasks, result.retiredTasks)) }
+    }
+
     val isImported = result.newTasks + result.updatedTasks + result.theoryPages > 0
 
     if (isImported) {

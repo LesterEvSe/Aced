@@ -166,6 +166,29 @@ class LearningStoreTest {
     }
 
     @Test
+    fun `a file takes a task out and keeps its answers, and a later file brings it back`() = runBlocking {
+        import("sample-bank.json")
+        answerKwt("looking forward to seeing")
+        val before = store.readOverview()
+
+        val file = readSample("sample-theory.json").decodeToString()
+        val retiring = file.replaceFirst("{", """{ "retired": ["sample-04"],""")
+        val result = Importer(ContentReader(modules), database).import(retiring.encodeToByteArray())
+
+        assertEquals(1, result.retiredTasks)
+        assertFalse(store.readPool().tasks.any { it.id == "sample-04" })
+        assertEquals(before.answersToday, store.readOverview().answersToday)
+        assertEquals(before.solvedThisWeek, store.readOverview().solvedThisWeek)
+
+        // Another file without the task changes nothing.
+        import("sample-theory.json")
+        assertFalse(store.readPool().tasks.any { it.id == "sample-04" })
+
+        import("sample-bank.json")
+        assertTrue(store.readPool().tasks.any { it.id == "sample-04" })
+    }
+
+    @Test
     fun `the daily goal is 10 until the user changes it`() = runBlocking {
         assertEquals(10, store.readDailyGoal())
 

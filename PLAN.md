@@ -25,6 +25,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 - [x] Step 11. Books: all other topics. *Done on 27 December 2026: everything from Murphy, all units, reviews and both progress tests of Destination B2, and inversion from Evans. The rest of Evans is left out: it has no key and repeats the same topics. Together with step 12 there are 7,739 tasks. All were solved by a second model without the answers; for about 125 tasks in 12 shared texts it could see answers of other gaps, so there this check was weaker. The check with Gemini covers a part and can go on later*
 - [x] Step 12. Close the gaps of B2: 48 more units of Murphy. *26 December: 8 new topics and 8 more units in old topics, 1,525 tasks, all solved by a second model without the answers, the key was never wrong. Gemini's check follows*
 - [x] Step 12b. A path that fits the user: level test, tests with grades, groups with names. *The update from 0.2.0 was tested with 783 answers, nothing was lost (27 December)*
+- [x] Step 12c. Fairer tasks. *28 December 2026, after 330 answers of the user: 63 choices that need no grammar are taken out, "have and have got" stands after the past and the perfect, two new rules in the task guide. Version 0.3.2*
 - [ ] Step 13. Reading and whole exam parts
 - [ ] Step 14. The exam C1 Advanced
 - [ ] Step 15. Show that it is C1
@@ -139,6 +140,7 @@ Each format is one class in `:core` with one interface: check the fields, check 
 - Theory is imported only as a whole page. A page with an unknown topic or an unknown kind of block is rejected.
 - If the file is not valid JSON or `schema` is not 1, import nothing and say why.
 - An existing `id` updates the task and keeps its history. A theory page replaces the old page of that topic.
+- A file can have a list `retired` with the ids of tasks that Aced should not show any more, because an import deletes nothing. The attempts at them stay, and they count for the topic, the statistics and the streak, but not for the result of a part. A task that comes with a later file is back.
 - **Share tasks and theory** in Settings makes one file with everything of this exam and opens the share menu of Android. It has tasks from language models too, but no answers, disputes or settings. Another Aced imports it like any file.
 - Before every import from a file the app keeps a copy of all tasks and theory, the last three different ones. **Previous versions** in Settings brings one back with a normal import: replaced tasks and pages return, later tasks and all answers stay.
 - After an import, a topic or a part that was not in the app before has the mark "New" until the user opens it for the first time. The first import into an empty app marks nothing.
@@ -397,8 +399,8 @@ The rows stand in the order of the path (7.10): the groups from basic to hard, a
 
 | id | Name in the app | s | Group | Murphy units | Destination B2 |
 |---|---|---|---|---|---|
-| `present-tenses` | Present simple and continuous | 2 | Present and past | 1–4, 17 | Unit 1, p. 6 |
-| `tenses` | Present perfect, past simple, past perfect | 2 | Present and past | 5–16 | Unit 1, p. 6; Unit 3, p. 18 |
+| `present-tenses` | Present simple and continuous | 2 | Present and past | 1–4 | Unit 1, p. 6 |
+| `tenses` | Present perfect, past simple, past perfect | 2 | Present and past | 5–17 | Unit 1, p. 6; Unit 3, p. 18 |
 | `used-to` | used to / would / be used to | 0 | Present and past | 18, 36, 61 | Unit 3, p. 18 |
 | `aux-tags-indirect` | Auxiliaries, tags, indirect questions | 1 | Present and past | 49–52 | Unit 19, p. 118 |
 | `future-basics` | will, going to, present for the future | 1.5 | Future | 19–23 | Unit 5, p. 30 |
@@ -596,7 +598,8 @@ What the paper has, from the official pages of Cambridge ([B2 First](https://www
 
 | Topic | Murphy units |
 |---|---|
-| Present tenses | 1–4, 17 |
+| Present tenses | 1–4 |
+| have and have got, in `tenses`, because half of its tasks need the past or the perfect | 17 |
 | `tenses`, more parts (done) | 5–6 |
 | will, going to, present for the future | 19–23 |
 | can, should, have to, requests | 26, 31, 33–34, 37 |
@@ -611,6 +614,9 @@ What the paper has, from the official pages of Cambridge ([B2 First](https://www
 
 **Step 12b. A path that fits the user (0.3.0).** Groups with names instead of block numbers, the order from basic to hard, the level test and the path (7.10), the tests with grades (7.11), the checkbox *Completed* (7.8), the mark "New" (4.3).
 *Done when:* on a phone with answers from 0.2.0 nothing is lost after the update. The level test can be stopped and continued, and it changes the path as in 7.10. The user likes the pictures.
+
+**Step 12c. Fairer tasks (0.3.2).** A task needs only the grammar of its own topic and of earlier ones, and the wrong options of a choice are wrong because of the grammar. Tasks that break these rules are moved or retired (4.3).
+*Done when:* the update keeps all answers of the user in the emulator, and no retired task is shown.
 
 **Step 13. Reading and whole exam parts.** New formats: a long text with questions, missing sentences or paragraphs, matching. The present formats inside one whole text, as in the exam. A full paper with a timer and a result for each part. The texts come from practice tests with answer keys. A generated text is allowed only for more practice: another model solves it without the answers, and the app shows that it is generated.
 *Done when:* a complete B2 paper can be solved in the app, and its result is the same as one counted by hand with the key.

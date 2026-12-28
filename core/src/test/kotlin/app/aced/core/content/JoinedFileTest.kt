@@ -58,6 +58,23 @@ class JoinedFileTest {
     }
 
     @Test
+    fun `a file can take tasks out`() {
+        assertEquals(emptySet(), readContent(joined).retired)
+        assertEquals(setOf("old-1", "old-2"), readContent(joined.with("retired", json("""["old-1", "old-2"]"""))).retired)
+    }
+
+    @Test
+    fun `a wrong list of retired tasks does not stop the other sides`() {
+        for (list in listOf("7", "[7]", "[]")) {
+            val content = readContent(joined.with("retired", json(list)))
+
+            assertEquals(6, content.tasks.size)
+            assertEquals(emptySet(), content.retired)
+            assertEquals("retired", content.rejected.single().name)
+        }
+    }
+
+    @Test
     fun `the schema and the exam count for the whole file`() {
         val schema = assertFailsWith<BadContentException> { readContent(joined.with("schema", json("2"))) }
         val exam = assertFailsWith<BadContentException> { readContent(joined.with("module", json("\"other\""))) }

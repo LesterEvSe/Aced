@@ -2,11 +2,17 @@ package app.aced.core.content
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /** Writes one file that [ContentReader] reads again without a loss. All items belong to this [module]. */
-fun writeContent(module: String, tasks: List<Task>, pages: List<TheoryPage>): String {
+fun writeContent(
+    module: String,
+    tasks: List<Task>,
+    pages: List<TheoryPage>,
+    retired: Set<String> = emptySet(),
+): String {
     val file = buildJsonObject {
         put("schema", SCHEMA)
         put("module", module)
@@ -23,6 +29,10 @@ fun writeContent(module: String, tasks: List<Task>, pages: List<TheoryPage>): St
             put("checked_by", JsonArray(emptyList()))
             put("contexts", JsonArray(textIds.map { (text, id) -> writeText(text, id) }))
             put(TASKS, JsonArray(tasks.map { writeTask(it, textIds) }))
+        }
+
+        if (retired.isNotEmpty()) {
+            put(RETIRED, JsonArray(retired.sorted().map(::JsonPrimitive)))
         }
     }
 

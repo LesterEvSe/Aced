@@ -19,6 +19,14 @@ class ContentWriterTest {
     }
 
     @Test
+    fun `retired tasks stay retired`() {
+        val retired = setOf("sample-01", "sample-02")
+        val text = writeContent("b2-first", tasks, pages, retired)
+
+        assertEquals(retired, reader.read(text.encodeToByteArray()).retired)
+    }
+
+    @Test
     fun `the parts of a page are kept`() {
         val parts = json("""[{"title": "One part", "sources": ["example-book:12A"]}]""").jsonArray
         val page = pages.single().copy(parts = parts)

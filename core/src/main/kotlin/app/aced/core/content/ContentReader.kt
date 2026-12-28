@@ -11,13 +11,19 @@ internal const val SCHEMA = 1
 
 internal const val TASKS = "exercises"
 internal const val THEORY = "theory"
+internal const val RETIRED = "retired"
 
 /** What can be imported from a file, and what cannot. */
 data class FileContent(
     val tasks: List<Task> = emptyList(),
     val pages: List<TheoryPage> = emptyList(),
     val rejected: List<Rejected> = emptyList(),
-)
+    /** The ids of tasks that the user should not get any more. */
+    val retired: Set<String> = emptySet(),
+) {
+    /** All items of a file belong to one exam. Null if there is nothing to import. */
+    val module: String? get() = tasks.firstOrNull()?.module ?: pages.firstOrNull()?.module
+}
 
 /** Reads a file with tasks, theory or both. It recognises them by the content, not by the name. */
 class ContentReader(private val modules: ExamModules) {
@@ -34,11 +40,21 @@ class ContentReader(private val modules: ExamModules) {
         val moduleId = file.id("module")
         val module = modules.find(moduleId) ?: throw BadContentException("The exam \"$moduleId\" is unknown")
 
-        return when {
+        val content = when {
             hasTasks && hasTheory -> readBoth(file, module)
             hasTasks -> readTasks(file, module)
             else -> readTheory(file, module)
         }
+
+        return addRetired(content, file)
+    }
+
+    private fun addRetired(content: FileContent, file: JsonFields): FileContent {
+        if (!file.has(RETIRED)) return content
+
+        val side = readSide(RETIRED) { FileContent(retired = file.texts(RETIRED).toSet()) }
+
+        return content.copy(retired = side.retired, rejected = content.rejected + side.rejected)
     }
 
     /** If one side is wrong as a whole, for example not a list, the other one can still be used. */

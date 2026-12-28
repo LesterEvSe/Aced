@@ -12,11 +12,13 @@ data class ImportResult(
     val updatedTasks: Int,
     val theoryPages: Int,
     val rejected: List<Rejected>,
+    val retiredTasks: Int = 0,
 )
 
 /** Puts the good tasks and theory pages of a file into the database. Attempts are never touched. */
 class Importer(private val reader: ContentReader, private val database: AcedDatabase) {
     private val newContent = NewContent(database)
+    private val retiredTasks = RetiredTasks(database.decisions())
 
     /**
      * Throws BadContentException if nothing of the file can be used.
@@ -40,6 +42,7 @@ class Importer(private val reader: ContentReader, private val database: AcedData
         val countBefore = tasks.count()
 
         newContent.addImported(content, hasMarks)
+        retiredTasks.addImported(content)
 
         tasks.save(content.tasks.map { it.toRow() })
         database.theory().save(content.pages.map { it.toRow() })
@@ -51,6 +54,7 @@ class Importer(private val reader: ContentReader, private val database: AcedData
             updatedTasks = content.tasks.size - newTasks,
             theoryPages = content.pages.size,
             rejected = content.rejected,
+            retiredTasks = content.retired.size,
         )
     }
 }

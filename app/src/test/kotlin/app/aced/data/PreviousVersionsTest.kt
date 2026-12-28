@@ -12,6 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlinx.coroutines.runBlocking
 import org.junit.runner.RunWith
@@ -52,6 +53,18 @@ class PreviousVersionsTest {
         assertContains(page.sections, "Some verbs take the -ing form.")
         assertEquals("She admitted ____ (break) the window.", readPrompt("later-02"))
         assertEquals(listOf("sample-02"), database.attempts().readAll().map { it.taskId })
+    }
+
+    @Test
+    fun `a copy remembers which tasks were taken out`() = runBlocking {
+        import(tasks)
+        import(theory.replaceFirst("{", """{ "retired": ["sample-02"],"""))
+        import(tasks)
+
+        val (withRetired, withoutRetired) = versions.readList().map { versions.read(it).decodeToString() }
+
+        assertContains(withRetired, "\"retired\":[\"sample-02\"]")
+        assertFalse("\"retired\"" in withoutRetired)
     }
 
     @Test

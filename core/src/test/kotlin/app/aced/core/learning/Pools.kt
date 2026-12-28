@@ -42,6 +42,7 @@ internal fun pool(
     disputes: Map<Long, Dispute> = emptyMap(),
     hiddenTasks: Set<String> = emptySet(),
     parts: List<TopicPart> = emptyList(),
+    retiredTasks: Set<String> = emptySet(),
 ): TaskPool {
     val module = ExamModule(
         id = MODULE,
@@ -54,5 +55,5 @@ internal fun pool(
         topics = topics,
     )
 
-    return TaskPool(module, tasks, log, disputes, hiddenTasks, parts)
+    return TaskPool(module, tasks, log, disputes, hiddenTasks, parts, retiredTasks)
 }

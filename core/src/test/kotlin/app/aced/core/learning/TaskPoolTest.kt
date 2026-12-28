@@ -1,5 +1,6 @@
 package app.aced.core.learning
 
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -24,6 +25,32 @@ class TaskPoolTest {
 
         assertEquals(listOf("a-2", "a-3"), pool.tasks.map { it.id })
         assertEquals(2, pool.countUnseen("a"))
+    }
+
+    @Test
+    fun `a retired task is gone, and its answers still count`() {
+        val log = answers(tasks("a", 2), correct = 1)
+        val pool = pool(topics, tasks("a", 3), log, retiredTasks = setOf("a-1", "a-2"))
+        val before = pool(topics, tasks("a", 3), log)
+
+        assertEquals(listOf("a-3"), pool.tasks.map { it.id })
+        assertEquals(before.historyOf("a"), pool.historyOf("a"))
+
+        val gaps = readStatistics(pool, DailyGoals(), TODAY).formats.first { it.type == "gap" }
+        assertEquals(1, gaps.correct)
+        assertEquals(2, gaps.all)
+    }
+
+    @Test
+    fun `a wrong answer to a retired task is not repeated`() {
+        val log = answers(tasks("a", 1), correct = 0)
+        val pool = pool(topics, tasks("a", 12), log, retiredTasks = setOf("a-1"))
+        val progress = LearningProgress(openTopics = setOf("a"))
+
+        val set = chooseDailySet(10, pool, progress, TODAY.plusDays(1), Random(1))
+
+        assertEquals(10, set.size)
+        assertFalse(set.any { it.id == "a-1" })
     }
 
     @Test

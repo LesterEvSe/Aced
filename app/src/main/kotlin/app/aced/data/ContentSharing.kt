@@ -34,12 +34,16 @@ class ContentSharing(
 
     /** One transaction, so an import at the same moment is in the file as a whole or not at all. */
     suspend fun readAll(): ContentCopy {
-        val (tasks, pages) = database.withTransaction {
-            database.tasks().readAll(module) to database.theory().readAll(module)
+        val (tasks, pages, retired) = database.withTransaction {
+            Triple(
+                database.tasks().readAll(module),
+                database.theory().readAll(module),
+                RetiredTasks(database.decisions()).read(module),
+            )
         }
 
         return withContext(Dispatchers.Default) {
-            val text = writeContent(module, tasks.map { it.toTask() }, pages.map { it.toPage() })
+            val text = writeContent(module, tasks.map { it.toTask() }, pages.map { it.toPage() }, retired)
 
             ContentCopy(text, tasks.size, pages.size)
         }

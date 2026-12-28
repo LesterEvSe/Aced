@@ -117,6 +117,7 @@ This example is also the test fixture `core/src/test/resources/sample-bank.json`
 | `checked_by` | yes | Who solved **every** task in this file and agreed with the answers: `book-key`, `claude`, `gemini`, `person`. An empty list means that nobody did |
 | `contexts` | no | Texts with several gaps |
 | `exercises` | yes | The tasks |
+| `retired` | no | The ids of old tasks that Aced should not show any more. Their answers stay |
 
 ### A task
 
@@ -153,11 +154,12 @@ The app compares answers without looking at capital letters, extra spaces and th
 1. **The book proves it.** Read the part of the book named in `source`. If it does not say what the task needs, there is no task.
 2. **One correct answer, or all of them are listed.** Try every other tense, modal verb, article and contraction in the gap. If something else also fits, add it to `accepted` or add words that exclude it.
 3. **The sentence decides, not a guess.** The words around the gap must show time, person and meaning. *She ____ (live) here for years* is bad: *has lived*, *has been living* and *had lived* all fit.
-4. **Wrong options are wrong.** In `choice` every other option breaks a rule that you can name. "Sounds strange" is not a rule.
+4. **Wrong options are wrong because of the grammar.** In `choice` every other option breaks a rule that you can name. "Sounds strange" is not a rule, and neither is "has another meaning". If somebody can choose the answer without knowing the topic, it is not a task for a grammar topic. In a vocabulary topic the meaning may decide.
 5. **A `kwt` keeps the meaning.** Nothing is added or lost between the two sentences, including time, negation and who does it.
 6. **B2 level.** Common words, natural sentences, at most about 20 words.
 7. **Different from the others.** New situations and verbs, not the same sentence with another name.
 8. **Neutral.** No real people, politics, religion or private data.
+9. **Nothing from later topics.** The answer needs only grammar of its own topic and of the topics before it in `module.json`. *Oleh ____ (paint) the fence when his boss called* needs the past continuous, so it cannot stand in a topic about the present.
 
 ## How to be sure
 
@@ -202,6 +204,7 @@ Rules for every task:
 - Exactly one answer is correct, or "accepted" lists every correct one, with contractions and full forms.
 - The sentence itself must exclude other tenses and meanings.
 - In "choice", you can name the rule that each wrong option breaks.
+- The answer needs no grammar that the text does not explain.
 - B2 vocabulary, at most 20 words, no real people.
 
 Before you answer, test yourself:

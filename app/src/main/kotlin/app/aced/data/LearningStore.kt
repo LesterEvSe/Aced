@@ -45,6 +45,7 @@ class LearningStore(
     private val progress = database.progress()
     private val saved = SavedProgress(decisions, module.id)
     private val newContent = NewContent(database)
+    private val retiredTasks = RetiredTasks(decisions)
     private val partsCache = PartsCache(module)
 
     /** For Today, Topics and the parts of a topic. It is true only for today, so read it again when the app is shown. */
@@ -174,13 +175,14 @@ class LearningStore(
         val rows = database.attempts().readAll()
         val disputes = decisions.readDisputes().associate { it.attemptId to it.state }
         val hidden = decisions.readHiddenTasks().map { it.taskId }.toSet()
+        val retired = retiredTasks.read(module.id)
         val theory = database.theory().readAll(module.id)
 
         // A long log is also turned into attempts outside the main thread.
         return withContext(Dispatchers.Default) {
             val log = rows.map { it.toAttempt() }
 
-            TaskPool(module, tasks, log, disputes, hidden, partsCache.readParts(theory))
+            TaskPool(module, tasks, log, disputes, hidden, partsCache.readParts(theory), retired)
         }
     }
 

@@ -22,6 +22,7 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
@@ -188,6 +189,7 @@ class BackupStoreTest {
         old.learning.saveLevelTest(LevelTest(listOf(task.id, "task-2"), afterAttempt = 600))
         old.database.attempts().add(attempts.first().copy(id = 0, taskId = task.id, mode = "level_test"))
         old.database.decisions().saveSetting(SettingRow("new_content:b2-first", "prep-ing"))
+        old.database.decisions().saveSetting(SettingRow("retired_tasks:b2-first", "task-3"))
         val before = old.learning.readOverview()
 
         new.restore(old.save())
@@ -196,6 +198,7 @@ class BackupStoreTest {
         assertEquals(1, before.levelTest.answered)
         assertEquals(listOf(test), new.learning.readProgress().tests)
         assertEquals(setOf("prep-ing"), new.learning.readProgress().newContent.topics)
+        assertFalse(new.learning.readPool().tasks.any { it.id == "task-3" })
     }
 
     @Test

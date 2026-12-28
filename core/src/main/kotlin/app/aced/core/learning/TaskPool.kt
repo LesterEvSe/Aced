@@ -31,8 +31,14 @@ class TaskPool(
     hiddenTasks: Set<String>,
     /** The parts of the topics that have theory. Every other topic is one part. */
     theoryParts: List<TopicPart> = emptyList(),
+    /** Tasks that a file has taken out. Unlike with [hiddenTasks], the attempts at them still count. */
+    retiredTasks: Set<String> = emptySet(),
 ) {
-    val tasks: List<TaskInfo> = allTasks.filter { it.module == module.id && it.id !in hiddenTasks }
+    val tasks: List<TaskInfo> =
+        allTasks.filter { it.module == module.id && it.id !in hiddenTasks && it.id !in retiredTasks }
+
+    /** The format of every task by its id, also of the retired ones. */
+    internal val types: Map<String, String> by lazy { allTasks.associate { it.id to it.type } }
 
     /** The log without hidden tasks and with the disputes applied. */
     val attempts: List<JudgedAttempt> = judgeAttempts(log, disputes, hiddenTasks)

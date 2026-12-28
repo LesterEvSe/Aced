@@ -10,6 +10,7 @@ private val RULES = """
     - Exactly one answer is correct, or "accepted" lists every correct one, with contractions and full forms.
     - The sentence itself must exclude other tenses and meanings.
     - In "choice", you can name the rule that each wrong option breaks.
+    - The answer needs no grammar that the text does not explain.
     - B2 vocabulary, at most 20 words, no real people.
 """.trimIndent()
 

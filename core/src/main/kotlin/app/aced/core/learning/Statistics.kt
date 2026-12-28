@@ -116,9 +116,7 @@ private fun readFormatResults(pool: TaskPool, today: LocalDate): List<FormatResu
     val firstAttempts = pool.attempts.distinctBy { it.attempt.taskId }
     val recent = firstAttempts.filter { it.attempt.date > before && it.verdict != Verdict.UNDECIDED }
 
-    // A hidden task is not in the pool, and its attempts are left out already.
-    val types = pool.tasks.associate { it.id to it.type }
-    val byType = recent.groupBy { types[it.attempt.taskId] }
+    val byType = recent.groupBy { pool.types[it.attempt.taskId] }
 
     return pool.module.types.map { type ->
         val ofType = byType[type].orEmpty()

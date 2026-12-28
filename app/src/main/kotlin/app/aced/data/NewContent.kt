@@ -22,7 +22,7 @@ internal class NewContent(private val database: AcedDatabase) {
 
     /** Call it before the content is saved. The first import into an empty app marks nothing. */
     suspend fun addImported(content: FileContent, hasMarks: Boolean) {
-        val module = findModule(content) ?: return
+        val module = content.module ?: return
         val known = readKnown(module)
         val imported = findTopicsAndParts(content)
 
@@ -53,10 +53,6 @@ internal class NewContent(private val database: AcedDatabase) {
 
     private fun knownName(module: String) = "known_content:$module"
 }
-
-/** A file belongs to one exam. */
-private fun findModule(content: FileContent): String? =
-    content.tasks.firstOrNull()?.module ?: content.pages.firstOrNull()?.module
 
 private fun findTopicsAndParts(content: FileContent): TopicsAndParts {
     val topics = content.tasks.map { it.topic } + content.pages.map { it.topic }

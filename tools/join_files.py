@@ -3,6 +3,7 @@
     python3 tools/join_files.py content/b2-first aced-books.json
 
 The folder has the folders "theory" and "tasks" with JSON files, see docs/book-file.md.
+The tasks that are named in its file "retired.json" are left out, and the app stops showing them.
 """
 
 import json
@@ -39,6 +40,22 @@ def check_unique(items, name):
         seen.add(item[name])
 
 
+def read_retired(folder, tasks):
+    path = folder / "retired.json"
+
+    if not path.exists():
+        return []
+
+    retired = json.loads(path.read_text(encoding="utf-8"))["retired"]
+    known = {task["id"] for task in tasks}
+    unknown = sorted(set(retired) - known)
+
+    if unknown:
+        sys.exit(f"retired.json names tasks that do not exist: {unknown}")
+
+    return sorted(set(retired))
+
+
 def find_common_checkers(files):
     """Only those who checked every file, so that the new file does not promise too much."""
     checkers = set(files[0]["checked_by"])
@@ -66,9 +83,12 @@ def join(folder):
     check_unique(contexts, "id")
     check_unique(tasks, "id")
 
+    retired = read_retired(folder, tasks)
+    shown = [task for task in tasks if task["id"] not in retired]
+
     module = modules.pop()
 
-    return {
+    joined = {
         "schema": 1,
         "bank_id": f"{module}-books",
         "module": module,
@@ -76,8 +96,14 @@ def join(folder):
         "checked_by": find_common_checkers(task_files),
         "theory": pages,
         "contexts": contexts,
-        "exercises": tasks,
+        "exercises": shown,
     }
+
+    # An empty list would be a mistake for the app.
+    if retired:
+        joined["retired"] = retired
+
+    return joined
 
 
 def main():
@@ -92,9 +118,10 @@ def main():
 
     pages = len(joined["theory"])
     tasks = len(joined["exercises"])
+    retired = len(joined.get("retired", []))
     size = target.stat().st_size // 1024
 
-    print(f"{target}: {pages} theory pages, {tasks} tasks, {size} KB")
+    print(f"{target}: {pages} theory pages, {tasks} tasks, {retired} retired, {size} KB")
     print("This file has text from books. It is only for you.")
 
 
