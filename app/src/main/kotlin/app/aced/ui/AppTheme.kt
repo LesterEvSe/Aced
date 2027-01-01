@@ -46,7 +46,6 @@ object Colors {
     val quietOutline = Color(0xFF196655)
     val emptyGoalCell = Color(0xFF2C7564)
     val comingDay = Color(0xFF2A4A41)
-    val lagoonLine = Color(0xFF155346)
     val switchOn = Color(0xFF1F8E6E)
     val switchOff = Color(0xFF2F4A42)
 

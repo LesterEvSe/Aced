@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -91,14 +89,10 @@ private fun ChooseChip(title: String, isSelected: Boolean, onSelect: (Boolean) -
     val text = if (isSelected) R.string.chosen_part else R.string.choose_part
     val spoken = stringResource(R.string.select_part, title)
 
-    FilterChip(
-        selected = isSelected,
+    ChoiceChip(
+        text = stringResource(text),
+        isSelected = isSelected,
         onClick = { onSelect(!isSelected) },
-        label = { Text(stringResource(text)) },
-        colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = Colors.keyBack,
-            selectedLabelColor = Colors.strongText,
-        ),
         modifier = Modifier
             .heightIn(min = Sizes.button)
             .semantics { contentDescription = spoken },

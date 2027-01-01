@@ -26,10 +26,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.aced.R
 import app.aced.core.learning.CalendarDay
-import java.time.format.DateTimeFormatter
-import java.util.Locale
-
-private val dateFormat = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH)
 
 /** The numbers of one day. [onPrevious] and [onNext] are null at the ends of the calendar. */
 @Composable
@@ -56,7 +52,7 @@ fun DayDetails(day: CalendarDay, isToday: Boolean, onPrevious: (() -> Unit)?, on
                 .weight(1f)
                 .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         ) {
-            Text(day.date.format(dateFormat), style = Type.button, textAlign = TextAlign.Center)
+            Text(day.date.format(dayFormat), style = Type.button, textAlign = TextAlign.Center)
             Text(
                 text = pluralStringResource(R.plurals.tasks_solved_on_day, day.solved, day.solved),
                 style = Type.note,

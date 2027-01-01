@@ -68,15 +68,7 @@ private fun findTwice(sources: List<String>): String? {
 
 private fun countSectionWords(section: TheorySection): Int {
     val notes = listOfNotNull(section.simple, section.simpleUk)
-    val texts = listOf(section.title) + section.blocks.flatMap(::findTexts) + notes
+    val texts = listOf(section.title) + section.blocks.flatMap { it.texts } + notes
 
     return texts.sumOf { splitWords(it).size }
-}
-
-private fun findTexts(block: TheoryBlock): List<String> = when (block) {
-    is TheoryBlock.Text -> listOf(block.text)
-    is TheoryBlock.Words -> block.items
-    is TheoryBlock.Examples -> block.items
-    is TheoryBlock.Wrong -> block.items
-    is TheoryBlock.Table -> block.columns + block.rows.flatten()
 }

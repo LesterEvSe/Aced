@@ -33,7 +33,6 @@ import app.aced.R
 import app.aced.core.learning.CALENDAR_WEEKS
 import app.aced.core.learning.CalendarDay
 import java.time.DayOfWeek
-import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -45,8 +44,6 @@ private val dayNamesWidth = 32.dp
 private const val MOST_NAME_SCALE = 2f
 
 private val namedDays = listOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY)
-
-private val dayFormat = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH)
 
 /**
  * A column for every week, from Monday at the top. [days] start on a Monday.

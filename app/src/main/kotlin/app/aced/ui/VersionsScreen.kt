@@ -10,10 +10,6 @@ import app.aced.R
 import app.aced.data.PreviousVersion
 import app.aced.data.PreviousVersions
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
-
-private val dateFormat = DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm", Locale.ENGLISH)
 
 /** The copies of tasks and theory that the app made before an import. */
 @Composable
@@ -43,7 +39,7 @@ fun VersionsScreen(versions: PreviousVersions, navigator: Navigator, onBringBack
 
 @Composable
 private fun VersionCard(version: PreviousVersion, onBringBack: () -> Unit) {
-    val time = version.time.atZone(ZoneId.systemDefault()).format(dateFormat)
+    val time = version.time.atZone(ZoneId.systemDefault()).format(momentFormat)
 
     Card {
         Text(stringResource(R.string.version_until, time))

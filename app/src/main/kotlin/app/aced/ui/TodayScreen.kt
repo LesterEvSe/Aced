@@ -39,7 +39,6 @@ import app.aced.core.learning.TopicStatus
 import app.aced.core.practice.PracticeRequest
 import java.time.DayOfWeek
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlinx.coroutines.flow.first
@@ -52,8 +51,6 @@ private const val MOST_CELLS = 20
 
 /** So many names of open topics are shown, then only a number. */
 private const val MOST_NAMES = 3
-
-private val dateFormat = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH)
 
 private data class TodayData(
     val overview: Overview,
@@ -134,7 +131,7 @@ private fun Header(overview: Overview?) {
     ) {
         FlowRow(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
             Heading(stringResource(R.string.today), style = Type.screenTitle.copy(color = Colors.strongText))
-            Text(LocalDate.now().format(dateFormat), color = Colors.quietOnLagoon, style = Type.note)
+            Text(LocalDate.now().format(dayFormat), color = Colors.quietOnLagoon, style = Type.note)
         }
 
         if (overview == null) return@Column

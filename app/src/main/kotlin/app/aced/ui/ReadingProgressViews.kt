@@ -17,8 +17,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.aced.R
-import app.aced.core.content.TheoryBlock
 import app.aced.core.content.TheorySection
+import app.aced.core.content.texts
 
 /** The line at the top of a theory page. A screen reader reads the text. */
 @Composable
@@ -71,22 +71,8 @@ fun LazyListState.viewportBottom(): Int =
 
 /** How long a section is, in letters of its text. */
 fun readingWeight(section: TheorySection): Int {
-    var letters = 0
+    val notes = listOfNotNull(section.simple, section.simpleUk)
+    val texts = section.blocks.flatMap { it.texts } + notes
 
-    for (block in section.blocks) {
-        val texts = when (block) {
-            is TheoryBlock.Text -> listOf(block.text)
-            is TheoryBlock.Words -> block.items
-            is TheoryBlock.Examples -> block.items
-            is TheoryBlock.Wrong -> block.items
-            is TheoryBlock.Table -> block.columns + block.rows.flatten()
-        }
-
-        letters += texts.sumOf { it.length }
-    }
-
-    letters += section.simple?.length ?: 0
-    letters += section.simpleUk?.length ?: 0
-
-    return letters
+    return texts.sumOf { it.length }
 }

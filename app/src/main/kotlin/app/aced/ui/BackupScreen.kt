@@ -13,10 +13,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.aced.R
 import app.aced.core.backup.BackupHeader
-import java.time.format.DateTimeFormatter
-import java.util.Locale
-
-private val dateFormat = DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm", Locale.ENGLISH)
 
 /** Saving a backup, the question before a restore, and the result of both. */
 @Composable
@@ -80,4 +76,4 @@ private fun Failed(state: BackupState.Failed) {
 @Composable
 private fun answers(count: Int): String = pluralStringResource(R.plurals.answers, count, count)
 
-private fun date(header: BackupHeader): String = header.savedAt.format(dateFormat)
+private fun date(header: BackupHeader): String = header.savedAt.format(momentFormat)

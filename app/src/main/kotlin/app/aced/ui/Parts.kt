@@ -71,26 +71,31 @@ fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
 
 @Composable
 fun QuietButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Button(
-        onClick = onClick,
-        shape = buttonShape,
-        contentPadding = buttonPadding,
-        colors = ButtonDefaults.buttonColors(containerColor = Colors.surface, contentColor = Colors.accent),
-        modifier = modifier.heightIn(min = Sizes.button),
-    ) {
-        Text(text, textAlign = TextAlign.Center)
-    }
+    SmallButton(text, onClick, modifier, back = Colors.surface)
 }
 
 /** A button on a card. */
 @Composable
 fun OutlineButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val border = BorderStroke(1.5.dp, Colors.quietOutline)
+
+    SmallButton(text, onClick, modifier, back = Color.Transparent, border = border)
+}
+
+@Composable
+private fun SmallButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    back: Color,
+    border: BorderStroke? = null,
+) {
     Button(
         onClick = onClick,
         shape = buttonShape,
         contentPadding = buttonPadding,
-        border = BorderStroke(1.5.dp, Colors.quietOutline),
-        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = Colors.accent),
+        border = border,
+        colors = ButtonDefaults.buttonColors(containerColor = back, contentColor = Colors.accent),
         modifier = modifier.heightIn(min = Sizes.button),
     ) {
         Text(text, textAlign = TextAlign.Center)
@@ -131,7 +136,7 @@ fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> U
 
 /** One of several options that can be switched on. */
 @Composable
-fun ChoiceChip(text: String, isSelected: Boolean, onClick: () -> Unit) {
+fun ChoiceChip(text: String, isSelected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     FilterChip(
         selected = isSelected,
         onClick = onClick,
@@ -140,6 +145,7 @@ fun ChoiceChip(text: String, isSelected: Boolean, onClick: () -> Unit) {
             selectedContainerColor = Colors.keyBack,
             selectedLabelColor = Colors.strongText,
         ),
+        modifier = modifier,
     )
 }
 

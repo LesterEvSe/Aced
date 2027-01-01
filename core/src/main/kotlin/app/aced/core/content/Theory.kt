@@ -31,3 +31,13 @@ sealed interface TheoryBlock {
     data class Wrong(val items: List<String>) : TheoryBlock
     data class Table(val columns: List<String>, val rows: List<List<String>>) : TheoryBlock
 }
+
+/** Everything that is written in this block. */
+val TheoryBlock.texts: List<String>
+    get() = when (this) {
+        is TheoryBlock.Text -> listOf(text)
+        is TheoryBlock.Words -> items
+        is TheoryBlock.Examples -> items
+        is TheoryBlock.Wrong -> items
+        is TheoryBlock.Table -> columns + rows.flatten()
+    }
