@@ -104,6 +104,7 @@ After every call the screen shows `practice.state`:
 
 - **Navigation** has no library. [Navigator](../app/src/main/kotlin/app/aced/ui/Navigator.kt) keeps the open screens as a list of [Screen](../app/src/main/kotlin/app/aced/ui/Screen.kt). `MainActivity` saves them as text, so they survive the end of the process. A new screen needs a line in `Screen.toText`, in `readScreen` and in `AcedScreens`.
 - **Reading screens** use `readWhenShown` in [Reading](../app/src/main/kotlin/app/aced/ui/Reading.kt) and have no view model. They draw their list only when the data is there, otherwise the saved scroll position is lost.
+- **Errors.** [runSafely](../app/src/main/kotlin/app/aced/RunSafely.kt) says if an action has worked, and writes only the name of the error to the log. Where the user sees a reason, for example after an import, the view model catches the error itself.
 - **View models** exist only where work must go on or be kept while the screen is created again: the import, the backup, the running practice and New tasks.
 - **A file of another app** (Share, Open with) is read from the intent in [SharedFile](../app/src/main/kotlin/app/aced/SharedFile.kt) and goes to the same `ImportViewModel` as a chosen file.
 - **Text of books and tasks** is drawn by `PiecesText` in [BookText](../app/src/main/kotlin/app/aced/ui/BookText.kt): highlights, and no line break inside them.

@@ -4,7 +4,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.util.Log
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,7 +18,7 @@ import androidx.compose.ui.res.stringResource
 import app.aced.MainActivity
 import app.aced.R
 import app.aced.data.ContentSharing
-import kotlinx.coroutines.CancellationException
+import app.aced.runSafely
 import kotlinx.coroutines.launch
 
 /** Makes a file with all tasks and theory and opens the share menu of Android. */
@@ -49,17 +48,9 @@ fun ShareButton(sharing: ContentSharing) {
     }
 }
 
+/** Gives false if it did not work, for example because the phone has no free space. */
 private suspend fun openShareMenu(context: Context, sharing: ContentSharing): Boolean =
-    try {
-        context.startActivity(shareIntent(context, sharing.makeFile()))
-        true
-    } catch (error: CancellationException) {
-        throw error
-    } catch (error: Exception) {
-        // For example, the phone has no free space.
-        Log.w("Share", "Could not share: ${error.javaClass.name}")
-        false
-    }
+    runSafely("Share") { context.startActivity(shareIntent(context, sharing.makeFile())) }
 
 fun shareIntent(context: Context, file: Uri): Intent {
     val send = Intent(Intent.ACTION_SEND)

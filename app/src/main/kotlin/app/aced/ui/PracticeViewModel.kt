@@ -1,6 +1,5 @@
 package app.aced.ui
 
-import android.util.Log
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.lifecycle.ViewModel
@@ -8,7 +7,7 @@ import androidx.lifecycle.viewModelScope
 import app.aced.core.practice.Practice
 import app.aced.core.practice.PracticeRequest
 import app.aced.core.practice.PracticeState
-import kotlinx.coroutines.CancellationException
+import app.aced.runSafely
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -102,7 +101,7 @@ class PracticeViewModel(private val newPractice: (PracticeRequest) -> Practice) 
         val called = practice ?: return
 
         viewModelScope.launch {
-            val isDone = attempt { called.action() }
+            val isDone = runSafely("Practice") { called.action() }
 
             // The user may have started another practice in the meantime.
             if (called !== practice) return@launch
@@ -114,16 +113,4 @@ class PracticeViewModel(private val newPractice: (PracticeRequest) -> Practice) 
             current.value = current.value.copy(state = called.state, isFailed = !isDone)
         }
     }
-
-    private suspend fun attempt(action: suspend () -> Unit): Boolean =
-        try {
-            action()
-            true
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            // Only the name: the message can have the text of an answer.
-            Log.w("Practice", "Database: ${error.javaClass.name}")
-            false
-        }
 }

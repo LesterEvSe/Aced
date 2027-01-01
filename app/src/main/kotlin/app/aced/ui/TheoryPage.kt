@@ -1,6 +1,5 @@
 package app.aced.ui
 
-import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -27,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import app.aced.core.content.BookPlace
 import app.aced.core.content.TheorySection
 import app.aced.core.content.TopicPart
-import kotlinx.coroutines.CancellationException
+import app.aced.runSafely
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -143,7 +142,8 @@ fun TheoryPage(
         snapshotFlow { percents.toMap() }.collect { current ->
             for ((id, percent) in current) {
                 if (saved[id] != percent) {
-                    trySave { save(id, percent) }
+                    // A failure is not worth a message: the next percentage is saved again.
+                    runSafely("Aced") { save(id, percent) }
                     saved[id] = percent
                 }
             }
@@ -216,17 +216,6 @@ private suspend fun LazyListState.open(content: TheoryContent, parts: List<PartT
     val place = stoppedAt(parts, content.saved, weights) ?: return
 
     scrollToPlace(place, ITEMS_BEFORE_SECTIONS)
-}
-
-/** A percentage that could not be saved is not worth a message: the next one is saved again. */
-private suspend fun trySave(save: suspend () -> Unit) {
-    try {
-        save()
-    } catch (error: CancellationException) {
-        throw error
-    } catch (error: Exception) {
-        Log.w("Aced", "Database: ${error.javaClass.name}")
-    }
 }
 
 /** One line that scrolls, because a page can have many sections and the text should be near the top. */

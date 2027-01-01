@@ -1,13 +1,12 @@
 package app.aced.reminders
 
 import android.content.Context
-import android.util.Log
 import app.aced.core.reminders.ReminderSettings
 import app.aced.core.reminders.nextReminders
 import app.aced.data.LearningStore
 import app.aced.data.ReminderStore
+import app.aced.runSafely
 import java.time.ZonedDateTime
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -68,12 +67,8 @@ class Reminders(
     }
 
     private fun run(action: suspend () -> Unit): Job = scope.launch {
-        try {
+        runSafely("Reminders") {
             oneAtATime.withLock { action() }
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            Log.w("Reminders", "Failed: ${error.javaClass.name}")
         }
     }
 }

@@ -1,6 +1,5 @@
 package app.aced.ui
 
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -8,7 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.LifecycleStartEffect
-import kotlinx.coroutines.CancellationException
+import app.aced.runSafely
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -43,18 +42,12 @@ class Reading<T>(
         }
     }
 
-    private suspend fun attempt(action: suspend () -> Unit): Boolean =
-        try {
-            action()
-            isFailed = false
-            true
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            Log.w("Aced", "Database: ${error.javaClass.name}")
-            isFailed = true
-            false
-        }
+    private suspend fun attempt(action: suspend () -> Unit): Boolean {
+        val isDone = runSafely("Aced", action)
+        isFailed = !isDone
+
+        return isDone
+    }
 }
 
 /** Reads every time the screen is shown, also after the app comes back: a new day may have started. */
