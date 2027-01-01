@@ -3,7 +3,6 @@ package app.aced.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -152,18 +151,6 @@ fun switchColors(): SwitchColors = SwitchDefaults.colors(
     uncheckedTrackColor = Colors.switchOff,
     uncheckedBorderColor = Color.Transparent,
 )
-
-/** A short word on a coloured background, for example a grade or "needs tasks". */
-@Composable
-fun Mark(text: String, color: Color, back: Color) {
-    Box(
-        Modifier
-            .background(back, RoundedCornerShape(10.dp))
-            .padding(horizontal = 8.dp, vertical = 1.dp),
-    ) {
-        Text(text, color = color, style = Type.smallMark)
-    }
-}
 
 /** A title that a screen reader can jump to. */
 @Composable

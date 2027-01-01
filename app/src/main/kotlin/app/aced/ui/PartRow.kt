@@ -105,14 +105,9 @@ private fun ChooseChip(title: String, isSelected: Boolean, onSelect: (Boolean) -
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Facts(status: PartStatus) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
+    MarkRow {
         if (status.isNew) {
             NewMark()
         }
@@ -146,7 +141,7 @@ private fun Result(result: TopicGrade) {
         is TopicGrade.NotEnoughAnswers ->
             Note(stringResource(R.string.part_answers, result.answers, result.needed))
         is TopicGrade.Graded -> Note(stringResource(R.string.part_result, result.percent))
-        TopicGrade.Fading -> Mark(stringResource(R.string.fading), Colors.attention, Colors.attentionBack)
+        TopicGrade.Fading -> FadingMark()
     }
 }
 

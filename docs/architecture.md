@@ -311,6 +311,7 @@ Nothing saves a `Series`: the log does not know where a set begins. If the app i
 | The explanation of a format | `TaskGuideText.kt`, `TaskGuide.kt`, `TaskType.kt`, the texts `guide_*` |
 | The learning session on the screen | `SessionCard.kt` on Today, `SessionReading.kt`, `SetResult.kt` |
 | Level test, test results, "New" and "Completed" on the screen | `LevelTestCard.kt`, `TestViews.kt`, `TestSummary.kt`, `CompletedCheckbox.kt` |
+| The coloured marks: a grade, "fading", "New", "needs tasks" | `Marks.kt`, the colours are in `AppTheme.kt` |
 | The list of the parts of a topic | `PartsScreen.kt`, `PartRow.kt`, `MissingMarks.kt`, `SeriesChoice.kt` |
 | How theory looks | `TheoryScreen.kt`, `TheoryPage.kt`, `TheorySectionView.kt`, `BookText.kt` |
 | How much is counted as read | `ReadingProgress.kt` and its test, `TheoryPage.kt` |

@@ -121,9 +121,7 @@ private fun GradeLine(change: TopicChange) {
         val grade = change.grade
 
         if (grade is TopicGrade.Graded) {
-            val colors = gradeColors(grade.letter)
-
-            Mark(stringResource(R.string.grade, grade.letter.text, grade.percent), colors.text, colors.back)
+            GradeMark(grade)
         }
 
         if (grade is TopicGrade.NotEnoughAnswers) {
@@ -131,7 +129,7 @@ private fun GradeLine(change: TopicChange) {
         }
 
         if (change.isFading) {
-            Mark(stringResource(R.string.fading), Colors.attention, Colors.attentionBack)
+            FadingMark()
         }
     }
 }

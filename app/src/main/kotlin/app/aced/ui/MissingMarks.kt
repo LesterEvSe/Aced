@@ -14,10 +14,10 @@ val TopicStatus.hasTasks: Boolean get() = parts.any { it.tasks > 0 }
 @Composable
 fun MissingMarks(status: TopicStatus) {
     if (!status.hasTheory) {
-        Mark(stringResource(R.string.needs_theory), Colors.attention, Colors.attentionBack)
+        AttentionMark(stringResource(R.string.needs_theory))
     }
 
     if (status.needsNewTasks) {
-        Mark(stringResource(R.string.needs_tasks), Colors.attention, Colors.attentionBack)
+        AttentionMark(stringResource(R.string.needs_tasks))
     }
 }

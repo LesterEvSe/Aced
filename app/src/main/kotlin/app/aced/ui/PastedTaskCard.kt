@@ -62,7 +62,7 @@ private fun TaskHeader(pasted: PastedTask, isOn: Boolean, onSwitch: () -> Unit) 
         )
 
         if (pasted.isRepeated) {
-            Mark(stringResource(R.string.repeated), Colors.attention, Colors.attentionBack)
+            AttentionMark(stringResource(R.string.repeated))
         } else {
             Switch(
                 checked = isOn,
@@ -76,7 +76,7 @@ private fun TaskHeader(pasted: PastedTask, isOn: Boolean, onSwitch: () -> Unit) 
 
 @Composable
 private fun CheckResult(check: TaskCheck) {
-    Mark(stringResource(R.string.check_this), Colors.attention, Colors.attentionBack)
+    AttentionMark(stringResource(R.string.check_this))
 
     if (!check.isSolved) {
         Text(stringResource(R.string.not_solved), style = Type.note)

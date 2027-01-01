@@ -29,14 +29,12 @@ fun TestSummary(result: TestResult, kind: TestKind, next: Int?) {
     if (grade == null) {
         Text(stringResource(R.string.no_grade))
     } else {
-        val colors = gradeColors(grade.letter)
-
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.semantics(mergeDescendants = true) { },
         ) {
-            Mark(stringResource(R.string.grade, grade.letter.text, grade.percent), colors.text, colors.back)
+            GradeMark(grade)
 
             if (kind == TestKind.TOPIC) {
                 val passed = if (result.isPassed) R.string.test_passed else R.string.test_not_passed
@@ -65,18 +63,12 @@ fun TestSummary(result: TestResult, kind: TestKind, next: Int?) {
 }
 
 /** A section with mistakes stands out, and says so in words. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SectionRow(section: TestSection) {
     val mistakes = section.all - section.correct
     val score = stringResource(R.string.section_score, section.correct, section.all)
 
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.semantics(mergeDescendants = true) { },
-    ) {
+    MarkRow(Modifier.semantics(mergeDescendants = true) { }) {
         Text(section.title)
 
         if (mistakes == 0) {
@@ -84,7 +76,7 @@ private fun SectionRow(section: TestSection) {
         } else {
             val words = pluralStringResource(R.plurals.mistake_count, mistakes, mistakes)
 
-            Mark(stringResource(R.string.two_facts, score, words), Colors.attention, Colors.attentionBack)
+            AttentionMark(stringResource(R.string.two_facts, score, words))
         }
     }
 }

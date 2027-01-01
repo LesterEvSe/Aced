@@ -189,14 +189,9 @@ private fun NewTasksCard(topicsNeedingTasks: Int, onOpen: () -> Unit) {
 }
 
 /** The grade or the way to it, the new tasks and the marks. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Details(status: TopicStatus, hasMarks: Boolean) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
+    MarkRow {
         if (status.isNew) {
             NewMark()
         }
@@ -204,14 +199,12 @@ private fun Details(status: TopicStatus, hasMarks: Boolean) {
         val grade = status.grade
 
         if (grade is TopicGrade.Graded) {
-            val colors = gradeColors(grade.letter)
-
-            Mark(stringResource(R.string.grade, grade.letter.text, grade.percent), colors.text, colors.back)
+            GradeMark(grade)
         }
 
         // After a test the mark stands next to its result.
         if (status.isFading && status.tests.latest == null) {
-            Mark(stringResource(R.string.fading), Colors.attention, Colors.attentionBack)
+            FadingMark()
         }
 
         val unseen = pluralStringResource(R.plurals.new_count, status.unseen, status.unseen)
