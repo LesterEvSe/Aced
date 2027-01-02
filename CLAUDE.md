@@ -5,7 +5,7 @@ An offline Android app for practising English exams: exact theory from books, th
 ## Before you work
 
 1. Read Progress in `PLAN.md`, then the current step in section 11 and the sections it names.
-2. Before you read or change code, read `docs/architecture.md` (from step 1 on). It says which files a task needs.
+2. Before you read or change code, read `docs/architecture.md`. It says which files a task needs.
 3. For tasks read [docs/task-guide.md](docs/task-guide.md), for theory [docs/theory-guide.md](docs/theory-guide.md), for screens [docs/design.md](docs/design.md).
 
 ## Rules that must not be broken
@@ -24,5 +24,5 @@ Kotlin that a person can read at a glance: small files with one purpose, clear n
 
 ## Finish
 
-- Run `scripts/check.sh`. Say plainly what was not tested.
+- While working run only the tests of the changed part: `scripts/check.sh core` or `scripts/check.sh app`. Run the full `scripts/check.sh` once before the commit. Say plainly what was not tested.
 - Commit messages: `type(scope): description`, see section 2 of the plan. If Claude helped, the last line is `Co-Authored-By: Claude <noreply@anthropic.com>`.
