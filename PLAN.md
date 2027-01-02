@@ -8,7 +8,7 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 
 ## Progress
 
-**Next:** nothing is open for B2: the app is finished for now. Steps 13 to 15 (long texts, C1) start when the user wants them.
+**Next:** version 0.4.0, steps 12d to 12k: all grammar and vocabulary of B2, so well that this part of the Ukrainian exam ЄВІ is solved without a mistake. Steps 13 to 15 come after it.
 
 - [x] Step 0. Plan, design, guides, work rules
 - [x] Step 1. Project skeleton, scripts, data, import
@@ -26,6 +26,14 @@ This file is the full plan: decisions, rules and steps. If something here is wro
 - [x] Step 12. Close the gaps of B2: 48 more units of Murphy. *26 December: 8 new topics and 8 more units in old topics, 1,525 tasks, all solved by a second model without the answers, the key was never wrong. Gemini's check follows*
 - [x] Step 12b. A path that fits the user: level test, tests with grades, groups with names. *The update from 0.2.0 was tested with 783 answers, nothing was lost (27 December)*
 - [x] Step 12c. Fairer tasks. *28 December 2026, after 330 answers of the user: 63 choices that need no grammar are taken out, "have and have got" stands after the past and the perfect, two new rules in the task guide. Version 0.3.2*
+- [ ] Step 12d. Blocks and the new file format
+- [ ] Step 12e. The checker
+- [ ] Step 12f. Learning words
+- [ ] Step 12g. Irregular verbs, spelling, links in the theory
+- [ ] Step 12h. Words of B1 and B2
+- [ ] Step 12i. ЄВІ practice
+- [ ] Step 12j. Screens
+- [ ] Step 12k. Everything together, version 0.4.0
 - [ ] Step 13. Reading and whole exam parts
 - [ ] Step 14. The exam C1 Advanced
 - [ ] Step 15. Show that it is C1
@@ -37,7 +45,8 @@ Update this section at the end of every step.
 | Question | Decision |
 |---|---|
 | Goal | The paper *Reading and Use of English*, up to a confident C1. The way there is in steps 11 to 15. Writing and listening are not planned |
-| Theory | Only from books, word for word. A simpler explanation stands below it and looks different |
+| Theory | Only from books, word for word. A simpler explanation stands below it and looks different. The only change allowed in copied text: a mention of a place that the app does not have is taken out |
+| Words | The one exception: meanings, examples and tasks of single words are written by one model and checked by another that does not see the answers. If they contradict a book, the book wins |
 | Tasks | Made only from what the books say. Every task names the place in the book that proves its answer |
 | First tasks | Copied from the books, because they have answer keys. Generated ones come later |
 | Copyright | Book text and tasks from books are kept in a private repository, in the ignored folder `content/`. The public one has the app and our own tasks |
@@ -118,6 +127,8 @@ A module is one exam. `bank/b2-first/module.json` describes the first one:
   "types": ["choice", "gap", "kwt"],
   "kwt_words": { "min": 2, "max": 5 },
   "open_at_start": ["present-tenses"],
+  "blocks": [{ "id": "grammar", "name": "Grammar" }],
+  "groups": [{ "id": "ing-to", "name": "-ing and to", "block": "grammar" }],
   "topics": [
     { "id": "verb-patterns", "name": "Verb + -ing / to", "group": "ing-to", "start": 0, "sources": ["murphy5:53", "destination-b2:17"] }
   ]
@@ -125,6 +136,8 @@ A module is one exam. `bank/b2-first/module.json` describes the first one:
 ```
 
 Topics are read from this file and are not written in the code. Version 1 has one module, so there is no screen for choosing one, but every task, theory page and attempt stores its module.
+
+A *block* is a big part of the exam with its own path, progress and start button: Grammar and Vocabulary, later Reading. Every group belongs to one block. A topic can move to another group: its id and the ids of its tasks and parts stay, so its history stays too.
 
 ### 4.2 Task formats
 
@@ -145,6 +158,21 @@ Each format is one class in `:core` with one interface: check the fields, check 
 - Before every import from a file the app keeps a copy of all tasks and theory, the last three different ones. **Previous versions** in Settings brings one back with a normal import: replaced tasks and pages return, later tasks and all answers stay.
 - After an import, a topic or a part that was not in the app before has the mark "New" until the user opens it for the first time. The first import into an empty app marks nothing.
 - The tasks of `bank/` are built into the app. They are imported at the first start and again after an update that changed them.
+
+**One file, six lists.** A file for the import has any of these lists. New tasks, words and exams need no update of the app.
+
+| List | Contains |
+|---|---|
+| `theory` | Pages of theory, one for each topic |
+| `exercises` | Tasks |
+| `texts` | Longer texts with gaps, used by tasks. In old files the list is called `contexts`, and that is still read |
+| `words` | Words, each with its tasks, see below |
+| `exams` | Sets in the format of an exam: a name and the ids of its texts in order. Their gaps are ordinary tasks with a topic |
+| `retired` | Ids of tasks that are not shown any more |
+
+A word has an id, the word, the part of speech, the level, the theme, the meaning, an example, common partners, the Ukrainian translation, and at least two tasks in different sentences: one `choice` and one `gap`. The reader turns them into ordinary tasks of the topic `words`, so answers, disputes, statistics and the backup work as for every task. A word with a mistake in it is rejected whole.
+
+In `content/` the sources are `grammar/<topic>/`, `vocabulary/<theme>/`, `exams/yevi.json`, and later `reading/`. A script joins them into one file.
 
 ### 4.4 New tasks with a language model
 
@@ -205,7 +233,7 @@ After the result the user can press:
 
 Attempts are a log that only grows. Never edit or delete them. Strength, grades, repetition dates and statistics are calculated from the log, the disputes and the hidden tasks. Calculated values may be stored for speed, but it must be possible to build them again.
 
-An attempt stores: id, time, local date, task id, module, topic, format, mode (`daily` or `series`), the text of the answer, whether it was correct, and the time spent in seconds. Time counts only while the app is on the screen, up to 300 seconds.
+An attempt stores: id, time, local date, task id, module, topic, format, mode (`daily` or `series`), the text of the answer, whether it was correct, and the time spent in seconds. From 0.4.0 `mode` can also be `words`, `check` or `exam`. Time counts only while the app is on the screen, up to 300 seconds.
 
 ## 7. Learning logic
 
@@ -353,18 +381,50 @@ A part is small, so the user also needs a check of everything together, with a g
 - A block test holds nothing up. Its mistakes come back in the repetition.
 - The grade of a topic (7.3) stays: it is the long view of the last 50 answers, and a test is one day.
 
+### 7.12 Words
+
+Words are learned one by one, always inside a sentence that the app checks. There are no cards to turn over.
+
+- *New word*: the user chooses it in a sentence. After the answer the app shows the word with its meaning, example, partners and translation.
+- *Return*: 1, 3, 7, 14 and 30 days after the last correct step. Now the word is typed, in another sentence. Below the sentence stand the meaning and the first letter, because otherwise several words could fit.
+- A wrong answer puts the word on the first step, due tomorrow. After a correct answer on the 30-day step the word is *learned*.
+- *Words of the day*: first the words that are due, the oldest first and at most 40, then 10 new ones. If 40 are due, no new word comes that day. With 10 new words every day about 60 answers a day would be needed, so in practice the limit gives 6 or 7 new words a day. The app never shows how many words are waiting.
+- *Order of new words*: first those that the quick check found unknown, then B1 before B2, and inside a level theme by theme.
+- *Quick check*: sets of 20 words that were never asked, each as a choice, with the button "I don't know". A correct answer makes the word *known*: it skips learning and comes back once after 30 days to be typed. A mistake there makes it a new word. The check can be stopped and continued at any time.
+- Everything is calculated from the attempts. The modes `words` and `check` say where an answer was given. So the backup has the progress of words without a table of its own.
+
+The topics `phrasal-verbs`, `dep-prepositions`, `collocations`, `word-contrast` and `word-formation` keep their parts, tasks and tests. Their parts are practised in *sets* of about 10 words or expressions: all tasks with the same answer are in the same set. Sets are calculated, never saved.
+
+### 7.13 Two blocks
+
+- Each block has its own path and its own current topic (7.9, 7.10). The level test asks only about Grammar.
+- **Start** on Today: the learning session of Grammar (7.9), then the words of the day. The user can stop after any step.
+- **Start** of Grammar: only the learning session. **Start** of Vocabulary: the words of the day, then the next set of the current vocabulary topic.
+
+### 7.14 ЄВІ practice
+
+- A set has the texts with gaps of one exam paper. All gaps are answered first, the results come at the end, as in the exam. The result is the number of correct gaps, and the app keeps it with its date.
+- Every answer is an attempt at a task of a grammar or vocabulary topic, with the mode `exam`, so it counts there.
+- A gap of a set is not used in other practice before the set was solved.
+
 ## 8. Screens
 
 The look, sizes and colours are in [docs/design.md](docs/design.md). The bottom bar has Today, Topics, Statistics and Settings.
 
-1. **Today.** Answers today out of the daily goal (default 10), the streak, the offer of the level test (7.10), the main button for a learning session (7.9) with its three steps, the name of the part and the checkbox *Completed*, smaller buttons for only tasks (10, 30, no limit) with the names of the open topics and a link to choose them, solved tasks of this week.
-2. **Topics.** The name of the exam as a heading, below it the groups of section 9 with their names, in the order of the path. For each topic: name, grade or the number of answers so far, unseen tasks, the marks "fading" and "needs new tasks", the mark "New" (4.3), a switch for open or closed, the number of learned parts. Each group has the result of its last test and a button for the test. A tap opens the **parts** of the topic: name, minutes to read, how much is read, result, tasks. There the user reads or practises one part, chooses several, or takes the whole topic. A card opens **New tasks**.
+1. **Today.** *From 0.4.0 the main button also gives the words of the day (7.13).* Answers today out of the daily goal (default 10), the streak, the offer of the level test (7.10), the main button for a learning session (7.9) with its three steps, the name of the part and the checkbox *Completed*, smaller buttons for only tasks (10, 30, no limit) with the names of the open topics and a link to choose them, solved tasks of this week.
+2. **Topics.** The name of the exam as a heading, below it the blocks Grammar and Vocabulary, each with its progress and its start button, and next to them ЄВІ practice. Inside a block stand the groups of section 9 with their names, in the order of the path. For each topic: name, grade or the number of answers so far, unseen tasks, the marks "fading" and "needs new tasks", the mark "New" (4.3), a switch for open or closed, the number of learned parts. Each group has the result of its last test and a button for the test. A tap opens the **parts** of the topic: name, minutes to read, how much is read, result, tasks. There the user reads or practises one part, chooses several, or takes the whole topic. A card opens **New tasks**.
 3. **Theory.** One part, or the whole topic. A line at the top shows how much is read, and the page opens where the user stopped. For each section: the exact text with the name of the book, unit and page, and below it, clearly different, "In simple words". Links to the sections at the top, a button for a series at the end. If a topic has no theory, the page says so and has a button for the import. While the app has no theory and no tasks at all, Today and Topics show one message with this button, and no topic is marked. Otherwise every topic shows what it is missing: "needs theory", "needs tasks" or both.
 4. **Exercise.** See 5.3. Shows the progress within the set. Before the first task of a format the app explains once how it works, with an invented example. A **?** on every task shows this again.
 5. **Set result.** Score, and "Next set" or "Finish". Every wrong answer shows the same as the answer screen: all accepted answers, the rule, a link to the theory section and "My answer is also correct", which makes the answer disputed (5.4).
 6. **New tasks.** See 4.4.
 7. **Statistics.** See 8.1.
 8. **Settings.** Import, sharing of tasks and theory, backup and restore, daily goal, reminder times, the level test, disputed answers, hidden tasks, previous versions of tasks and theory.
+9. **Vocabulary.** Words learned, in learning and known, for B1 and B2. Start, the quick check, the words by theme with a search, and the vocabulary topics.
+10. **A word.** Meaning, example, partners, translation, level and when it comes back. The same view stands under the answer of a word task.
+11. **Irregular verbs.** Three forms of each verb, grouped by pattern, with a search and a button for practice. **Spelling** is a page of theory.
+12. **ЄВІ practice.** The sets with their latest and best result. Inside a set: the text with gaps, the options of the current gap, the result at the end.
+
+In the theory, a mention of a unit or an appendix that the app has is a link. Back returns to the same place on the page.
 
 ### 8.1 Statistics
 
@@ -427,11 +487,13 @@ The rows stand in the order of the path (7.10): the groups from basic to hard, a
 | `linkers` | despite, in case, in order to | 0 | Reported speech and longer sentences | 64, 113–115 | Unit 25, p. 154; Unit 9, p. 54; Unit 17, p. 106 |
 | `negatives-inversion` | hardly, not only, inversion | 1 | Reported speech and longer sentences | 101 (only *hardly*) | Unit 27, p. 166; also Evans, Unit 12, p. 198 |
 | `time-place` | Prepositions of time and place | 1.5 | Prepositions | 119–128 | Unit 5, p. 30 |
-| `dep-prepositions` | Dependent prepositions | 2 | Prepositions | 129–136 | p. 208 |
+| `dep-prepositions` | Dependent prepositions | 2 | Vocabulary | 129–136 | p. 208 |
 | `word-formation` | Word formation | 1.5 | Vocabulary | – | p. 210 |
 | `phrasal-verbs` | Phrasal verbs | 1.5 | Vocabulary | 137–145 | p. 198 |
 | `collocations` | Collocations | 1.5 | Vocabulary | – | p. 203 |
 | `word-contrast` | Words in contrast | 1.5 | Vocabulary | – | p. 186, vocabulary units |
+
+From 0.4.0 the group Vocabulary is the block Vocabulary, all others are the block Grammar. New in Grammar: `irregular-verbs`, after `tenses` (Murphy, Appendix 1), and the page `spelling` (Murphy, Appendix 6), which has only theory and is not on the path.
 
 ## 10. Tests
 
@@ -533,6 +595,24 @@ For 1,000 random histories: one more correct answer never lowers the strength, o
 - A reply inside a code fence with text around it is read correctly. A reply with one broken task keeps the others.
 - Auto chooses the weakest open topic that needs tasks. A topic without theory gives no prompt.
 
+**Words** (version 0.4.0)
+
+- A word answered correctly on 1 March and then on every due date is due on 2, 5, 12 and 26 March and on 25 April, and is then learned.
+- With a mistake on 12 March it is due on 13 March, and then again after 3, 7, 14 and 30 days.
+- With 40 words due there is no new word, with 39 due there are 10.
+- A correct answer in the quick check makes the word known and due once, 30 days later. A mistake then puts it on the first step.
+- The choice and the typed task of a word never have the same sentence.
+
+**Blocks, exams, old files**
+
+- A backup of 0.3.2 restores, and the strength, grades, repetition dates, parts and test results of every topic are the same as before, also in the topics that moved.
+- A file with `contexts` and a file with `texts` give the same tasks.
+- An exam with an unknown text is rejected and named, the rest of the file is imported.
+- Before a set is solved, no other practice gives one of its gaps.
+- Every link in the theory leads to a page of the app.
+
+**Simulated student**: with 100%, 80% and 60% correct answers, a student who only presses the start buttons sees every part, every set and every word, and comes to the end.
+
 ### 10.2 On the phone
 
 1. Turn on flight mode, import tasks and theory, finish a daily session.
@@ -618,6 +698,32 @@ What the paper has, from the official pages of Cambridge ([B2 First](https://www
 **Step 12c. Fairer tasks (0.3.2).** A task needs only the grammar of its own topic and of earlier ones, and the wrong options of a choice are wrong because of the grammar. Tasks that break these rules are moved or retired (4.3).
 *Done when:* the update keeps all answers of the user in the emulator, and no retired task is shown.
 
+**Version 0.4.0: steps 12d to 12k.** Steps 12e, 12g, 12h and 12i need no screens and can run next to each other. The pictures of all new and changed screens are shown before step 12j, and that step waits for the user's yes.
+
+**Step 12d. Blocks and the new file format.** Blocks in `module.json`, a path and a current topic for each block (7.13), the lists `texts`, `words` and `exams` (4.3), the database and the backup for them, the new folders in `content/` with the script that joins them.
+*Done when:* the tests for blocks and old files in 10.1 pass, a backup of 0.3.2 restores with the same numbers, and the joined file has exactly the same tasks, theory and ids as the present one.
+
+**Step 12e. The checker.** One command, `scripts/check-content.sh`, with the real rules of the app. It reports what is wrong in a file, what is enough, thin or missing for B2, and whether simulated students reach the end. Every grammar point needs theory and at least 20 tasks. Of the B1 words and of the B2 words of the CEFR-J list 95% need an entry and two tasks in different sentences. What code cannot decide is judged by models: whether the list of points is complete, whether the theory explains what the tasks ask, whether tasks and translations are good. New content is judged completely by a model that did not make it and does not see the answers, old content by samples. The verdicts with a short reason stay in `content/`, so the next check looks only at changes.
+*Done when:* the command gives a report for the present file, the draft list of grammar points is judged against B2 and the programme of ЄВІ, and every gap is in a list of work.
+
+**Step 12f. Learning words.** The rules of 7.12, 7.13 and 7.14 in `:core`, with the tests of 10.1.
+*Done when:* these tests pass and the simulated students learn every word of a test file.
+
+**Step 12g. Irregular verbs, spelling, links in the theory.** Appendix 1 and Appendix 6 of Murphy copied word for word, tasks where the form of the verb is written in a sentence, links instead of mentions.
+*Done when:* every irregular verb of the appendix has a task, both pages are compared with the book like in step 4, and the checker finds no mention without a target.
+
+**Step 12h. Words of B1 and B2.** Entries and tasks for the words of the list, in files by theme, and tasks for thin grammar points. Open material may fill gaps that the checker found, if its licence allows it, and the app names the author.
+*Done when:* the checker says "enough" for both levels and every grammar point, or the plan names what is thin and why. Everything new was solved by a model that did not make it.
+
+**Step 12i. ЄВІ practice.** At least 10 full sets of gaps in the official format. Official tasks only where that is allowed, the others are generated and say so.
+*Done when:* another model solved all sets without the answers, every doubt is settled, every gap has a topic, and everything that the programme asks in grammar and vocabulary is covered.
+
+**Step 12j. Screens.** Today, Topics with blocks, Vocabulary, a word and its tasks, irregular verbs, links in the theory, ЄВІ practice. "New tasks" uses the new format.
+*Done when:* the user said yes to the pictures, and the screens in the emulator match them.
+
+**Step 12k. Everything together.** The judging half of the checker for the whole file, the update from 0.3.2, all guides, prompts and `docs/architecture.md`.
+*Done when:* in the emulator a real backup of 0.3.2 restores, the new file is imported and every new screen was tried. `scripts/check.sh` passes. The user gets a report with what was not tested, and only has to push, run `scripts/release.sh 0.4.0` and publish.
+
 **Step 13. Reading and whole exam parts.** New formats: a long text with questions, missing sentences or paragraphs, matching. The present formats inside one whole text, as in the exam. A full paper with a timer and a result for each part. The texts come from practice tests with answer keys. A generated text is allowed only for more practice: another model solves it without the answers, and the app shows that it is generated.
 *Done when:* a complete B2 paper can be solved in the app, and its result is the same as one counted by hand with the key.
 
@@ -631,7 +737,9 @@ The app alone does not make a confident C1. It trains the paper, and real readin
 
 ## 12. Later
 
-- **Other exams**, for example the Ukrainian ЄВІ: a new folder in `bank/` with its topics, a screen for choosing the module, and new formats if the exam needs them. Read the current official programme before planning it. Its theory also comes only from books.
+- **The rest of ЄВІ**: the block Reading, matching, questions on a long text, and a full paper with a timer. The gaps come in 0.4.0.
+- **Adding words from a text**: the user pastes a text, and the app finds the words that are not learned yet.
+- **Other exams**, for example ТЗНК and ЄФВВ: a new folder in `bank/` with its topics, a screen for choosing the module, and new formats if the exam needs them. Read the current official programme before planning it. Theory also comes only from books.
 - **Tasks without one fixed answer**: exercises of the books that need a picture or your own ideas. They need a new format, because the app cannot compare the answer with a list. Until then they are left out and counted.
 - **Checking of own texts with AI**: a model reads a sentence or a longer text and explains the mistakes. The app has no internet, so the first way to try is the same as in 4.4: copy a prompt, paste the reply.
 - **Files that overlap**: now the file that is loaded last wins (4.3). A smaller or older theory page can replace a better one without a question, and **Previous versions** brings it back. Later the app shows before the import what is new, the same, changed or smaller, and the user decides about changed tasks and pages.
